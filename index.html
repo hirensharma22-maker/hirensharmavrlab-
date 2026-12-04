@@ -198,7 +198,7 @@
     <div class="header-content">
       <h1>🏫 પ્રાથમિક શાળા વાવડી</h1>
       <h2>🔬 ATM FOR EDUCATION WITH VIRTUAL LAB</h2>
-      <button class="voice-btn" onclick="speakWelcomeMessage()">🔊 અવાજ ફરીથી સાંભળો</button>
+      <button class="voice-btn" onclick="speakWelcomeMessage(true)">🔊 અવાજ ફરીથી સાંભળો</button>
     </div>
 
     <!-- જમણી બાજુનો લોગો (.jpg ફાઇલ નામ સાથે) -->
@@ -330,36 +330,113 @@
     <p>© પ્રાથમિક શાળા વાવડી - ATM FOR EDUCATION WITH VIRTUAL LAB</p>
   </footer>
 
-  <!-- વોઇસ એનાઉન્સમેન્ટ માટે JavaScript -->
+  <!-- નેચરલ વોઇસ એનાઉન્સમેન્ટ માટે JavaScript -->
   <script>
-    function speakWelcomeMessage() {
+    let availableVoices = [];
+    let hasSpoken = false;
+    let pendingSpeak = false;
+
+    function loadVoices() {
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel(); // અગાઉનો ચાલુ અવાજ રોકવો
-
-        const messageText = "ATM FOR EDUCATION WITH VIRTUAL LAB DEVELOPED BY PRIMARY SCHOOL VAVDI";
-        
-        const speech = new SpeechSynthesisUtterance();
-        speech.text = messageText;
-        speech.lang = 'en-US';
-        speech.rate = 0.9;
-        speech.pitch = 1.0;
-
-        window.speechSynthesis.speak(speech);
+        availableVoices = window.speechSynthesis.getVoices();
       }
     }
 
-    // પેજ ઓપન થતાં ઓટોમેટીક બોલવા માટે
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickNaturalVoice() {
+      if (!availableVoices || availableVoices.length === 0) return null;
+
+      // નેચરલ / Google / Microsoft / Neural / Enhanced / Gujarati / Indian English અવાજ પસંદ કરવાની પ્રાથમિકતા
+      const preferredKeywords = [
+        'google gujarati', 'gujarati', 'gu-in',
+        'google uk english female', 'google us english',
+        'microsoft aria', 'microsoft sonia', 'microsoft natasha',
+        'natural', 'neural', 'enhanced', 'samantha', 'veena', 'rishi'
+      ];
+
+      for (const kw of preferredKeywords) {
+        const match = availableVoices.find(v =>
+          (v.name && v.name.toLowerCase().includes(kw)) ||
+          (v.lang && v.lang.toLowerCase().includes(kw))
+        );
+        if (match) return match;
+      }
+
+      const enIn = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+      if (enIn) return enIn;
+
+      const enAny = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      return enAny || availableVoices[0];
+    }
+
+    function speakWelcomeMessage(forceReplay = false) {
+      if (!('speechSynthesis' in window)) return;
+      if (hasSpoken && !forceReplay) return;
+
+      window.speechSynthesis.cancel();
+      loadVoices();
+
+      // વિરામ સાથે નેચરલ વાક્ય (ફૂલ-સ્ટોપ અને અલ્પવિરામથી બોલવાની લય કુદરતી બને છે)
+      const messageText = "Welcome to ATM for Education with Virtual Lab... developed by Primary School Vavdi.";
+      const speech = new SpeechSynthesisUtterance(messageText);
+
+      const chosenVoice = pickNaturalVoice();
+      if (chosenVoice) {
+        speech.voice = chosenVoice;
+        speech.lang = chosenVoice.lang || 'en-IN';
+      } else {
+        speech.lang = 'en-IN';
+      }
+
+      // 0.96 rate અને 1.04 pitch રોબોટિક અવાજને ટાળીને વધુ કુદરતી લય આપે છે
+      speech.rate = 0.96;
+      speech.pitch = 1.04;
+      speech.volume = 1.0;
+
+      speech.onstart = () => {
+        hasSpoken = true;
+        pendingSpeak = false;
+      };
+
+      speech.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'interrupted') {
+          pendingSpeak = true;
+        }
+      };
+
+      try {
+        window.speechSynthesis.speak(speech);
+        // જો બ્રાઉઝર ઓટોપ્લે બ્લોક કરે તો યુઝરના પ્રથમ ટચ/ક્લિક/કી માટે તૈયાર રાખવું
+        setTimeout(() => {
+          if (!hasSpoken && !window.speechSynthesis.speaking) {
+            pendingSpeak = true;
+          }
+        }, 250);
+      } catch (e) {
+        pendingSpeak = true;
+      }
+    }
+
     window.addEventListener('load', () => {
       setTimeout(() => {
-        speakWelcomeMessage();
-      }, 400);
+        speakWelcomeMessage(false);
+      }, 350);
     });
 
-    // બ્રાઉઝર ઓટોપ્લે લિમિટના કારણે જો અવાજ અટકે, તો સ્ક્રીન પર પ્રથમ ક્લિક કે ટચ થતાં જ ચાલુ થશે
-    document.addEventListener('click', function startSpeechOnInteraction() {
-      speakWelcomeMessage();
-      document.removeEventListener('click', startSpeechOnInteraction);
-    }, { once: true });
+    function handleFirstInteraction() {
+      if (!hasSpoken || pendingSpeak) {
+        speakWelcomeMessage(false);
+      }
+      document.removeEventListener('pointerdown', handleFirstInteraction);
+      document.removeEventListener('keydown', handleFirstInteraction);
+    }
+
+    document.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    document.addEventListener('keydown', handleFirstInteraction, { passive: true });
   </script>
 
 </body>
