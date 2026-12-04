@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ધોરણ 8 - Realistic Virtual Science Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf1f7;color:#17202a;font-family:"Noto Sans Gujarati","Shruti",Arial,sans-serif}
+header{background:linear-gradient(120deg,#073b7a,#5b1b7a);color:white;text-align:center;padding:20px}
+header h1{margin:0;font-size:28px}header p{margin:6px 0 0}
+.wrap{max-width:1350px;margin:auto;padding:14px}.top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+select,input{font:inherit;padding:10px;border:1px solid #aab7c4;border-radius:9px}select{flex:1;min-width:260px}
+button{font:inherit;border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}.blue{background:#1565c0;color:white}.green{background:#2e7d32;color:white}.red{background:#c62828;color:white}.gold{background:#ef6c00;color:white}
+.layout{display:grid;grid-template-columns:285px 1fr;gap:14px}.panel,.main{background:#fff;border-radius:15px;padding:15px;box-shadow:0 3px 15px #c6d0d9}
+.list button{display:block;width:100%;text-align:left;margin:6px 0;background:#f1f5f8}.list button.active{background:#1565c0;color:#fff}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{background:#f5f8fa;border-radius:11px;padding:12px}.box h3{margin:0 0 7px;color:#0d47a1}
+.lab{margin-top:12px;background:#edf7ff;border:2px solid #a9d2f4;border-radius:14px;padding:13px;min-height:400px}
+.stage{background:white;border-radius:12px;min-height:280px;position:relative;padding:12px;overflow:hidden;border:1px solid #cbd8e3}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.tool{background:#fff;border:2px solid #90caf9}.tool:hover{background:#e3f2fd}
+.object{display:inline-flex;align-items:center;justify-content:center;font-size:55px;margin:10px;user-select:none;cursor:pointer;transition:.5s}
+.draggable{position:absolute;cursor:grab;touch-action:none}.wireline{position:absolute;height:5px;background:#37474f;transform-origin:left center}
+.battery{font-size:62px}.lamp{font-size:65px;filter:grayscale(1)}.lamp.on{filter:none;text-shadow:0 0 30px #ffd600}
+.meter{font-size:55px}.beaker{width:145px;height:160px;border:5px solid #607d8b;border-top:0;border-radius:0 0 25px 25px;margin:15px auto;position:relative;overflow:hidden}.liq{position:absolute;bottom:0;width:100%;height:45%;background:#42a5f5;transition:.7s}
+.ruler{width:80%;height:18px;background:repeating-linear-gradient(90deg,#795548 0 2px,transparent 2px 20px);border:2px solid #795548;margin:25px auto}.weight{font-size:58px}
+.panel2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.note{background:#fff8e1;border-left:5px solid #ffb300;padding:10px;border-radius:8px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #b8c3cc;padding:7px;text-align:center}textarea{width:100%;min-height:75px;padding:9px;border:1px solid #b5c0ca;border-radius:8px;font:inherit}
+.quiz{margin-top:12px;background:#f4f0ff;border-radius:12px;padding:13px}.quiz label{display:block;margin:6px}
+.progress{height:14px;background:#d6dce1;border-radius:10px;overflow:hidden}.bar{height:100%;width:0;background:#43a047}
+.badge{display:inline-block;background:#263238;color:#fff;border-radius:20px;padding:6px 10px;margin:3px}
+@media(max-width:850px){.layout,.info,.panel2{grid-template-columns:1fr}.list{max-height:260px;overflow:auto}}
+</style>
+</head>
+<body>
+<header><h1>🔬 ધોરણ ૮ — Realistic Virtual Science Lab</h1><p>Observe • Predict • Experiment • Measure • Record • Conclude</p></header>
+<div class="wrap">
+<div class="top">
+<select id="sel"></select><button class="gold" onclick="reset()">↻ Reset</button><button class="green" onclick="finish()">🏆 પ્રયોગ પૂર્ણ કરો</button>
+</div>
+<div class="layout">
+<aside class="panel"><h3>🧪 પ્રયોગોની યાદી</h3><div id="list" class="list"></div></aside>
+<section class="main">
+<h2 id="title"></h2>
+<div class="info">
+<div class="box"><h3>🎯 હેતુ</h3><div id="obj"></div></div>
+<div class="box"><h3>🧰 સાધનો</h3><div id="mat"></div></div>
+</div>
+<div class="box" style="margin-top:10px"><h3>💭 પહેલાં અનુમાન કરો</h3>
+<div id="predictionText"></div><input id="prediction" placeholder="પ્રયોગ કરતાં પહેલાં તમારું અનુમાન લખો..." style="width:100%;margin-top:7px"></div>
+<div class="lab"><div id="stage"></div></div>
+<div class="panel2">
+<div class="box"><h3>📏 માપન / અવલોકન</h3><div id="measurement">પ્રયોગ શરૂ કરો.</div></div>
+<div class="box"><h3>🧠 વૈજ્ઞાનિક નોંધ</h3><div id="science">—</div></div>
+</div>
+<div class="box" style="margin-top:10px"><h3>📝 અવલોકન નોંધ</h3>
+<textarea id="notes" placeholder="વિદ્યાર્થી અહીં પોતાનું અવલોકન લખે..."></textarea>
+<button class="blue" onclick="saveNote()" style="margin-top:7px">નોંધ સાચવો</button>
+</div>
+<div class="box" style="margin-top:10px"><h3>📊 પ્રયોગ રેકોર્ડ</h3>
+<table><thead><tr><th>ક્રમ</th><th>ક્રિયા</th><th>પરિણામ</th></tr></thead><tbody id="record"></tbody></table>
+</div>
+<div id="quiz"></div>
+</section>
+</div></div>
+<script>
+const X=[
+["બળ અને ગતિ","બળથી ગતિમાં ફેરફારનું અવલોકન.","બોલ, સપાટી","બોલને ખેંચીને છોડો અને અંતર માપો.","force"],
+["ઘર્ષણ","સપાટી બદલવાથી ઘર્ષણનો ફેરફાર માપવો.","બ્લોક, બે સપાટી, સ્પ્રિંગ બેલેન્સ","બ્લોકને બંને સપાટી પર ખેંચો.","friction"],
+["પ્રવાહીનું દબાણ","ઊંડાઈ અને પાણીના પ્રવાહનો સંબંધ.","પાણીનું પાત્ર, ત્રણ છિદ્ર","છિદ્ર પસંદ કરી પાણીનો પ્રવાહ જુઓ.","pressure"],
+["ધ્વનિ","કંપન અને ધ્વનિનો સંબંધ.","રબર બેન્ડ, બોક્સ","રબર બેન્ડ ખેંચીને કંપન કરાવો.","sound"],
+["પરાવર્તન","આપાત અને પરાવર્તનનો કોણ માપવો.","ટોર્ચ, અરીસો, પ્રોટ્રેક્ટર","કોણ બદલીને પ્રકાશનો માર્ગ જુઓ.","mirror"],
+["વક્રીભવન","પાણીમાં પ્રકાશની દિશા બદલાવું.","ગ્લાસ, પાણી, પેન્સિલ","પેન્સિલને પાણીમાં મૂકી જુદા ખૂણેથી જુઓ.","refraction"],
+["સરળ વિદ્યુત પરિપથ","સાચા જોડાણથી બલ્બ પ્રકાશિત કરવો.","બેટરી, વાયર, સ્વિચ, બલ્બ","સાધનોને યોગ્ય ક્રમમાં જોડો.","circuit"],
+["વાહક-અવાહક","પદાર્થની વિદ્યુત વાહકતા તપાસવી.","બેટરી, બલ્બ, તાર, નમૂના","એક નમૂનો પસંદ કરી ટેસ્ટ કરો.","conductor"],
+["ચુંબક","વસ્તુઓના ચુંબકીય વર્તનનું પરીક્ષણ.","ચુંબક, પિન, સિક્કો, લાકડું","દરેક વસ્તુને ચુંબક પાસે લાવો.","magnet"],
+["પ્રકાશસંશ્લેષણ","પ્રકાશ અને પાણીની અસર સમજવી.","છોડ, પાણી, પ્રકાશ","પરિસ્થિતિઓ બદલી છોડની સ્થિતિ જુઓ.","plant"],
+["બાષ્પીભવન","તાપમાન અને બાષ્પીભવનનો સંબંધ.","પાણી, ગરમી, બીકર","ગરમીના સ્તર બદલો.","evaporation"],
+["ઘનીભવન","ઠંડકથી વરાળના ટીપાં બનવા.","ગ્લાસ, બરફ","બરફ ઉમેર્યા પછી સપાટી જુઓ.","condensation"],
+["અંકુરણ","પાણી અને પ્રકાશની અસર તપાસવી.","બીજ, કપાસ, પાણી","બે પરિસ્થિતિની તુલના કરો.","germination"],
+["આમ્લ-ક્ષાર","સૂચક દ્વારા દ્રાવણ ઓળખવું.","લીટમસ, લીંબુ, સાબુ","દ્રાવણ પસંદ કરી ટેસ્ટ કરો.","litmus"],
+["દ્રાવ્યતા","પદાર્થ પાણીમાં દ્રવે છે કે નહીં તે તપાસવું.","પાણી, મીઠું, રેતી, ચમચી","પદાર્થ ઉમેરો અને હલાવો.","solubility"]
+];
+const Q=[
+["બળનું SI એકમ કયું?","ન્યુટન","જુલ","વોટ",0],
+["ખરબચડી સપાટી પર ઘર્ષણ સામાન્ય રીતે?","વધુ","ઓછું","શૂન્ય",0],
+["પ્રવાહીમાં વધુ ઊંડાઈએ દબાણ?","વધુ","ઓછું","સમાન",0],
+["ધ્વનિ માટે જરૂરી ઘટના?","કંપન","પ્રકાશ","છાંયો",0],
+["પરાવર્તનનો કોણ કયા કોણ જેટલો હોય છે?","આપાતનો","90°","શૂન્ય",0],
+["વક્રીભવન ક્યારે થાય છે?","માધ્યમ બદલતાં","પદાર્થ ગરમ કરતાં જ","ચુંબક પાસે",0],
+["બંધ પરિપથમાં શું વહે શકે?","વિદ્યુત પ્રવાહ","માત્ર હવા","માત્ર પ્રકાશ",0],
+["તાંબું શું છે?","વાહક","અવાહક","ચુંબક",0],
+["લોખંડની પિનને શું આકર્ષે?","ચુંબક","પાણી","કાગળ",0],
+["પ્રકાશસંશ્લેષણ માટે પ્રકાશ?","જરૂરી","બિનજરૂરી","હાનિકારક",0],
+["તાપમાન વધે તો બાષ્પીભવન સામાન્ય રીતે?","વધે","ઘટે","બંધ",0],
+["ઠંડી સપાટી પર વરાળ?","ઘનીભવન","બાષ્પીભવન","દહન",0],
+["અંકુરણમાં પાણીની ભૂમિકા?","મહત્વપૂર્ણ","કોઈ નહીં","હંમેશા હાનિકારક",0],
+["આમ્લ વાદળી લીટમસને?","લાલ","વાદળી જ","પીળો",0],
+["મીઠું પાણીમાં?","દ્રાવ્ય","અદ્રાવ્ય","ચુંબકીય",0]
+];
+let cur=0,rec=[],state={};
+function init(){X.forEach((x,i)=>{sel.innerHTML+=`<option value="${i}">${i+1}. ${x[0]}</option>`;list.innerHTML+=`<button id="l${i}" onclick="load(${i})">${i+1}. ${x[0]}</button>`});sel.onchange=()=>load(+sel.value);load(0)}
+function load(i){cur=i;rec=[];state={};sel.value=i;X.forEach((_,j)=>document.getElementById("l"+j).classList.toggle("active",j===i));let x=X[i];title.innerText="પ્રયોગ "+(i+1)+" : "+x[0];obj.innerText=x[1];mat.innerText=x[2];predictionText.innerText=x[3];prediction.value="";notes.value="";record.innerHTML="";measurement.innerText="પ્રયોગ શરૂ કરો.";science.innerText="—";quiz.innerHTML="";render(x[4])}
+function log(a,b){rec.push([a,b]);record.innerHTML=rec.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");measurement.innerText=b}
+function render(t){
+ let h="";
+ if(t=="force")h=`<div class="stage"><div class="object" id="ball" style="position:absolute;left:30px;top:80px">⚽</div><div class="ruler"></div><button class="blue" onclick="force()">🫸 બળ લગાવો</button></div>`;
+ if(t=="friction")h=`<div class="stage"><div class="object" id="block" style="position:absolute;left:35px;top:55px">📦</div><div class="tools"><button class="tool" onclick="pull('કાચ')">કાચની સપાટી</button><button class="tool" onclick="pull('કાપડ')">કાપડની સપાટી</button><button class="tool" onclick="pull('ખરબચડી')">ખરબચડી સપાટી</button></div><p>વર્ચ્યુઅલ સ્પ્રિંગ બેલેન્સથી ખેંચાણનું બળ જુઓ.</p></div>`;
+ if(t=="pressure")h=`<div class="beaker"><div class="liq" id="pw"></div></div><div class="tools"><button class="tool" onclick="press('ઉપર')">ઉપર</button><button class="tool" onclick="press('મધ્ય')">મધ્ય</button><button class="tool" onclick="press('નીચે')">નીચે</button></div>`;
+ if(t=="sound")h=`<div class="stage"><div class="object" id="band">〰️</div><div class="tools"><button class="blue" onclick="vibrate()">રબર બેન્ડ ખેંચો</button><button class="tool" onclick="vibrate2()">વધુ ખેંચો</button></div><div id="wave" style="font-size:35px">—</div></div>`;
+ if(t=="mirror")h=`<div class="stage"><div class="object">🔦</div><div class="object">🪞</div><div class="tools"><button class="tool" onclick="angle(20)">20°</button><button class="tool" onclick="angle(40)">40°</button><button class="tool" onclick="angle(60)">60°</button></div><div id="ray">↗️ પ્રકાશ કિરણ</div></div>`;
+ if(t=="refraction")h=`<div class="stage"><div class="beaker"><div class="liq"></div></div><div class="object" style="transform:rotate(15deg)">✏️</div><button class="blue" onclick="refract()">પેન્સિલ પાણીમાં મૂકો</button></div>`;
+ if(t=="circuit")h=`<div class="stage"><div class="tools"><span class="badge">🔋 Battery</span><span class="badge">〰️ Wire</span><span class="badge">🔘 Switch</span><span class="badge">💡 Bulb</span></div><div id="conn" style="font-size:28px;margin:30px">🔋 ─── 🔘 ─── 💡</div><button class="green" onclick="connect()">સાચું જોડાણ કરો</button><button class="red" onclick="breakc()">જોડાણ તોડો</button></div>`;
+ if(t=="conductor")h=`<div class="stage"><div class="meter">💡</div><div class="tools"><button class="tool" onclick="test('તાંબું')">તાંબું</button><button class="tool" onclick="test('લોખંડ')">લોખંડ</button><button class="tool" onclick="test('પ્લાસ્ટિક')">પ્લાસ્ટિક</button><button class="tool" onclick="test('રબર')">રબર</button></div></div>`;
+ if(t=="magnet")h=`<div class="stage"><div class="magnet" style="margin:15px auto">N 🧲 S</div><div class="tools"><button class="tool" onclick="mag('લોખંડની પિન','🧷')">🧷 પિન</button><button class="tool" onclick="mag('સિક્કો','🪙')">🪙 સિક્કો</button><button class="tool" onclick="mag('લાકડું','🪵')">🪵 લાકડું</button></div></div>`;
+ if(t=="plant")h=`<div class="stage"><div style="font-size:65px">☀️</div><div style="font-size:80px" id="pl">🌱</div><button class="tool" onclick="plant('પ્રકાશ')">☀️ પ્રકાશ</button><button class="tool" onclick="plant('પાણી')">💧 પાણી</button><div class="progress"><div class="bar" id="pb"></div></div></div>`;
+ if(t=="evaporation")h=`<div class="stage"><div class="beaker"><div class="liq" id="ew"></div></div><div class="tools"><button class="tool" onclick="heat(20)">20°C</button><button class="tool" onclick="heat(40)">40°C</button><button class="tool" onclick="heat(80)">80°C</button></div></div>`;
+ if(t=="condensation")h=`<div class="stage"><div style="font-size:70px">🥛</div><button class="blue" onclick="ice()">🧊 બરફ ઉમેરો</button><div id="drops" style="font-size:40px">○ ○ ○</div></div>`;
+ if(t=="germination")h=`<div class="stage"><div id="seed" style="font-size:70px">🌰</div><button class="tool" onclick="germ('પાણી')">💧 પાણી</button><button class="tool" onclick="germ('પ્રકાશ')">☀️ પ્રકાશ</button><div class="progress"><div class="bar" id="gb"></div></div></div>`;
+ if(t=="litmus")h=`<div class="stage"><div id="paper" style="font-size:80px">🟦</div><div class="tools"><button class="tool" onclick="lit('આમ્લ')">🍋 લીંબુ</button><button class="tool" onclick="lit('ક્ષાર')">🧼 સાબુ દ્રાવણ</button></div></div>`;
+ if(t=="solubility")h=`<div class="stage"><div class="beaker"><div class="liq" id="sw"></div></div><div class="tools"><button class="tool" onclick="sol('મીઠું')">🧂 મીઠું</button><button class="tool" onclick="sol('રેતી')">🏖️ રેતી</button></div><button class="blue" onclick="stir()">🥄 હલાવો</button></div>`;
+ stage.innerHTML=h
+}
+function force(){ball.style.left="220px";log("બળ લગાવ્યું","બોલ આશરે 190 px ખસ્યો.");science.innerText="બળ પદાર્થની ગતિની સ્થિતિ બદલી શકે છે."}
+function pull(s){let v=s=="કાચ"?2.1:s=="કાપડ"?3.8:5.6;block.style.left="230px";log(s+" પર ખેંચ્યું",`સ્પ્રિંગ બેલેન્સ વાંચન: ${v} N`);science.innerText="ઘર્ષણ વધે ત્યારે પદાર્થ ખેંચવા વધુ બળ જોઈએ."}
+function press(s){let v=s=="ઉપર"?15:s=="મધ્ય"?32:55;pw.style.height=s=="નીચે"?"75%":s=="મધ્ય"?"55%":"35%";log(s+" છિદ્ર","પાણીનો પ્રવાહ: "+v+" cm/s");science.innerText="ઊંડાઈ વધતાં પ્રવાહીનું દબાણ વધે છે."}
+function vibrate(){band.style.transform="scaleX(1.7)";wave.innerText="〰️〰️〰️ ધ્વનિ";log("કંપન","કંપનથી ધ્વનિ ઉત્પન્ન થયો.")}
+function vibrate2(){band.style.transform="scaleX(2.2)";wave.innerText="〰️〰️〰️〰️ વધુ કંપન";log("વધુ કંપન","કંપનની તીવ્રતા વધારી.");}
+function angle(a){ray.innerText=`↗️ આપાત કોણ ${a}° → પરાવર્તન કોણ ${a}°`;log("કોણ બદલ્યો",`આપાત = ${a}°, પરાવર્તન = ${a}°`);science.innerText="પરાવર્તનના નિયમ મુજબ આપાત કોણ = પરાવર્તન કોણ."}
+function refract(){log("પેન્સિલ પાણીમાં","પેન્સિલની દેખાતી દિશા બદલાઈ.");science.innerText="માધ્યમ બદલતાં પ્રકાશની ગતિ અને દિશા બદલાય છે."}
+function connect(){conn.innerText="🔋 ═══ 🔘 ═══ 💡✨";log("પરિપથ જોડ્યો","બંધ પરિપથ: બલ્બ પ્રકાશિત થયો.");}
+function breakc(){conn.innerText="🔋 ═══     ═══ 💡";log("જોડાણ તોડ્યું","ખુલ્લો પરિપથ: બલ્બ બંધ.");}
+function test(x){let good=x=="તાંબું"||x=="લોખંડ";log(x+" ટેસ્ટ",good?"બલ્બ પ્રકાશિત: વાહક":"બલ્બ બંધ: અવાહક");}
+function mag(x,e){log(x,e+(x=="લોખંડની પિન"?" ચુંબક તરફ આકર્ષાઈ.":" ચુંબક તરફ સ્પષ્ટ આકર્ષણ થયું નહીં."))}
+function plant(x){state[x]=1;let p=state.પ્રકાશ&&state.પાણી?100:50;pb.style.width=p+"%";pl.innerText=p==100?"🌿":"🌱";log(x+" આપ્યું",p==100?"બંને પરિસ્થિતિ યોગ્ય — વૃદ્ધિ માટે અનુકૂળ.":x+" ઉમેર્યું; બીજી પરિસ્થિતિ પણ જરૂરી છે.")}
+function heat(t){ew.style.height=Math.max(8,60-t/2)+"%";log("તાપમાન",`${t}°C — તાપમાન વધતાં બાષ્પીભવન વધુ ઝડપી.`)}
+function ice(){drops.innerText="💧 💧 💧 💧 💧";log("બરફ ઉમેર્યો","ગ્લાસની બહાર પાણીના ટીપાં બન્યા.")}
+function germ(x){state[x]=1;let p=state.પાણી&&state.પ્રકાશ?100:50;gb.style.width=p+"%";seed.innerText=p==100?"🌱":"🌰";log(x+" આપ્યું",p==100?"અંકુરણ માટે જરૂરી સ્થિતિઓ મળી.":x+" આપ્યું; વધુ યોગ્ય પરિસ્થિતિ જરૂરી.")}
+function lit(x){paper.innerText=x=="આમ્લ"?"🟥":"🟦";log(x+" ટેસ્ટ",x=="આમ્લ"?"વાદળી લીટમસ → લાલ":"લાલ લીટમસ → વાદળી");}
+function sol(x){state.sol=x;log(x+" ઉમેર્યું",x=="મીઠું"?"પાણીમાં દ્રાવ્ય":"પાણીમાં અદ્રાવ્ય")}
+function stir(){if(state.sol=="મીઠું")log("હલાવ્યું","મીઠું દ્રાવણમાં દ્રવી ગયું.");else if(state.sol=="રેતી")log("હલાવ્યું","રેતી દ્રવી નહીં અને નીચે બેસી રહી.");else log("હલાવ્યું","પહેલા પદાર્થ ઉમેરો.");}
+function saveNote(){log("વિદ્યાર્થીની નોંધ",notes.value||"કોઈ નોંધ લખાઈ નથી.")}
+function finish(){let p=prediction.value||"અનુમાન લખ્યું નથી";log("પ્રયોગ પૂર્ણ","તમારું અનુમાન: "+p);quiz.innerHTML=`<div class="quiz"><h3>🏆 પ્રયોગ પૂર્ણ!</h3><p>હવે નીચેનો પ્રશ્ન જવાબ આપો.</p><b>${Q[cur][0]}</b>${Q[cur].slice(1,4).map((a,i)=>`<label><input type="radio" name="qq" value="${i}"> ${a}</label>`).join("")}<button class="green" onclick="check()">જવાબ તપાસો</button><div id="qr"></div></div>`}
+function check(){let a=document.querySelector('input[name="qq"]:checked');qr.innerText=!a?"જવાબ પસંદ કરો.":+a.value===Q[cur][4]?"✅ સાચો જવાબ! પ્રયોગ નોંધાયો.":"❌ ફરી પ્રયોગનું અવલોકન વાંચો અને પ્રયત્ન કરો."}
+function reset(){load(cur)}
+init();
+</script>
+</body></html>

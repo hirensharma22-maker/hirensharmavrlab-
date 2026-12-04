@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>પેરામીશિયમ - ઇન્ટરેક્ટિવ સજીવ વિજ્ઞાન (Paramecium Explorer)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Anek Gujarati, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+
+    /* Interactive organ hover & active state */
+    .param-organ {
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .param-organ:hover {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+      opacity: 0.92;
+    }
+    .param-organ.active-part {
+      filter: drop-shadow(0 0 16px #facc15) brightness(1.3) !important;
+      stroke: #facc15 !important;
+      stroke-width: 3.5px !important;
+    }
+
+    /* Oscillating Ciliary Wave Animation */
+    @keyframes ciliaryMetachrony {
+      0%, 100% { stroke-dashoffset: 0; }
+      50% { stroke-dashoffset: 14; }
+    }
+    .cilia-ring {
+      stroke-dasharray: 4, 3;
+      animation: ciliaryMetachrony 1.2s linear infinite;
+    }
+
+    /* Pulsating Contractile Vacuoles with Radial Canals */
+    @keyframes starCanalPulseA {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      45% { transform: scale(1.18); opacity: 1; }
+      52% { transform: scale(0.65); opacity: 0.5; }
+    }
+    @keyframes starCanalPulseB {
+      0%, 100% { transform: scale(1.15); opacity: 1; }
+      35% { transform: scale(0.65); opacity: 0.5; }
+      80% { transform: scale(0.95); opacity: 0.85; }
+    }
+
+    .vacuole-pulse-anterior {
+      transform-origin: 210px 140px;
+      animation: starCanalPulseA 4.2s ease-in-out infinite;
+    }
+    .vacuole-pulse-posterior {
+      transform-origin: 250px 380px;
+      animation: starCanalPulseB 4.2s ease-in-out infinite;
+    }
+
+    /* Cyclosis Streaming Loop animation */
+    @keyframes cyclosisFlow {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 160; }
+    }
+    .cyclosis-path {
+      stroke-dasharray: 8, 8;
+      animation: cyclosisFlow 8s linear infinite;
+    }
+
+    /* Slipper Swimming float */
+    @keyframes gentleSlipperFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
+    }
+    .slipper-float {
+      animation: gentleSlipperFloat 4.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Top Navigation & Controls Header -->
+  <header class="bg-gradient-to-r from-teal-900 via-sky-900 to-indigo-950 border-b border-cyan-500/30 sticky top-0 z-50 shadow-2xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 ring-2 ring-cyan-300/40">
+          <i class="fa-solid fa-shoe-prints text-2xl text-slate-950 -rotate-45"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            પેરામીશિયમ 
+            <span class="text-xs md:text-sm font-semibold text-cyan-300 bg-cyan-950/70 px-2.5 py-0.5 rounded-full border border-cyan-500/40">Paramecium caudatum</span>
+          </h1>
+          <p class="text-xs text-cyan-200/90 font-medium">સ્લીપર આકારનું પક્ષ્મધારી પ્રજીવ (Ciliated Protozoan) - સચિત્ર માર્ગદર્શિકા</p>
+        </div>
+      </div>
+
+      <!-- Quick Audio Controls -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3.5 py-2 bg-cyan-800/60 hover:bg-cyan-700 border border-cyan-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clear Gujarati Voice Speed Control Bar -->
+  <section class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5 text-xs text-cyan-300">
+        <i class="fa-solid fa-waveform-lines text-cyan-400"></i>
+        <span>ગુજરાતી વાચન નિયંત્રણ:</span>
+        <span id="activeVoiceLabel" class="text-slate-300 font-semibold bg-slate-950 px-2.5 py-0.5 rounded border border-slate-700">વાણી તૈયાર છે</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">અવાજની ઝડપ:</span>
+        <button onclick="setVoiceSpeed(0.78, this)" class="speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">ધીમું</button>
+        <button onclick="setVoiceSpeed(0.86, this)" class="speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow transition">સામાન્ય</button>
+        <button onclick="setVoiceSpeed(1.0, this)" class="speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">ઝડપી</button>
+        <button onclick="replayCurrentVoice()" class="ml-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-black flex items-center gap-1 transition">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ફરી બોલો
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <button onclick="switchTab('anatomy')" id="tabBtn-anatomy" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30">
+        <i class="fa-solid fa-shapes"></i> પેરામીશિયમની અંતસ્થ રચના
+      </button>
+      <button onclick="switchTab('swimming')" id="tabBtn-swimming" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-water"></i> તરવાની ગતિ અને ખોરાક ગ્રહણ
+      </button>
+      <button onclick="switchTab('reproduction')" id="tabBtn-reproduction" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-arrows-split-up-and-left"></i> પ્રજનન (દ્વિભાજન અને સંયુગ્મન)
+      </button>
+      <button onclick="switchTab('quiz')" id="tabBtn-quiz" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-circle-question"></i> જ્ઞાન કસોટી (Quiz)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Application Content Area -->
+  <main class="max-w-7xl mx-auto px-4 py-4 flex-1 w-full space-y-6">
+
+    <!-- TAB 1: INTERACTIVE ANATOMY EXPLORER -->
+    <div id="view-anatomy" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Interactive SVG Diagram Column -->
+      <div class="lg:col-span-7 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-4 md:p-6 shadow-2xl relative overflow-hidden flex flex-col items-center">
+        
+        <!-- Top Toolbar on Diagram -->
+        <div class="w-full flex items-center justify-between pb-3 border-b border-slate-800 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">સંપૂર્ણ ઇન્ટરેક્ટિવ રેખાચિત્ર</span>
+          </div>
+          <button onclick="resetAnatomySelection()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+          </button>
+        </div>
+
+        <!-- SVG Container with Slipper Shaped Paramecium -->
+        <div class="relative w-full max-w-[420px] aspect-[4/5] flex items-center justify-center slipper-float">
+          
+          <svg viewBox="0 0 420 520" class="w-full h-full select-none" id="paramSvg">
+            <defs>
+              <!-- Pellicle / Body Gradient -->
+              <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0284c7" />
+                <stop offset="40%" stop-color="#0369a1" />
+                <stop offset="100%" stop-color="#075985" />
+              </linearGradient>
+
+              <!-- Endoplasm Granular Gradient -->
+              <radialGradient id="endoGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0e7490" stop-opacity="0.85" />
+                <stop offset="70%" stop-color="#0f766e" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#155e75" stop-opacity="0.4" />
+              </radialGradient>
+
+              <!-- Macronucleus Kidney Bean Gradient -->
+              <radialGradient id="macroGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#f472b6" />
+                <stop offset="50%" stop-color="#db2777" />
+                <stop offset="100%" stop-color="#831843" />
+              </radialGradient>
+
+              <!-- Micronucleus Gradient -->
+              <radialGradient id="microGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#ca8a04" />
+              </radialGradient>
+
+              <!-- Vacuole Sun/Star Gradient -->
+              <radialGradient id="vacGrad" cx="40%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="40%" stop-color="#67e8f9" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </radialGradient>
+
+              <!-- Food Vacuole Gradient -->
+              <radialGradient id="foodGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="50%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#854d0e" />
+              </radialGradient>
+            </defs>
+
+            <!-- 1. CILIA / પક્ષ્મો (Thousands of fine hair around margin) -->
+            <g id="part-cilia" class="param-organ" onclick="selectOrgan('cilia')">
+              <!-- Outer decorative hair outline -->
+              <path class="cilia-ring" d="M 210 50 C 130 50, 110 130, 105 240 C 100 340, 130 450, 230 480 C 310 470, 315 360, 310 240 C 305 130, 280 50, 210 50 Z"
+                    fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
+              <!-- Posterior longer caudal tuft cilia (પુચ્છ પક્ષ્મો) -->
+              <path d="M 215 480 L 210 512 M 225 480 L 228 515 M 235 478 L 245 510 M 245 475 L 260 505"
+                    stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- 2. PELLICLE & ECTOPLASM / પેલિકલ અને રસસ્તર (Distinct Slipper boundary) -->
+            <g id="part-pellicle" class="param-organ" onclick="selectOrgan('pellicle')">
+              <path d="M 210 55 C 138 55, 118 135, 114 240 C 110 335, 138 440, 230 470 C 300 460, 305 355, 300 240 C 295 135, 272 55, 210 55 Z"
+                    fill="url(#bodyGrad)" stroke="#38bdf8" stroke-width="4.5"/>
+              <!-- Cortical alveoli fine pattern overlay -->
+              <path d="M 210 65 C 145 65, 128 140, 124 240 C 120 330, 145 430, 230 460 C 290 450, 295 350, 290 240 C 285 140, 265 65, 210 65 Z"
+                    fill="url(#endoGrad)" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="3,3"/>
+            </g>
+
+            <!-- 3. TRICHOCYSTS / ટ્રાયકોસિસ્ટ (Defensive spindle organelles in ectoplasm) -->
+            <g id="part-trichocyst" class="param-organ" onclick="selectOrgan('trichocyst')">
+              <!-- Radial tiny needle bars under pellicle -->
+              <path d="M 125 140 L 135 145 M 120 180 L 132 182 M 118 220 L 130 220 M 118 270 L 130 268 M 122 320 L 134 316 M 130 365 L 142 358 M 145 410 L 156 400"
+                    stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 292 140 L 280 145 M 296 180 L 284 182 M 298 220 L 286 220 M 296 270 L 284 268 M 292 320 L 280 316 M 284 365 L 272 358 M 270 410 L 258 400"
+                    stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 4. ORAL GROOVE / મૌખિક ખાંચ (Deep diagonal furrow) -->
+            <g id="part-oralgroove" class="param-organ" onclick="selectOrgan('oralgroove')">
+              <!-- Inverted cone running diagonally down to cytostome -->
+              <path d="M 210 75 C 190 120, 160 180, 175 250 C 185 295, 210 300, 220 310 Q 200 260, 205 180 Z"
+                    fill="#0284c7" stroke="#38bdf8" stroke-width="2" opacity="0.8"/>
+              <!-- Beating oral cilia fringe -->
+              <path d="M 185 160 Q 180 230, 205 295" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3,3"/>
+            </g>
+
+            <!-- 5. CYTOSTOME & CYTOPHARYNX / કોષમુખ અને કોષગ્રસની (Cell Mouth) -->
+            <g id="part-cytostome" class="param-organ" onclick="selectOrgan('cytostome')">
+              <ellipse cx="218" cy="308" rx="14" ry="9" fill="#0369a1" stroke="#38bdf8" stroke-width="2"/>
+              <!-- Gullet tube / સાયટોફેરીન્ક્સ -->
+              <path d="M 224 314 C 235 325, 240 340, 235 352" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <!-- 6. FOOD VACUOLES & CYCLOSIS PATH / અન્નધાનીઓ અને ભ્રમણ પથ -->
+            <g id="part-foodvacuole" class="param-organ" onclick="selectOrgan('foodvacuole')">
+              <!-- Cyclosis dotted route -->
+              <path d="M 235 355 C 230 420, 170 430, 155 350 C 145 280, 150 180, 185 120 C 235 110, 265 180, 260 280 Z"
+                    fill="none" stroke="#fef08a" stroke-width="1.8" class="cyclosis-path" opacity="0.6"/>
+
+              <!-- Food Vacuole 1 (Fresh forming at cytopharynx) -->
+              <circle cx="236" cy="355" r="11" fill="url(#foodGrad)" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="236" cy="355" r="3" fill="#15803d"/>
+
+              <!-- Food Vacuole 2 (Posterior acidic digestion) -->
+              <circle cx="175" cy="415" r="12.5" fill="url(#foodGrad)" stroke="#ca8a04" stroke-width="2"/>
+              <rect x="171" y="411" width="8" height="8" rx="2" fill="#b91c1c"/>
+
+              <!-- Food Vacuole 3 (Anterior alkaline assimilation) -->
+              <circle cx="165" cy="220" r="13" fill="url(#foodGrad)" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="163" cy="218" r="4" fill="#0284c7"/>
+
+              <!-- Food Vacuole 4 (Near cytoproct) -->
+              <circle cx="255" cy="340" r="11" fill="url(#foodGrad)" stroke="#ca8a04" stroke-width="2"/>
+            </g>
+
+            <!-- 7. MACRONUCLEUS & MICRONUCLEUS / ગુરુ કોષકેન્દ્ર અને લઘુ કોષકેન્દ્ર -->
+            <g id="part-nucleus" class="param-organ" onclick="selectOrgan('nucleus')">
+              <!-- Large Kidney Bean Shaped Macronucleus -->
+              <path d="M 205 190 C 240 190, 255 215, 250 255 C 245 285, 230 295, 205 290 C 215 270, 215 220, 205 190 Z"
+                    fill="url(#macroGrad)" stroke="#f472b6" stroke-width="2.5"/>
+              <text x="232" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#fdf2f8">ગુરુ</text>
+
+              <!-- Small Spherical Micronucleus in depression -->
+              <circle cx="204" cy="242" r="7.5" fill="url(#microGrad)" stroke="#fde047" stroke-width="2"/>
+              <text x="204" y="246" text-anchor="middle" font-size="8" font-weight="bold" fill="#713f12">લ</text>
+            </g>
+
+            <!-- 8. CONTRACTILE VACUOLES / સંકોચનશીલ રસધાનીઓ (Star shaped with radial canals) -->
+            <!-- Anterior Vacuole -->
+            <g id="part-vacuole" class="param-organ vacuole-pulse-anterior" onclick="selectOrgan('vacuole')">
+              <!-- 6 Radial Canals -->
+              <path d="M 210 140 L 210 115 M 210 140 L 210 165 M 210 140 L 188 127 M 210 140 L 232 153 M 210 140 L 188 153 M 210 140 L 232 127"
+                    stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <!-- Central reservoir bubble -->
+              <circle cx="210" cy="140" r="13" fill="url(#vacGrad)" stroke="#38bdf8" stroke-width="2"/>
+            </g>
+
+            <!-- Posterior Vacuole -->
+            <g class="param-organ vacuole-pulse-posterior" onclick="selectOrgan('vacuole')">
+              <!-- 6 Radial Canals -->
+              <path d="M 250 380 L 250 355 M 250 380 L 250 405 M 250 380 L 228 367 M 250 380 L 272 393 M 250 380 L 228 393 M 250 380 L 272 367"
+                    stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <!-- Central reservoir bubble -->
+              <circle cx="250" cy="380" r="14" fill="url(#vacGrad)" stroke="#38bdf8" stroke-width="2"/>
+            </g>
+
+            <!-- 9. CYTOPROCT / કોષગુદા (Anal Pore) -->
+            <g id="part-cytoproct" class="param-organ" onclick="selectOrgan('cytoproct')">
+              <ellipse cx="270" cy="365" rx="4.5" ry="8" fill="#334155" stroke="#94a3b8" stroke-width="1.8" transform="rotate(25 270 365)"/>
+              <circle cx="276" cy="370" r="2.5" fill="#f87171" opacity="0.8"/>
+            </g>
+
+            <!-- Pointer Labels Overlay -->
+            <g class="pointer-events-none text-xs">
+              <!-- Cilia tag -->
+              <line x1="105" y1="120" x2="45" y2="90" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="10" y="85" fill="#38bdf8" font-size="12" font-weight="700">પક્ષ્મો (Cilia)</text>
+
+              <!-- Anterior Vacuole tag -->
+              <line x1="225" y1="130" x2="330" y2="100" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="335" y="98" fill="#67e8f9" font-size="12" font-weight="700">સંકોચનશીલ રસધાની</text>
+
+              <!-- Nucleus tag -->
+              <line x1="250" y1="240" x2="330" y2="230" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="335" y="232" fill="#f472b6" font-size="12" font-weight="700">ગુરુ અને લઘુ કોષકેન્દ્ર</text>
+
+              <!-- Oral groove tag -->
+              <line x1="175" y1="260" x2="65" y2="280" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="15" y="285" fill="#7dd3fc" font-size="12" font-weight="700">મુખખાંચ (Oral Groove)</text>
+
+              <!-- Food vacuole tag -->
+              <line x1="165" y1="420" x2="70" y2="445" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="10" y="455" fill="#facc15" font-size="12" font-weight="700">અન્નધાની (Food Vacuole)</text>
+            </g>
+          </svg>
+
+        </div>
+
+        <p class="text-xs text-slate-400 mt-2 text-center">
+          <i class="fa-solid fa-hand-pointer text-cyan-400 animate-bounce"></i> ચિત્રના કોઈપણ અંગ પર ક્લિક કરો અથવા નીચે આપેલા બટનો દબાવો
+        </p>
+
+        <!-- Quick organ selection buttons -->
+        <div class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+          <button onclick="selectOrgan('cilia')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-950 hover:bg-sky-900 border border-sky-600/40 text-sky-300">પક્ષ્મો (Cilia)</button>
+          <button onclick="selectOrgan('nucleus')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-pink-950 hover:bg-pink-900 border border-pink-600/40 text-pink-300">દ્વિકોષકેન્દ્ર (Nuclei)</button>
+          <button onclick="selectOrgan('oralgroove')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-950 hover:bg-blue-900 border border-blue-600/40 text-blue-300">મુખખાંચ (Oral Groove)</button>
+          <button onclick="selectOrgan('cytostome')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-950 hover:bg-indigo-900 border border-indigo-600/40 text-indigo-300">કોષમુખ (Cytostome)</button>
+          <button onclick="selectOrgan('vacuole')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-950 hover:bg-cyan-900 border border-cyan-600/40 text-cyan-300">સંકોચનશીલ રસધાની</button>
+          <button onclick="selectOrgan('foodvacuole')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-950 hover:bg-amber-900 border border-amber-600/40 text-amber-300">અન્નધાની (Food Vacuole)</button>
+          <button onclick="selectOrgan('pellicle')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-950 hover:bg-teal-900 border border-teal-600/40 text-teal-300">પેલિકલ (Pellicle)</button>
+          <button onclick="selectOrgan('trichocyst')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-300">ટ્રાયકોસિસ્ટ (રક્ષણ)</button>
+          <button onclick="selectOrgan('cytoproct')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300">કોષગુદા (Cytoproct)</button>
+        </div>
+      </div>
+
+      <!-- Detail Card & Voice Player Column -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <!-- Active Part Info Card -->
+        <div id="detailCard" class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-cyan-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span id="organCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/40">ચલન અંગ (Locomotion)</span>
+              <h2 id="organTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">પક્ષ્મો (Cilia)</h2>
+              <h3 id="organTitleEn" class="text-sm font-semibold text-slate-400">Coordinated Locomotory Organelles</h3>
+            </div>
+            <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-cyan-500/40 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+
+          <div class="mt-5 space-y-4 text-slate-200">
+            <div>
+              <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wide">મુખ્ય કાર્ય અને રચના (Function):</h4>
+              <p id="organDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                પેરામીશિયમના સમગ્ર શરીર પર હજારો ઝીણા વાળ જેવા પક્ષ્મો આવેલા હોય છે. તે એક સાથે તાલબદ્ધ (હલેસાંની જેમ) હલનચલન કરીને પાણીમાં આગળ કે પાછળ તરવામાં તેમજ મુખખાંચ તરફ ખોરાક ખેંચવામાં મદદ કરે છે.
+              </p>
+            </div>
+
+            <div class="p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800">
+              <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-regular fa-lightbulb"></i> મહત્વની વૈજ્ઞાનિક નોંધ:
+              </h4>
+              <p id="organKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                પેરામીશિયમમાં લગભગ ૧૦,૦૦૦ થી ૧૪,૦૦૦ જેટલા પક્ષ્મો હોય છે. તેના પાછળના છેડે આવેલા પક્ષ્મો લાંબા હોય છે, જેને પુચ્છ ગુચ્છ (Caudal tuft) કહે છે.
+              </p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800">
+              <span>સ્થાન: <strong id="organLocation" class="text-slate-200">સમગ્ર સપાટી પર</strong></span>
+              <span>સંખ્યા: <strong id="organCount" class="text-slate-200">૧૦,૦૦૦ થી વધુ</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slipper Animalcule Fact Box -->
+        <div class="bg-gradient-to-r from-teal-950/60 to-slate-900 border border-teal-700/40 rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-shoe-prints text-xl -rotate-45"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-teal-200">સ્લીપર એનિમલક્યુલ (Slipper Animalcule)</h4>
+            <p class="text-xs text-teal-300/80">તેનો આકાર પગના સ્લીપર (ચંપલના તળિયા) જેવો હોવાથી વૈજ્ઞાનિક સાહિત્યમાં તેને 'સ્લીપર પ્રાણી' પણ કહેવામાં આવે છે.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: CILIARY SWIMMING & FEEDING SIMULATION -->
+    <div id="view-swimming" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-water text-cyan-400"></i> પક્ષ્મ હલનચલન, ખોરાક ગ્રહણ અને ભ્રમણ (Cyclosis Simulator)
+            </h2>
+            <p class="text-xs text-slate-300">
+              તળાવમાં ક્લિક કરીને અથવા 'બેક્ટેરિયા આપો' બટન દબાવો. પક્ષ્મો પાણીના પ્રવાહ સાથે ખોરાકને મુખખાંચમાં ખેંચશે અને અન્નધાની બનીને કોષરસમાં સાયક્લોસિસ ભ્રમણ કરશે!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="feedParamecium()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 text-xs font-black rounded-xl shadow-lg flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-plus"></i> બેક્ટેરિયા ખોરાક આપો
+            </button>
+            <button onclick="toggleSwimSpeed()" id="speedToggleBtn" class="px-3 py-2 bg-cyan-700 hover:bg-cyan-600 text-xs font-bold rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-gauge-high"></i> ઝડપ: સામાન્ય
+            </button>
+            <button onclick="speakFeedingGuide()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high text-yellow-300"></i> સમજૂતી
+            </button>
+          </div>
+        </div>
+
+        <!-- Swimming Pond Arena -->
+        <div id="pondArena" class="relative w-full h-[460px] bg-gradient-to-b from-sky-950 via-slate-950 to-teal-950 rounded-2xl border-2 border-cyan-500/40 overflow-hidden cursor-crosshair select-none">
+          
+          <!-- Microscopic pond particles -->
+          <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:26px_26px]"></div>
+
+          <!-- Free-Swimming Paramecium -->
+          <div id="swimmerParam" class="absolute w-52 h-28 -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 ease-out z-10" style="left: 40%; top: 50%;">
+            
+            <svg viewBox="0 0 220 110" class="w-full h-full drop-shadow-[0_0_18px_rgba(6,182,212,0.5)]">
+              <!-- Animated Cilia border on swimmer -->
+              <path class="cilia-ring" d="M 20 55 C 30 25, 100 20, 160 25 C 200 30, 215 50, 210 65 C 200 85, 140 90, 80 85 C 30 80, 15 70, 20 55 Z"
+                    fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>
+
+              <!-- Slipper Body Outline -->
+              <path d="M 22 55 C 32 28, 100 24, 160 28 C 198 32, 210 50, 205 64 C 196 82, 140 86, 82 82 C 32 78, 18 68, 22 55 Z"
+                    fill="#0369a1" stroke="#38bdf8" stroke-width="3"/>
+
+              <!-- Endoplasm inside swimmer -->
+              <ellipse cx="115" cy="56" rx="75" ry="24" fill="#0e7490" opacity="0.8"/>
+
+              <!-- Oral groove depression -->
+              <path d="M 90 56 Q 130 52, 140 68 Q 115 65, 90 56 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+
+              <!-- Macronucleus inside swimmer -->
+              <ellipse cx="110" cy="46" rx="16" ry="9" fill="#db2777" stroke="#f472b6" stroke-width="1.5"/>
+              <circle cx="95" cy="45" r="3.5" fill="#fde047"/>
+
+              <!-- Contractile Vacuoles (Pulsing anterior/posterior) -->
+              <circle cx="55" cy="54" r="7" fill="#67e8f9" opacity="0.9"/>
+              <circle cx="170" cy="52" r="7" fill="#67e8f9" opacity="0.9"/>
+
+              <!-- Cyclosis Demo vacuole moving inside body -->
+              <circle id="cyclosisBall" cx="138" cy="66" r="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+            </svg>
+
+            <div id="swimmerBadge" class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-slate-900/90 border border-cyan-500/50 px-2.5 py-0.5 rounded-full text-cyan-300 whitespace-nowrap shadow">
+              પક્ષ્મો વડે તરી રહ્યું છે...
+            </div>
+          </div>
+
+          <!-- Dynamic Food Bacteria Particles -->
+          <div id="foodBacterium" class="absolute w-6 h-6 -translate-x-1/2 -translate-y-1/2 hidden z-20" style="left: 70%; top: 40%;">
+            <div class="relative w-full h-full bg-emerald-400 rounded-full border-2 border-emerald-100 shadow-[0_0_12px_#34d399] flex items-center justify-center animate-spin">
+              <i class="fa-solid fa-bacterium text-xs text-slate-950"></i>
+            </div>
+            <span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-emerald-300 bg-slate-900/80 px-1.5 rounded whitespace-nowrap">બેક્ટેરિયા</span>
+          </div>
+
+          <!-- Feeding Step Guidance Banner -->
+          <div class="absolute top-3 left-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-xs max-w-sm space-y-1.5 pointer-events-none">
+            <div class="font-bold text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check"></i> ખોરાક અને સાયક્લોસિસ (Cyclosis):
+            </div>
+            <p id="simStatusText" class="text-slate-200">૧. તળાવમાં ક્લિક કરીને ખોરાક (બેક્ટેરિયા) મૂકો.</p>
+          </div>
+
+          <!-- Arena water details -->
+          <div class="absolute bottom-3 left-3 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700 text-xs flex items-center gap-3">
+            <div>ચલન પદ્ધતિ: <span class="text-cyan-400 font-bold">પક્ષ્મ ગતિ (Ciliary Locomotion)</span></div>
+            <div>પાચન ભ્રમણ: <span id="cyclosisStatus" class="text-emerald-400 font-bold">સાયક્લોસિસ ચાલુ</span></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: REPRODUCTION (BINARY FISSION & CONJUGATION) -->
+    <div id="view-reproduction" class="hidden space-y-6">
+      
+      <!-- Transverse Binary Fission Section -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+          <div>
+            <span class="text-xs font-black text-cyan-400 uppercase tracking-wider bg-cyan-950 px-2 py-0.5 rounded border border-cyan-600/40">અલિંગી પ્રજનન (Asexual Reproduction)</span>
+            <h2 class="text-xl md:text-2xl font-black text-white mt-1 flex items-center gap-2">
+              <i class="fa-solid fa-arrows-split-up-and-left text-cyan-400"></i> અનુપ્રસ્થ દ્વિભાજન (Transverse Binary Fission)
+            </h2>
+            <p class="text-xs text-slate-300">અનુકૂળ સ્થિતિમાં પેરામીશિયમ આડા ભાગમાં બે સરખા બાળ પેરામીશિયમમાં વિભાજિત થાય છે.</p>
+          </div>
+          <button onclick="speakFissionTheory()" class="px-3.5 py-2 bg-cyan-700 hover:bg-cyan-600 rounded-xl text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-volume-high text-yellow-300"></i> દ્વિભાજન સાંભળો
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 py-2">
+          
+          <div class="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 text-center">
+            <div class="h-28 flex items-center justify-center">
+              <svg viewBox="0 0 100 60" class="w-24 h-16">
+                <ellipse cx="50" cy="30" rx="42" ry="20" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+                <ellipse cx="48" cy="28" rx="12" ry="7" fill="#db2777"/>
+                <circle cx="42" cy="27" r="3" fill="#fde047"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-cyan-300 uppercase">તબક્કો ૧</span>
+            <h4 class="font-bold text-sm text-white mt-1">ખોરાક બંધ અને લંબાણ</h4>
+            <p class="text-[11px] text-slate-300 mt-1">પેરામીશિયમ ખોરાક લેવાનું બંધ કરી લંબાય છે.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 text-center">
+            <div class="h-28 flex items-center justify-center">
+              <svg viewBox="0 0 100 60" class="w-24 h-16">
+                <ellipse cx="50" cy="30" rx="44" ry="19" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+                <!-- Macronucleus Amitosis Dumbbell & Micronucleus Mitosis -->
+                <ellipse cx="50" cy="28" rx="22" ry="6" fill="#db2777"/>
+                <circle cx="34" cy="28" r="2.5" fill="#fde047"/>
+                <circle cx="66" cy="28" r="2.5" fill="#fde047"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-cyan-300 uppercase">તબક્કો ૨</span>
+            <h4 class="font-bold text-sm text-white mt-1">કોષકેન્દ્ર વિભાજન</h4>
+            <p class="text-[11px] text-slate-300 mt-1">ગુરુ કોષકેન્દ્ર અસૂત્રીભાજન અને લઘુ સમસૂત્રીભાજન પામે છે.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 text-center">
+            <div class="h-28 flex items-center justify-center">
+              <svg viewBox="0 0 100 60" class="w-24 h-16">
+                <!-- Transverse Constriction in the middle -->
+                <path d="M 8 30 C 15 15, 40 18, 48 24 C 52 24, 60 18, 88 15 C 96 30, 88 45, 60 42 C 52 36, 48 36, 40 42 C 15 45, 8 30, 8 30 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+                <ellipse cx="28" cy="30" rx="8" ry="5" fill="#db2777"/>
+                <ellipse cx="72" cy="30" rx="8" ry="5" fill="#db2777"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-cyan-300 uppercase">તબક્કો ૩</span>
+            <h4 class="font-bold text-sm text-white mt-1">મધ્ય અનુપ્રસ્થ ખાંચ</h4>
+            <p class="text-[11px] text-slate-300 mt-1">શરીરની બરાબર વચ્ચેથી આડી ખાંચ ઊંડી બને છે.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 text-center">
+            <div class="h-28 flex items-center justify-center gap-2">
+              <svg viewBox="0 0 50 40" class="w-12 h-10">
+                <ellipse cx="25" cy="20" rx="20" ry="12" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="25" cy="20" r="5" fill="#db2777"/>
+              </svg>
+              <svg viewBox="0 0 50 40" class="w-12 h-10">
+                <ellipse cx="25" cy="20" rx="20" ry="12" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="25" cy="20" r="5" fill="#db2777"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-cyan-300 uppercase">તબક્કો ૪</span>
+            <h4 class="font-bold text-sm text-white mt-1">બે બાળ પેરામીશિયમ</h4>
+            <p class="text-[11px] text-slate-300 mt-1">પ્રોટર (અગ્ર) અને ઓપિસ્થ (પશ્ચ) બંને છૂટા પડે છે.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Conjugation Section -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+          <div>
+            <span class="text-xs font-black text-pink-400 uppercase tracking-wider bg-pink-950 px-2 py-0.5 rounded border border-pink-600/40">લિંગી પુનઃસંયોજન (Sexual Recombination)</span>
+            <h2 class="text-xl md:text-2xl font-black text-white mt-1 flex items-center gap-2">
+              <i class="fa-solid fa-heart text-pink-400"></i> સંયુગ્મન (Conjugation)
+            </h2>
+            <p class="text-xs text-slate-300">બે વિરોધી મિલન પ્રકારના પેરામીશિયમ જોડાઈને આનુવંશિક દ્રવ્યોની આપ-લે કરે છે અને નવો ઉત્સાહ મેળવે છે.</p>
+          </div>
+          <button onclick="speakConjugationTheory()" class="px-3.5 py-2 bg-pink-800 hover:bg-pink-700 rounded-xl text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-volume-high text-yellow-300"></i> સંયુગ્મન સાંભળો
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <h4 class="font-bold text-sm text-pink-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-link"></i> ૧. પ્રોટોપ્લાઝમિક પુલ નિર્માણ
+            </h4>
+            <p class="text-slate-300 leading-relaxed">
+              બે પેરામીશિયમ પોતાની મુખખાંચની બાજુએથી એકબીજા સાથે જોડાય છે અને પેલિકલ ઓગળીને વચ્ચે જીવરસ સેતુ (Protoplasmic Bridge) બને છે.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <h4 class="font-bold text-sm text-pink-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-dna"></i> ૨. લઘુ કોષકેન્દ્રની આપ-લે
+            </h4>
+            <p class="text-slate-300 leading-relaxed">
+              ગુરુ કોષકેન્દ્ર વિઘટિત થાય છે. લઘુ કોષકેન્દ્ર અર્ધીકરણ પામીને પ્રજનન કોષકેન્દ્રો બનાવે છે, જે સેતુ મારફતે પરસ્પર બદલાય છે.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+            <h4 class="font-bold text-sm text-pink-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-sparkles"></i> ૩. નવજીવન અને પુનઃઉત્થાન
+            </h4>
+            <p class="text-slate-300 leading-relaxed">
+              નવા સિન્કેરિયોન (યુગ્મક કોષકેન્દ્ર) નું નિર્માણ થાય છે. આ પ્રક્રિયા પેરામીશિયમને વૃદ્ધત્વમાંથી બચાવી નવો જીવન ઉત્સાહ અને આનુવંશિક વિવિધતા આપે છે.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-cyan-400"></i> પેરામીશિયમ જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">તમારા જ્ઞાનની ચકાસણી કરો અને સાચા જવાબો આપો!</p>
+          </div>
+          <div class="px-4 py-2 bg-cyan-950/80 border border-cyan-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-cyan-300">0 / 5</div>
+          </div>
+        </div>
+
+        <!-- Quiz Questions Container -->
+        <div id="quizContainer" class="space-y-5">
+          <!-- Question 1 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૧</span>
+              પેરામીશિયમનો સામાન્ય આકાર કેવો હોય છે જેથી તેને સ્લીપર એનિમલક્યુલ કહે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. ચંપલ / સ્લીપરના તળિયા જેવો</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. ગોળાકાર દડા જેવો</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. તારા આકારનો</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. અનિયમિત બદલાતો આકાર</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૨</span>
+              પેરામીશિયમમાં દૈનિક ચયાપચય (ચયાપચયિક ક્રિયાઓ) નું નિયંત્રણ કયું કોષકેન્દ્ર કરે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. લઘુ કોષકેન્દ્ર (Micronucleus)</button>
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. ગુરુ કોષકેન્દ્ર (Macronucleus)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. બંને સાથે મળીને</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. કોષકેન્દ્રિકા</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૩</span>
+              પેરામીશિયમમાં પક્ષ્મો (Cilia) નું મુખ્ય કાર્ય શું છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. માત્ર ખોરાક સંગ્રહ કરવો</button>
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. પાણીમાં તરવું અને મુખ તરફ ખોરાક ખેંચવો</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. પ્રકાશ ઉત્પન્ન કરવો</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. આસૃતિ નિયમન કરવું</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૪</span>
+              કોષરસમાં અન્નધાનીનું ચોક્કસ માર્ગે ચક્રીય પરિભ્રમણ થાય તેને શું કહેવાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. સાયક્લોસિસ (Cyclosis)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. ડાયાલિસિસ (Dialysis)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. પ્લાઝ્મોલિસિસ</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. સાયટોકિનેસિસ</button>
+            </div>
+          </div>
+
+          <!-- Question 5 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૫</span>
+              પેરામીશિયમમાં રક્ષણ માટે કઈ કાંટાળી રચનાઓ આવેલી હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q5')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. કશા (Flagella)</button>
+              <button onclick="checkAnswer(this, false, 'q5')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. નેમેટોસિસ્ટ</button>
+              <button onclick="checkAnswer(this, true, 'q5')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. ટ્રાયકોસિસ્ટ (Trichocysts)</button>
+              <button onclick="checkAnswer(this, false, 'q5')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. પાયરેનોઇડ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ક્વિઝ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🔬 પેરામીશિયમ (Paramecium caudatum) - ઇન્ટરેક્ટિવ બાયોલોજી લર્નિંગ</p>
+      <p class="text-cyan-400">વિજ્ઞાન અને શિક્ષણ માટે ઉપયોગી ડિજિટલ સાધન</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic & Speech Synthesis Scripts -->
+  <script>
+    // State variables
+    let audioEnabled = true;
+    let currentPartKey = 'cilia';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let speechRate = 0.86; // Natural Gujarati voice rate
+    let availableVoices = [];
+    let lastSpokenText = "";
+
+    // Paramecium Organelle Data with natural speech strings
+    const parameciumData = {
+      cilia: {
+        category: "ચલન અને ખોરાક અંગ (Locomotion)",
+        titleGu: "પક્ષ્મો (Cilia)",
+        titleEn: "Thousands of coordinated cilia",
+        descGu: "પેરામીશિયમના સમગ્ર શરીર પર હજારો ઝીણા વાળ જેવા પક્ષ્મો આવેલા હોય છે. તે એક સાથે તાલબદ્ધ હલેસાંની જેમ હલનચલન કરીને પાણીમાં તરવામાં અને મુખખાંચ તરફ ખોરાક ખેંચવામાં મદદ કરે છે.",
+        fact: "પેરામીશિયમમાં લગભગ ૧૦,૦૦૦ થી ૧૪,૦૦૦ પક્ષ્મો હોય છે. પાછળના છેડે આવેલા પક્ષ્મો લાંબા હોય છે, જેને પુચ્છ ગુચ્છ કહે છે.",
+        location: "સમગ્ર બાહ્ય સપાટી પર",
+        count: "૧૦,૦૦૦ થી વધુ",
+        speechText: "પક્ષ્મો. પેરામીશિયમના સમગ્ર શરીર પર હજારો બારીક વાળ જેવા પક્ષ્મો આવેલા હોય છે. તે હલેસાંની જેમ તાલબદ્ધ હલનચલન કરીને, પાણીમાં ઝડપથી તરવામાં, અને ખોરાકને મુખ તરફ ખેંચવામાં મદદ કરે છે."
+      },
+      nucleus: {
+        category: "દ્વિકોષકેન્દ્રીય રચના (Nuclear Dualism)",
+        titleGu: "દ્વિકોષકેન્દ્ર: ગુરુ અને લઘુ કોષકેન્દ્ર",
+        titleEn: "Macronucleus & Micronucleus",
+        descGu: "પેરામીશિયમ બે વિશિષ્ટ કોષકેન્દ્રો ધરાવે છે: મોટું મૂત્રપિંડ આકારનું ગુરુ કોષકેન્દ્ર દૈનિક ચયાપચય અને વૃદ્ધિનું નિયંત્રણ કરે છે, જ્યારે નાનું ગોળાકાર લઘુ કોષકેન્દ્ર પ્રજનન અને આનુવંશિકતા સંભાળે છે.",
+        fact: "ગુરુ કોષકેન્દ્ર પોલિપ્લોઇડ (Polyploid) છે અને અસૂત્રીભાજન પામે છે, જ્યારે લઘુ કોષકેન્દ્ર ડિપ્લોઇડ (Diploid) છે અને સમસૂત્રીભાજન પામે છે.",
+        location: "મધ્ય કોષરસમાં",
+        count: "૨ (એક ગુરુ, એક લઘુ)",
+        speechText: "દ્વિકોષકેન્દ્ર. પેરામીશિયમ બે પ્રકારના કોષકેન્દ્રો ધરાવે છે. મોટું ગુરુ કોષકેન્દ્ર રોજિંદી ચયાપચયની ક્રિયાઓનું નિયંત્રણ કરે છે, જ્યારે નાનું લઘુ કોષકેન્દ્ર પ્રજનન અને વારસાગત લક્ષણો સંભાળે છે."
+      },
+      oralgroove: {
+        category: "ખોરાક માર્ગ (Feeding Apparatus)",
+        titleGu: "મુખખાંચ / મૌખિક ખાંચ (Oral Groove)",
+        titleEn: "Peristomial Depression",
+        descGu: "પેરામીશિયમની વક્ષ બાજુએ ત્રાસી ખાંચ આવેલી હોય છે. તેના વિશિષ્ટ પક્ષ્મો સતત પાણીનો વમળ પેદા કરીને બેક્ટેરિયા જેવા સૂક્ષ્મ ખોરાકને કોષમુખ તરફ ધકેલે છે.",
+        fact: "તે આગળથી પહોળી અને પાછળથી સાંકડી હોય છે અને સીધી કોષમુખ (Cytostome) માં ખૂલે છે.",
+        location: "અગ્ર-વક્ષ ભાગમાં ત્રાંસી",
+        count: "૧ (મુખ્ય ખાંચ)",
+        speechText: "મુખખાંચ. પેરામીશિયમના આગળના ભાગમાં એક ઊંડી ત્રાંસી ખાંચ આવેલી હોય છે. પક્ષ્મો પાણીનો પ્રવાહ બનાવીને બેક્ટેરિયા જેવા ખોરાકને આ ખાંચ દ્વારા મુખ તરફ ખેંચે છે."
+      },
+      cytostome: {
+        category: "કોષમુખ અને કોષગ્રસની (Cell Mouth & Pharynx)",
+        titleGu: "કોષમુખ / સાયટોસ્ટોમ (Cytostome)",
+        titleEn: "Cellular Mouth & Cytopharynx",
+        descGu: "મુખખાંચના છેડે આવેલું અંડાકાર છિદ્ર જે કોષમુખ કહેવાય છે. તે ટૂંકી નળી જેવી રચના એટલે કે કોષગ્રસનીમાં ખૂલે છે, જ્યાં ખોરાકના કણો ભેગા થઈને નવી અન્નધાની બનાવે છે.",
+        fact: "કોષગ્રસનીના છેડેથી અન્નધાની પીંચ-ઓફ (છૂટી) થઈને કોષરસમાં મુક્ત થાય છે.",
+        location: "મુખખાંચના તળિયે",
+        count: "૧ (એક પ્રવેશ દ્વાર)",
+        speechText: "કોષમુખ. મુખખાંચના છેડે આવેલું આ નાનું મુખ છે. ખોરાક અહીંથી કોષગ્રસનીમાં પ્રવેશે છે અને ગોળાકાર અન્નધાની બનીને છૂટી પડે છે."
+      },
+      vacuole: {
+        category: "આસૃતિ નિયમન (Osmoregulation)",
+        titleGu: "સંકોચનશીલ રસધાની (Contractile Vacuole)",
+        titleEn: "Two Star-shaped Pulsating Vacuoles",
+        descGu: "શરીરમાં બે તારા આકારની સંકોચનશીલ રસધાનીઓ (એક આગળ અને એક પાછળ) આવેલી હોય છે. દરેક રસધાની ૬ થી ૧૦ કિરણવર્તી નલિકાઓ ધરાવે છે, જે વધારાના પાણીને બહાર ફેંકે છે.",
+        fact: "પાછળની સંકોચનશીલ રસધાની આગળની રસધાની કરતાં વધુ ઝડપથી ધબકે છે કારણ કે મુખખાંચ પાસે પાણી વધુ પ્રવેશ પામે છે.",
+        location: "અગ્ર અને પશ્ચ છેડે (૨)",
+        count: "૨ તારાકાર રસધાનીઓ",
+        speechText: "સંકોચનશીલ રસધાની. પેરામીશિયમમાં બે તારા આકારની રસધાનીઓ હોય છે. તે શરીરમાં ભરાતા વધારાના પાણીને સતત બહાર ફેંકીને આસૃતિ સંતુલન જાળવી રાખે છે."
+      },
+      foodvacuole: {
+        category: "પાચન અને સાયક્લોસિસ (Digestion & Cyclosis)",
+        titleGu: "અન્નધાનીઓ (Food Vacuoles)",
+        titleEn: "Circulating Gastric Vacuoles",
+        descGu: "ખોરાક કોષરસમાં પ્રવેશ્યા પછી અન્નધાનીના રૂપમાં ચોક્કસ માર્ગ પર પરિભ્રમણ કરે છે, જેને સાયક્લોસિસ કહે છે. પ્રથમ તે એસિડિક અને બાદમાં આલ્કલાઇન માધ્યમમાં પાચન પામે છે.",
+        fact: "પાચિત પોષક દ્રવ્યો કોષરસમાં શોષાય છે અને ન પચેલો કચરો કોષગુદા સુધી પહોંચે છે.",
+        location: "કોષરસમાં પરિભ્રમણ કરતી",
+        count: "અનેક (સતત બનતી)",
+        speechText: "અન્નધાનીઓ. ખોરાકના કણો અન્નધાનીમાં બંધાઈને કોષરસમાં ચક્રીય માર્ગે ફરે છે, જેને સાયક્લોસિસ કહેવાય છે. પાચક ઉત્સેચકો તેનું પાચન કરે છે."
+      },
+      pellicle: {
+        category: "રક્ષણાત્મક આવરણ (Protective Layer)",
+        titleGu: "પેલિકલ (Pellicle)",
+        titleEn: "Tough Elastic Living Covering",
+        descGu: "રસસ્તરની બહાર આવેલું પાતળું, સ્થિતિસ્થાપક અને મજબૂત જીવંત આવરણ છે. તે પેરામીશિયમને ચોક્કસ સ્લીપર આકાર આપે છે અને લચીલાપણું જાળવી રાખે છે.",
+        fact: "પેલિકલમાં ષટ્કોણીય કે લંબચોરસ ખાડા જેવી છાપ હોય છે, જેના મધ્યમાંથી પક્ષ્મો બહાર નીકળે છે.",
+        location: "સૌથી બહારનું આવરણ",
+        count: "૧ સમગ્ર સ્તર",
+        speechText: "પેલિકલ. તે શરીરનું સૌથી બહારનું મજબૂત અને લચીલું આવરણ છે. તે પેરામીશિયમને તેનો વિશિષ્ટ ચંપલ જેવો સુંદર આકાર જાળવી રાખવામાં મદદ કરે છે."
+      },
+      trichocyst: {
+        category: "રક્ષણ અને આક્રમણ (Defense Organelle)",
+        titleGu: "ટ્રાયકોસિસ્ટ (Trichocysts)",
+        titleEn: "Dischargeable Defensive Rods",
+        descGu: "બાહ્યરસમાં પેલિકલની નીચે નાના દંડાકાર કે ત્રાકાકાર અંગો હોય છે. દુશ્મન કે ઉત્તેજના વખતે તે બારીક કાંટા કે તીરની જેમ બહાર ફેંકાય છે.",
+        fact: "તે પેરામીશિયમને શિકારીઓ સામે રક્ષણ આપવા અને આધાર સાથે ચોંટી રહેવામાં ઉપયોગી છે.",
+        location: "બાહ્યરસમાં પેલિકલ નીચે",
+        count: "હજારોની સંખ્યામાં",
+        speechText: "ટ્રાયકોસિસ્ટ. આ બાહ્યરસમાં આવેલા નાના તીર જેવા અંગો છે. કોઈ દુશ્મન હુમલો કરે ત્યારે તે કાંટાની જેમ બહાર ફેંકાઈને સ્વબચાવમાં મદદ કરે છે."
+      },
+      cytoproct: {
+        category: "ઉત્સર્જન દ્વાર (Cell Anus)",
+        titleGu: "કોષગુદા / સાયટોપ્રોક્ટ (Cytoproct)",
+        titleEn: "Anal Spot / Cytopyge",
+        descGu: "કોષમુખની સહેજ પાછળ આવેલું કામચલાઉ છિદ્ર છે. અન્નધાનીમાં ખોરાકનું સંપૂર્ણ પાચન થઈ ગયા બાદ ન પચેલો નકામો કચરો અહીંથી શરીર બહાર નિકાલ પામે છે.",
+        fact: "તે માત્ર મળોત્સર્જન સમયે જ ખૂલે છે અને બાદમાં પુનઃ પુરાઈ જાય છે.",
+        location: "પશ્ચ-વક્ષ બાજુએ",
+        count: "૧ ઉત્સર્જન બિંદુ",
+        speechText: "કોષગુદા. આ પેરામીશિયમનું મળ ઉત્સર્જન દ્વાર છે. ખોરાકના પાચન પછી વધેલો અપાચિત કચરો આ છિદ્ર દ્વારા શરીર બહાર ફેંકાય છે."
+      }
+    };
+
+    // Synthesizer Web Audio API for interactive clicks/beeps
+    function playBeep(freq = 440, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {
+        console.log("Audio API issue");
+      }
+    }
+
+    // Voice Engine Initialization
+    function initVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceLabel();
+        window.speechSynthesis.onvoiceschanged = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+          updateVoiceLabel();
+        };
+      }
+    }
+
+    function updateVoiceLabel() {
+      const label = document.getElementById('activeVoiceLabel');
+      if (!label) return;
+      const guVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      if (guVoice) {
+        label.innerText = `શ્રેષ્ઠ ગુજરાતી વાણી (${guVoice.name.split(' ')[0]})`;
+        label.className = "text-cyan-300 font-semibold bg-cyan-950 px-2.5 py-0.5 rounded border border-cyan-600/50";
+      } else if (hiVoice) {
+        label.innerText = `સ્પષ્ટ ભારતીય વાણી (${hiVoice.name.split(' ')[0]})`;
+        label.className = "text-sky-300 font-semibold bg-sky-950 px-2.5 py-0.5 rounded border border-sky-600/50";
+      } else {
+        label.innerText = "પ્રમાણિત વાણી સિસ્ટમ";
+      }
+    }
+
+    // Clear natural speech speaking function
+    function speakText(text) {
+      if (!audioEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+
+      lastSpokenText = text;
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/[\(\)\[\]\/\\_]/g, ' ').replace(/\s+/g, ' ').trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      const gujVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      const inVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else if (inVoice) {
+        utterance.voice = inVoice;
+        utterance.lang = inVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceSpeed(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = "speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition";
+      });
+      btn.className = "speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow transition";
+      playBeep(520, 'sine', 0.08);
+      if (lastSpokenText) {
+        speakText(lastSpokenText);
+      }
+    }
+
+    function replayCurrentVoice() {
+      if (lastSpokenText) {
+        speakText(lastSpokenText);
+      } else {
+        speakCurrentPart();
+      }
+    }
+
+    // Organelle Selection Logic
+    function selectOrgan(key) {
+      const data = parameciumData[key];
+      if (!data) return;
+      currentPartKey = key;
+
+      playBeep(520, 'triangle', 0.1);
+
+      document.querySelectorAll('.param-organ').forEach(el => el.classList.remove('active-part'));
+      const activeEl = document.getElementById('part-' + key);
+      if (activeEl) activeEl.classList.add('active-part');
+
+      document.getElementById('organCategory').innerText = data.category;
+      document.getElementById('organTitleGu').innerText = data.titleGu;
+      document.getElementById('organTitleEn').innerText = data.titleEn;
+      document.getElementById('organDescGu').innerText = data.descGu;
+      document.getElementById('organKeyFact').innerText = data.fact;
+      document.getElementById('organLocation').innerText = data.location;
+      document.getElementById('organCount').innerText = data.count;
+
+      speakText(data.speechText);
+    }
+
+    function resetAnatomySelection() {
+      document.querySelectorAll('.param-organ').forEach(el => el.classList.remove('active-part'));
+      selectOrgan('cilia');
+    }
+
+    function speakCurrentPart() {
+      const data = parameciumData[currentPartKey];
+      if (data) {
+        speakText(data.speechText);
+      }
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! પેરામીશિયમ મીઠા પાણીમાં રહેતું એકકોષી પ્રજીવ છે. તેનો આકાર ચંપલ એટલે કે સ્લીપર જેવો હોય છે. તે પોતાના હજારો પક્ષ્મો વડે પાણીમાં સુંદર રીતે તરે છે અને મુખખાંચ દ્વારા બેક્ટેરિયા આરોગે છે.");
+    }
+
+    function speakFeedingGuide() {
+      speakText("આ સિમ્યુલેશનમાં તમે બેક્ટેરિયા ખોરાક મૂકી શકો છો. પક્ષ્મો પાણીનો પ્રવાહ રચીને ખોરાકને મુખખાંચમાં ખેંચશે અને અન્નધાની બનાવીને સાયક્લોસિસ ભ્રમણ કરશે.");
+    }
+
+    function speakFissionTheory() {
+      speakText("દ્વિભાજન એ પેરામીશિયમનું મુખ્ય અલિંગી પ્રજનન છે. તેમાં શરીરની મધ્યમાંથી આડી ખાંચ પડે છે અને ગુરુ તથા લઘુ કોષકેન્દ્રો વહેંચાઈને બે નવા બાળ પેરામીશિયમ બને છે.");
+    }
+
+    function speakConjugationTheory() {
+      speakText("સંયુગ્મન એ પેરામીશિયમનું લિંગી પુનઃસંયોજન છે. બે પેરામીશિયમ જીવરસ સેતુ બનાવી જોડાય છે અને લઘુ કોષકેન્દ્રોની આપ-લે કરીને નવું જીવન અને ઉત્સાહ મેળવે છે.");
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchTab(tabId) {
+      playBeep(480, 'sine', 0.08);
+      const views = ['anatomy', 'swimming', 'reproduction', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
+      });
+
+      if (tabId === 'swimming') {
+        startCyclosisLoop();
+      }
+    }
+
+    // Feeding & Swimming Simulation Logic
+    let isFeedingActive = false;
+    let cyclosisInterval = null;
+    let swimFast = false;
+
+    function initPondArena() {
+      const pond = document.getElementById('pondArena');
+      if (!pond) return;
+
+      pond.addEventListener('click', (e) => {
+        if (isFeedingActive) return;
+        const rect = pond.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        dropFoodBacterium(x, y);
+      });
+    }
+
+    function feedParamecium() {
+      if (isFeedingActive) return;
+      const pond = document.getElementById('pondArena');
+      if (!pond) return;
+      const rect = pond.getBoundingClientRect();
+      const x = rect.width * 0.75;
+      const y = rect.height * 0.35;
+      dropFoodBacterium(x, y);
+    }
+
+    function dropFoodBacterium(x, y) {
+      isFeedingActive = true;
+      const food = document.getElementById('foodBacterium');
+      const swimmer = document.getElementById('swimmerParam');
+      const badge = document.getElementById('swimmerBadge');
+      const statusText = document.getElementById('simStatusText');
+
+      food.style.left = x + 'px';
+      food.style.top = y + 'px';
+      food.classList.remove('hidden');
+
+      playBeep(560, 'sine', 0.15);
+      badge.innerText = "પક્ષ્મો દ્વારા ખોરાક તરફ વમળ સર્જાયું! 🌀";
+      badge.className = "absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-amber-950 border border-amber-500 px-2.5 py-0.5 rounded-full text-amber-300 whitespace-nowrap shadow";
+      statusText.innerText = "૧. પક્ષ્મો પાણીનો પ્રવાહ રચીને બેક્ટેરિયાને મુખખાંચ તરફ ખેંચે છે.";
+      speakText("પક્ષ્મોએ પાણીનો વમળ રચી ખોરાકને મુખખાંચ તરફ ખેંચવાનું શરૂ કર્યું.");
+
+      // Step 2: Paramecium moves close and cilia draws food into oral groove
+      setTimeout(() => {
+        swimmer.style.left = (x - 60) + 'px';
+        swimmer.style.top = (y + 10) + 'px';
+        badge.innerText = "ખોરાક મુખખાંચ અને કોષમુખમાં પ્રવેશે છે 🥣";
+        statusText.innerText = "૨. ખોરાક મુખખાંચથી કોષમુખ અને કોષગ્રસનીમાં પહોંચ્યો.";
+        playBeep(480, 'triangle', 0.2);
+      }, 1200);
+
+      // Step 3: Food vacuole is pinched off and enters cyclosis
+      setTimeout(() => {
+        food.style.transition = "all 0.5s ease-in";
+        food.style.transform = "translate(-50%, -50%) scale(0.2)";
+        food.style.opacity = "0";
+        badge.innerText = "અન્નધાની બની ગઈ! સાયક્લોસિસ ભ્રમણ શરૂ ✨";
+        badge.className = "absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-emerald-950 border border-emerald-500 px-2.5 py-0.5 rounded-full text-emerald-300 whitespace-nowrap shadow";
+        statusText.innerText = "૩. અન્નધાની છૂટી પડી અને કોષરસમાં ભ્રમણ (Cyclosis) શરૂ થયું.";
+        playBeep(680, 'sine', 0.25);
+        speakText("અન્નધાની બની ગઈ છે, હવે સાયક્લોસિસ પ્રક્રિયા દ્વારા ખોરાકનું પાચન થશે.");
+      }, 2600);
+
+      // Reset
+      setTimeout(() => {
+        food.classList.add('hidden');
+        food.style.transform = "translate(-50%, -50%) scale(1)";
+        food.style.opacity = "1";
+        food.style.transition = "";
+        badge.innerText = "પક્ષ્મો વડે તરી રહ્યું છે...";
+        badge.className = "absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-slate-900/90 border border-cyan-500/50 px-2.5 py-0.5 rounded-full text-cyan-300 whitespace-nowrap shadow";
+        statusText.innerText = "૧. તળાવમાં ક્લિક કરીને ખોરાક (બેક્ટેરિયા) મૂકો.";
+        isFeedingActive = false;
+      }, 4800);
+    }
+
+    function toggleSwimSpeed() {
+      swimFast = !swimFast;
+      const btn = document.getElementById('speedToggleBtn');
+      const rings = document.querySelectorAll('.cilia-ring');
+      if (swimFast) {
+        btn.innerHTML = `<i class="fa-solid fa-gauge-high"></i> ઝડપ: તેજ`;
+        btn.className = "px-3 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-1.5";
+        rings.forEach(r => r.style.animationDuration = "0.5s");
+        playBeep(620, 'sine', 0.1);
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-gauge-high"></i> ઝડપ: સામાન્ય`;
+        btn.className = "px-3 py-2 bg-cyan-700 hover:bg-cyan-600 text-xs font-bold rounded-xl flex items-center gap-1.5";
+        rings.forEach(r => r.style.animationDuration = "1.2s");
+        playBeep(450, 'sine', 0.1);
+      }
+    }
+
+    function startCyclosisLoop() {
+      if (cyclosisInterval) clearInterval(cyclosisInterval);
+      const ball = document.getElementById('cyclosisBall');
+      if (!ball) return;
+      
+      const positions = [
+        { cx: 138, cy: 66 },
+        { cx: 80, cy: 70 },
+        { cx: 45, cy: 56 },
+        { cx: 80, cy: 40 },
+        { cx: 145, cy: 42 },
+        { cx: 175, cy: 56 }
+      ];
+      let step = 0;
+
+      cyclosisInterval = setInterval(() => {
+        step = (step + 1) % positions.length;
+        ball.setAttribute('cx', positions[step].cx);
+        ball.setAttribute('cy', positions[step].cy);
+      }, 900);
+    }
+
+    // Quiz Check and Scoring
+    function checkAnswer(btn, isCorrect, qId) {
+      if (answeredQuestions.has(qId)) return;
+      answeredQuestions.add(qId);
+
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll('.quiz-opt');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-700');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-cyan-600', 'text-white', 'font-bold', 'ring-2', 'ring-cyan-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખૂબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        buttons.forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-cyan-950', 'text-cyan-300', 'border-cyan-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 5`;
+
+      if (answeredQuestions.size === 5) {
+        setTimeout(() => {
+          if (quizScore >= 4) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે પાંચમાંથી ${quizScore} ગુણ મેળવ્યા છે! ઉત્તમ પ્રદર્શન.`);
+          } else {
+            speakText(`તમે પાંચમાંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયાસ કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 }
+        });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 5";
+      const buttons = document.querySelectorAll('.quiz-opt');
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      selectOrgan('cilia');
+      initPondArena();
+    });
+  </script>
+</body>
+</html>

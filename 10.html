@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>વનસ્પતિમાં પોષણ - ઇન્ટરેક્ટિવ વિજ્ઞાન (Nutrition in Plants)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Anek Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+    
+    .interactive-part {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .interactive-part:hover {
+      filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.9));
+      opacity: 0.95;
+    }
+    .interactive-part.active-part {
+      filter: drop-shadow(0 0 16px #facc15) brightness(1.25);
+      stroke: #facc15 !important;
+      stroke-width: 3.5px !important;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.6deg); }
+    }
+    .floating-anim {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes bugFly {
+      0% { left: 15%; top: 20%; transform: scale(1) rotate(0deg); }
+      30% { left: 45%; top: 15%; transform: scale(1.1) rotate(15deg); }
+      60% { left: 48%; top: 40%; transform: scale(0.9) rotate(-10deg); }
+      100% { left: 50%; top: 68%; transform: scale(0.5) rotate(45deg); opacity: 0; }
+    }
+    .bug-animation {
+      animation: bugFly 3s ease-in-out forwards;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-emerald-950 via-slate-900 to-lime-950 border-b border-emerald-500/30 sticky top-0 z-50 shadow-xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-300/40">
+          <i class="fa-solid fa-seedling text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            વનસ્પતિમાં પોષણ
+            <span class="text-xs md:text-sm font-semibold text-emerald-300 bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-500/40">Nutrition in Plants</span>
+          </h1>
+          <p class="text-xs text-emerald-200/90 font-medium">સ્વયંપોષી અને વિષમપોષી પોષણ પદ્ધતિઓ - સચિત્ર માર્ગદર્શિકા</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Voice Control Bar -->
+  <section class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2 text-xs text-emerald-300">
+        <i class="fa-solid fa-bullhorn text-emerald-400"></i>
+        <span>ગુજરાતી વાચન નિયંત્રણ:</span>
+        <span id="activeVoiceLabel" class="text-slate-300 font-semibold bg-slate-950 px-2 py-0.5 rounded border border-slate-700">ઓડિયો તૈયાર</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">ઝડપ:</span>
+        <button onclick="setVoiceSpeed(0.78, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">ધીમું</button>
+        <button onclick="setVoiceSpeed(0.86, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow">સામાન્ય</button>
+        <button onclick="setVoiceSpeed(1.0, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">ઝડપી</button>
+        <button onclick="replayCurrentVoice()" class="ml-1 px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg text-xs font-black flex items-center gap-1">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ફરી બોલો
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-800">
+      <button id="tabBtn-modes" onclick="switchTab('modes')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-emerald-600 text-slate-950 shadow-lg shadow-emerald-600/30">
+        <i class="fa-solid fa-diagram-project"></i> પોષણના પ્રકારો (Nutrition Modes)
+      </button>
+      <button id="tabBtn-pitcher" onclick="switchTab('pitcher')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-bug"></i> કળશપર્ણ સિમ્યુલેશન (Insectivorous)
+      </button>
+      <button id="tabBtn-info" onclick="switchTab('info')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-book-open"></i> વિગતવાર તુલના અને નોંધ
+      </button>
+      <button id="tabBtn-quiz" onclick="switchTab('quiz')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-graduation-cap"></i> જ્ઞાન કસોટી (Quiz)
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-4 flex-1 w-full space-y-6">
+
+    <!-- TAB 1: MODES OF NUTRITION EXPLORER -->
+    <div id="view-modes" class="space-y-4">
+      
+      <!-- Nutrition Category Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
+        <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-leaf"></i> વનસ્પતિ પોષણ પ્રકાર પસંદ કરો:
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button id="modeBtn-autotrophic" onclick="switchNutritionMode('autotrophic')" class="mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 text-slate-950 shadow">
+            🌱 ૧. સ્વયંપોષી (Autotrophic)
+          </button>
+          <button id="modeBtn-parasitic" onclick="switchNutritionMode('parasitic')" class="mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            🌿 ૨. પરોપજીવી - અમરવેલ (Parasitic)
+          </button>
+          <button id="modeBtn-insectivorous" onclick="switchNutritionMode('insectivorous')" class="mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            🪤 ૩. કીટાહારી - કળશપર્ણ (Insectivorous)
+          </button>
+          <button id="modeBtn-saprotrophic" onclick="switchNutritionMode('saprotrophic')" class="mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            🍄 ૪. મૃતોપજીવી - બિલાડીનો ટોપ (Saprotrophic)
+          </button>
+          <button id="modeBtn-symbiotic" onclick="switchNutritionMode('symbiotic')" class="mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            🤝 ૫. સહજીવન - લાઈકેન (Symbiotic)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Interactive Diagram SVG Container -->
+        <div class="lg:col-span-7 bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-4 md:p-6 shadow-2xl relative flex flex-col items-center">
+          
+          <div class="w-full flex items-center justify-between pb-3 border-b border-slate-800 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="diagramTitle" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">સ્વયંપોષી પોષણ (લીલી વનસ્પતિ)</span>
+            </div>
+            <button onclick="resetModeSelection()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">
+              <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+            </button>
+          </div>
+
+          <!-- Viewport SVG Stage -->
+          <div class="relative w-full max-w-[440px] aspect-[4/5] flex items-center justify-center floating-anim">
+            
+            <!-- 1. AUTOTROPHIC SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none" id="svg-autotrophic">
+              <!-- Sun -->
+              <g id="part-auto-sun" class="interactive-part" onclick="selectItem('auto_sun')">
+                <circle cx="80" cy="80" r="34" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                <line x1="80" y1="35" x2="80" y2="15" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <line x1="125" y1="80" x2="145" y2="80" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <line x1="112" y1="112" x2="128" y2="128" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 105 105 L 180 180" stroke="#fef08a" stroke-width="3" stroke-dasharray="6,4"/>
+              </g>
+
+              <!-- Soil / Ground -->
+              <rect x="20" y="420" width="360" height="70" fill="#78350f" rx="12"/>
+              <text x="200" y="465" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="bold">જમીન (ભેજ અને ખનીજ ક્ષારો)</text>
+
+              <!-- Roots (મૂળ) -->
+              <g id="part-auto-roots" class="interactive-part" onclick="selectItem('auto_roots')">
+                <path d="M 200 420 Q 180 450 160 480 M 200 420 Q 205 455 210 485 M 200 420 Q 230 450 250 475" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- Stem (પ્રકાંડ) -->
+              <path d="M 195 420 L 195 200 Q 195 180 200 160" stroke="#15803d" stroke-width="8" stroke-linecap="round"/>
+
+              <!-- Green Leaf (લીલું પાંદડું - ખોરાકનું કારખાનું) -->
+              <g id="part-auto-leaf" class="interactive-part" onclick="selectItem('auto_leaf')">
+                <path d="M 200 240 C 130 180, 140 100, 260 110 C 270 190, 240 230, 200 240 Z" fill="#22c55e" stroke="#16a34a" stroke-width="3"/>
+                <!-- Vein -->
+                <path d="M 200 240 Q 230 170 260 110" stroke="#86efac" stroke-width="2.5" fill="none"/>
+                <!-- Chlorophyll badge -->
+                <circle cx="215" cy="165" r="16" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                <text x="215" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#ffffff">હરિતદ્રવ્ય</text>
+              </g>
+
+              <!-- Gases Exchange (CO2 / O2) -->
+              <g id="part-auto-gases" class="interactive-part" onclick="selectItem('auto_gases')">
+                <rect x="270" y="190" width="70" height="28" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="305" y="208" text-anchor="middle" font-size="11" font-weight="bold" fill="#7dd3fc">CO₂ અંદર</text>
+
+                <rect x="270" y="230" width="70" height="28" rx="8" fill="#0369a1" stroke="#bae6fd" stroke-width="1.5"/>
+                <text x="305" y="248" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">O₂ મુક્ત</text>
+              </g>
+
+              <!-- Pointers -->
+              <g class="pointer-events-none text-xs">
+                <text x="75" y="135" fill="#fde047" font-weight="bold">સૂર્ય ઊર્જા</text>
+                <text x="135" y="475" fill="#fde047" font-weight="bold">H₂O શોષણ</text>
+                <text x="280" y="105" fill="#86efac" font-weight="bold">પ્રકાશસંશ્લેષણ</text>
+              </g>
+            </svg>
+
+            <!-- 2. PARASITIC PLANT (અમરવેલ / CUSCUTA) SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-parasitic">
+              <!-- Host Tree Branch (યજમાન વૃક્ષની ડાળી) -->
+              <g id="part-para-host" class="interactive-part" onclick="selectItem('para_host')">
+                <rect x="60" y="180" width="280" height="90" rx="16" fill="#78350f" stroke="#92400e" stroke-width="4"/>
+                <text x="200" y="230" text-anchor="middle" font-size="14" font-weight="bold" fill="#fef3c7">યજમાન વૃક્ષ (Host Tree Branch)</text>
+              </g>
+
+              <!-- Cuscuta Yellow Tendrils (પીળી અમરવેલ) -->
+              <g id="part-para-cuscuta" class="interactive-part" onclick="selectItem('para_cuscuta')">
+                <!-- Coiling yellow vine -->
+                <path d="M 40 160 Q 90 120 120 180 T 180 200 T 240 170 T 300 210 T 360 160" 
+                      fill="none" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+                <path d="M 50 250 Q 110 290 150 240 T 220 270 T 290 230 T 350 280" 
+                      fill="none" stroke="#eab308" stroke-width="6" stroke-linecap="round"/>
+              </g>
+
+              <!-- Haustoria (ચૂષક મૂળિયાં penetrating inside host) -->
+              <g id="part-para-haustoria" class="interactive-part" onclick="selectItem('para_haustoria')">
+                <path d="M 140 185 L 140 220 M 200 185 L 200 225 M 260 185 L 260 220" 
+                      stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="140" cy="220" r="5" fill="#dc2626"/>
+                <circle cx="200" cy="225" r="5" fill="#dc2626"/>
+                <circle cx="260" cy="220" r="5" fill="#dc2626"/>
+              </g>
+
+              <!-- Pointer Labels -->
+              <g class="pointer-events-none text-xs">
+                <text x="200" y="130" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="bold">પીળી અમરવેલ (હરિતદ્રવ્ય વિહીન)</text>
+                <text x="200" y="260" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">ચૂષક અંગો (Haustoria) - પોષણ ચોરી</text>
+              </g>
+            </svg>
+
+            <!-- 3. INSECTIVOROUS PLANT (કળશપર્ણ / PITCHER PLANT) SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-insectivorous">
+              <!-- Leaf Stem Base -->
+              <path d="M 80 80 Q 140 100 170 180" stroke="#15803d" stroke-width="6" fill="none"/>
+
+              <!-- Tendril -->
+              <path d="M 170 180 Q 200 230 200 260" stroke="#22c55e" stroke-width="4" fill="none"/>
+
+              <!-- Pitcher Body (કળશ જેવું પોલાણવાળું પર્ણ) -->
+              <g id="part-ins-pitcher" class="interactive-part" onclick="selectItem('ins_pitcher')">
+                <path d="M 160 260 C 130 310, 140 430, 200 450 C 260 430, 270 310, 240 260 Z" 
+                      fill="#16a34a" stroke="#15803d" stroke-width="3.5"/>
+                <!-- Digestive Fluid Inside -->
+                <path d="M 155 380 Q 200 395 245 380 L 235 440 Q 200 452 165 440 Z" fill="#0284c7" opacity="0.85"/>
+              </g>
+
+              <!-- Pitcher Lid (ઢાંકણું) -->
+              <g id="part-ins-lid" class="interactive-part" onclick="selectItem('ins_lid')">
+                <path d="M 155 245 C 160 215, 230 205, 245 235 Q 200 240 155 245 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+              </g>
+
+              <!-- Rim / Peristome (ચીકણી લપસણી કિનારી) -->
+              <g id="part-ins-rim" class="interactive-part" onclick="selectItem('ins_rim')">
+                <ellipse cx="200" cy="260" rx="40" ry="12" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                <ellipse cx="200" cy="260" rx="26" ry="7" fill="#052e16"/>
+              </g>
+
+              <!-- Pointers -->
+              <g class="pointer-events-none text-xs">
+                <text x="255" y="225" fill="#fca5a5" font-weight="bold">પર્ણનું ઢાંકણું (Lid)</text>
+                <text x="275" y="270" fill="#f87171" font-weight="bold">ચીકણી લપસણી કિનાર</text>
+                <text x="260" y="415" fill="#7dd3fc" font-weight="bold">પાચક પ્રવાહી (Enzymes)</text>
+              </g>
+            </svg>
+
+            <!-- 4. SAPROTROPHIC (મશરૂમ / બિલાડીનો ટોપ) SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-saprotrophic">
+              <!-- Dead Decaying Wood Log (સડતું લાકડું) -->
+              <g id="part-sapr-decay" class="interactive-part" onclick="selectItem('sapr_decay')">
+                <path d="M 30 380 Q 200 350 370 380 L 370 470 Q 200 490 30 470 Z" fill="#451a03" stroke="#78350f" stroke-width="3"/>
+                <text x="200" y="435" text-anchor="middle" font-size="12" font-weight="bold" fill="#fed7aa">મૃત અને સડતા કાર્બનિક પદાર્થો (Dead Log)</text>
+              </g>
+
+              <!-- Mushroom Stipe (દાંડી) -->
+              <g id="part-sapr-stalk" class="interactive-part" onclick="selectItem('sapr_stalk')">
+                <path d="M 180 370 L 185 220 L 215 220 L 220 370 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+              </g>
+
+              <!-- Mushroom Cap / છત્ર (Pileus) -->
+              <g id="part-sapr-cap" class="interactive-part" onclick="selectItem('sapr_cap')">
+                <path d="M 120 220 C 130 110, 270 110, 280 220 Q 200 235 120 220 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+                <!-- Gills under cap -->
+                <path d="M 130 220 Q 200 235 270 220" stroke="#64748b" stroke-width="3" stroke-dasharray="4,3"/>
+              </g>
+
+              <!-- Mycelium / પાચક કવકજાળ spreading inside dead wood -->
+              <g id="part-sapr-mycelium" class="interactive-part" onclick="selectItem('sapr_mycelium')">
+                <path d="M 190 370 Q 160 410 130 440 M 200 370 Q 200 415 210 460 M 210 370 Q 240 410 270 445" 
+                      stroke="#fde047" stroke-width="3" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- Pointers -->
+              <g class="pointer-events-none text-xs">
+                <text x="200" y="160" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">છત્રાકાર ટોપ (હરિતદ્રવ્ય ગેરહાજર)</text>
+                <text x="200" y="475" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">પાચક ઉત્સેચકો સ્ત્રાવ કરી પોષણ શોષણ</text>
+              </g>
+            </svg>
+
+            <!-- 5. SYMBIOTIC (લાઈકેન / LICHEN) SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-symbiotic">
+              <!-- Tree bark or rock background -->
+              <rect x="40" y="120" width="320" height="280" rx="20" fill="#334155" stroke="#475569" stroke-width="3"/>
+              <text x="200" y="155" text-anchor="middle" font-size="12" font-weight="bold" fill="#94a3b8">ખડક અથવા વૃક્ષની છાલ (આધાર)</text>
+
+              <!-- Algal Partner (લીલ - લીલા કોષો) -->
+              <g id="part-sym-algae" class="interactive-part" onclick="selectItem('sym_algae')">
+                <circle cx="160" cy="230" r="28" fill="#22c55e" stroke="#16a34a" stroke-width="2"/>
+                <circle cx="230" cy="270" r="26" fill="#22c55e" stroke="#16a34a" stroke-width="2"/>
+                <circle cx="170" cy="310" r="24" fill="#22c55e" stroke="#16a34a" stroke-width="2"/>
+                <text x="160" y="235" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">લીલ (Alga)</text>
+              </g>
+
+              <!-- Fungal Partner (ફૂગ - તાંતણાનું રક્ષણાત્મક જાળું) -->
+              <g id="part-sym-fungus" class="interactive-part" onclick="selectItem('sym_fungus')">
+                <path d="M 100 210 Q 160 180 220 210 T 300 240 M 110 320 Q 200 350 290 310" 
+                      stroke="#facc15" stroke-width="4" stroke-dasharray="6,4" fill="none"/>
+                <rect x="220" y="190" width="80" height="30" rx="8" fill="#713f12" stroke="#eab308" stroke-width="1.5"/>
+                <text x="260" y="210" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef08a">ફૂગ (Fungus)</text>
+              </g>
+
+              <!-- Mutual exchange arrows -->
+              <g class="pointer-events-none text-xs">
+                <text x="200" y="375" text-anchor="middle" fill="#86efac" font-size="12" font-weight="bold">લીલ ખોરાક આપે છે ⇄ ફૂગ આશ્રય અને પાણી આપે છે</text>
+              </g>
+            </svg>
+
+          </div>
+
+          <p class="text-xs text-slate-400 mt-2 text-center">
+            <i class="fa-solid fa-hand-pointer text-emerald-400 animate-bounce"></i> ચિત્રના કોઈપણ ભાગ પર ક્લિક કરો અથવા નીચે આપેલા બટનો પસંદ કરો
+          </p>
+
+          <!-- Dynamic Mode Part Pills -->
+          <div id="partButtonContainer" class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+            <!-- Populated via JS -->
+          </div>
+
+        </div>
+
+        <!-- Detail Card & Gujarati Voice Player -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <div id="detailCard" class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-emerald-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span id="itemCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-500/40">સ્વયંપોષી પોષણ</span>
+                <h2 id="itemTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">લીલું પર્ણ અને હરિતદ્રવ્ય</h2>
+                <h3 id="itemTitleEn" class="text-sm font-semibold text-slate-400">Green Leaves & Chlorophyll</h3>
+              </div>
+              <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 transition hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+
+            <div class="mt-5 space-y-4 text-slate-200">
+              <div>
+                <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wide">પોષણ પદ્ધતિ અને ક્રિયા (Mechanism):</h4>
+                <p id="itemDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                  લીલી વનસ્પતિ પોતાના હરિતદ્રવ્ય (Chlorophyll) ની મદદથી સૂર્યપ્રકાશ, પાણી અને કાર્બન ડાયોક્સાઇડનો ઉપયોગ કરીને પોતાનો ખોરાક જાતે બનાવે છે.
+                </p>
+              </div>
+
+              <div class="p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800">
+                <h4 class="text-xs font-bold text-yellow-300 uppercase tracking-wide flex items-center gap-1.5">
+                  <i class="fa-regular fa-lightbulb"></i> વૈજ્ઞાનિક નોંધ:
+                </h4>
+                <p id="itemKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                  આ પ્રકારના સજીવોને સ્વાવલંબી કે 'સ્વયંપોષી' કહે છે. પૃથ્વી પરના લગભગ તમામ અન્ય જીવો ખોરાક માટે તેમના પર આધાર રાખે છે.
+                </p>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800">
+                <span>પ્રકાર: <strong id="itemType" class="text-slate-200">સ્વાવલંબી પોષણ</strong></span>
+                <span>ઉદાહરણ: <strong id="itemExample" class="text-slate-200">તમામ લીલી વનસ્પતિ</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlight Banner -->
+          <div class="bg-gradient-to-r from-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-dna text-xl"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-emerald-200">પોષણ એટલે શું?</h4>
+              <p class="text-xs text-emerald-300/80">સજીવો દ્વારા ખોરાક ગ્રહણ કરવાની અને શરીર દ્વારા તેનો વૃદ્ધિ, સમારકામ તથા શક્તિ માટે ઉપયોગ કરવાની પ્રક્રિયાને પોષણ કહે છે.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 2: PITCHER PLANT HUNTING SIMULATION -->
+    <div id="view-pitcher" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-bug text-emerald-400"></i> કીટાહારી વનસ્પતિ શિકાર સિમ્યુલેશન (Pitcher Plant Hunt)
+            </h2>
+            <p class="text-xs text-slate-300">
+              'કીટક મોકલો' બટન દબાવો. જુઓ કેવી રીતે જીવડું કળશની ચીકણી કિનારે લપસીને અંદર પાચક પ્રવાહીમાં ડૂબી જાય છે અને નાઇટ્રોજન મેળવે છે!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="triggerBugCatch()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 text-xs md:text-sm font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition">
+              <i class="fa-solid fa-fly"></i> કીટક મોકલો (Release Insect)
+            </button>
+            <button onclick="resetPitcherSim()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-semibold rounded-xl">
+              <i class="fa-solid fa-rotate mr-1"></i> રીસેટ
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Arena -->
+        <div id="pitcherSimArena" class="relative w-full h-[420px] bg-gradient-to-b from-sky-950 via-slate-900 to-emerald-950 rounded-2xl border-2 border-slate-800 overflow-hidden select-none flex items-center justify-center p-6">
+          
+          <!-- Animated Bug -->
+          <div id="simInsect" class="absolute w-8 h-8 flex items-center justify-center text-amber-400 text-2xl z-20" style="left: 15%; top: 20%;">
+            <i class="fa-solid fa-mosquito animate-bounce"></i>
+          </div>
+
+          <!-- Pitcher Plant Model Center -->
+          <div class="relative w-64 h-80 flex flex-col items-center">
+            
+            <!-- Lid -->
+            <div id="simLid" class="w-32 h-10 bg-rose-600 border-2 border-rose-400 rounded-t-full transition-transform duration-500 origin-bottom-left shadow-lg"></div>
+
+            <!-- Rim -->
+            <div class="w-28 h-6 bg-red-700 rounded-full border border-red-400 shadow z-10 -mt-2"></div>
+
+            <!-- Pitcher Body Tube -->
+            <div class="relative w-36 h-64 bg-gradient-to-b from-emerald-600 via-green-700 to-emerald-900 border-2 border-emerald-400 rounded-b-[60px] overflow-hidden -mt-3 shadow-2xl flex flex-col justify-end p-2">
+              
+              <!-- Digestive Enzyme Fluid -->
+              <div id="simFluid" class="w-full h-24 bg-sky-500/80 border-t-2 border-sky-300 rounded-b-[50px] flex items-center justify-center transition-all">
+                <span id="simFluidText" class="text-[11px] font-bold text-white bg-slate-950/70 px-2 py-0.5 rounded-full">પાચક ઉત્સેચકો</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Live Step Status Bar -->
+          <div class="absolute bottom-4 left-6 bg-slate-900/90 border border-slate-700 px-4 py-2 rounded-xl text-xs space-y-1">
+            <div>સ્થિતિ: <span id="pitcherStatus" class="text-yellow-300 font-bold">કીટકની રાહ જુએ છે...</span></div>
+            <div>નાઇટ્રોજન પોષણ: <span id="nitrogenStatus" class="text-slate-400">સામાન્ય</span></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPLETE NOTES & COMPARISON TABLE -->
+    <div id="view-info" class="hidden space-y-6">
+      
+      <!-- Cards Grid for all 5 Nutrition Types -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <!-- 1. Autotrophic -->
+        <div class="bg-slate-900/90 border border-emerald-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mb-3">
+              🌱
+            </div>
+            <h3 class="text-lg font-black text-white">૧. સ્વયંપોષી પોષણ</h3>
+            <span class="text-xs text-emerald-400 font-semibold">લીલી વનસ્પતિ (Autotrophic)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              હરિતદ્રવ્ય ધરાવતી વનસ્પતિ સરળ અકાર્બનિક પદાર્થો ($CO_2$ અને $H_2O$) માંથી સૂર્યપ્રકાશ દ્વારા જાતે ખોરાક (ગ્લુકોઝ) બનાવે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>ઉદાહરણ:</strong> લીમડો, વડ, ગુલાબ, ઘાસ, લીલ.
+          </div>
+        </div>
+
+        <!-- 2. Parasitic -->
+        <div class="bg-slate-900/90 border border-yellow-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-2xl mb-3">
+              🌿
+            </div>
+            <h3 class="text-lg font-black text-white">૨. પરોપજીવી પોષણ</h3>
+            <span class="text-xs text-yellow-400 font-semibold">અમરવેલ (Parasitic Plant)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              તેમાં હરિતદ્રવ્ય હોતું નથી. તે પીળા દોરા જેવા તાંતણા વડે યજમાન વૃક્ષ પર વિંટળાઈને ચૂષક મૂળિયાં (Haustoria) દ્વારા તૈયાર ખોરાક ચોરી લે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>ઉદાહરણ:</strong> અમરવેલ (Cuscuta).
+          </div>
+        </div>
+
+        <!-- 3. Insectivorous -->
+        <div class="bg-slate-900/90 border border-rose-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl mb-3">
+              🪤
+            </div>
+            <h3 class="text-lg font-black text-white">૩. કીટાહારી વનસ્પતિ</h3>
+            <span class="text-xs text-rose-400 font-semibold">કળશપર્ણ (Insectivorous)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              આ વનસ્પતિ લીલી હોવાથી પ્રકાશસંશ્લેષણ કરે છે, પરંતુ નાઇટ્રોજનની ઉણપવાળી જમીનમાં ઊગતી હોવાથી નાઇટ્રોજન મેળવવા કીટકોનું ભક્ષણ કરે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>ઉદાહરણ:</strong> કળશપર્ણ (Pitcher plant), ડ્રોસેરા, વિનસ ફ્લાયટ્રેપ.
+          </div>
+        </div>
+
+        <!-- 4. Saprotrophic -->
+        <div class="bg-slate-900/90 border border-purple-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl mb-3">
+              🍄
+            </div>
+            <h3 class="text-lg font-black text-white">૪. મૃતોપજીવી પોષણ</h3>
+            <span class="text-xs text-purple-400 font-semibold">બિલાડીનો ટોપ / મશરૂમ (Saprotrophic)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              મૃત અને સડતા કાર્બનિક પદાર્થો પર પાચક રસોનો સ્ત્રાવ કરીને તેને દ્રાવણમાં ફેરવે છે અને પોષક દ્રવ્યો શોષી લે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>ઉદાહરણ:</strong> બિલાડીનો ટોપ (Mushroom), બ્રેડ મોલ્ડ, યીસ્ટ.
+          </div>
+        </div>
+
+        <!-- 5. Symbiotic -->
+        <div class="bg-slate-900/90 border border-cyan-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl mb-3">
+              🤝
+            </div>
+            <h3 class="text-lg font-black text-white">૫. સહજીવન (Symbiosis)</h3>
+            <span class="text-xs text-cyan-400 font-semibold">લાઈકેન અને રાઇઝોબિયમ</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              બે સજીવો સાથે રહીને પરસ્પર લાભ મેળવે. લાઈકેનમાં લીલ ખોરાક પૂરો પાડે છે, જ્યારે ફૂગ પાણી, ખનીજ ક્ષારો અને આશ્રય આપે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>ઉદાહરણ:</strong> લાઈકેન (લીલ + ફૂગ), કઠોળ મૂળમાં રાઇઝોબિયમ બેક્ટેરિયા.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl overflow-x-auto">
+        <h3 class="text-lg font-bold text-emerald-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-table-list"></i> વનસ્પતિ પોષણ પદ્ધતિઓની સંપૂર્ણ સરખામણી
+        </h3>
+        <table class="w-full text-left text-xs md:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-emerald-400 font-bold">
+              <th class="py-3 px-4">પોષણ પદ્ધતિ</th>
+              <th class="py-3 px-4">હરિતદ્રવ્ય (Chlorophyll)</th>
+              <th class="py-3 px-4">ખોરાક મેળવવાની રીત</th>
+              <th class="py-3 px-4">મુખ્ય ઉદાહરણ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-200">
+            <tr>
+              <td class="py-3 px-4 font-bold text-emerald-300">સ્વયંપોષી</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold">હાજર ✔️</td>
+              <td class="py-3 px-4">સૂર્યપ્રકાશથી જાતે બનાવે</td>
+              <td class="py-3 px-4">લીમડો, આંબો, ઘાસ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-yellow-300">પરોપજીવી</td>
+              <td class="py-3 px-4 text-rose-400 font-bold">ગેરહાજર ❌</td>
+              <td class="py-3 px-4">યજમાન વનસ્પતિમાંથી ચોરે</td>
+              <td class="py-3 px-4">અમરવેલ (Cuscuta)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-rose-300">કીટાહારી</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold">હાજર ✔️</td>
+              <td class="py-3 px-4">પ્રકાશસંશ્લેષણ + કીટકોનું પાચન</td>
+              <td class="py-3 px-4">કળશપર્ણ, વિનસ ફ્લાયટ્રેપ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-purple-300">મૃતોપજીવી</td>
+              <td class="py-3 px-4 text-rose-400 font-bold">ગેરહાજર ❌</td>
+              <td class="py-3 px-4">સડતા પદાર્થોનું વિઘટન કરી શોષે</td>
+              <td class="py-3 px-4">બિલાડીનો ટોપ (મશરૂમ), યીસ્ટ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-cyan-300">સહજીવન</td>
+              <td class="py-3 px-4">લીલમાં હાજર, ફૂગમાં ગેરહાજર</td>
+              <td class="py-3 px-4">એકબીજા સાથે પરસ્પર આપ-લે</td>
+              <td class="py-3 px-4">લાઈકેન, કઠોળ અને રાઇઝોબિયમ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-emerald-400"></i> વનસ્પતિ પોષણ જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">સાચા જવાબો પસંદ કરો અને સ્કોર ચકાસો!</p>
+          </div>
+          <div class="px-4 py-2 bg-emerald-950/80 border border-emerald-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-emerald-300">0 / 4</div>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-6">
+          <!-- Question 1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૧</span>
+              નીચેનામાંથી કઈ વનસ્પતિ પરોપજીવી (Parasitic) પોષણ ધરાવે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. અમરવેલ (Cuscuta)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. લીમડો</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. કળશપર્ણ</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. બિલાડીનો ટોપ</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૨</span>
+              કળશપર્ણ જેવી કીટાહારી વનસ્પતિ કીટકોનું ભક્ષણ મુખ્યત્વે કયા તત્વની પૂર્તિ માટે કરે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. પાણી મેળવવા</button>
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. નાઇટ્રોજન (Nitrogen) મેળવવા</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. સૂર્યપ્રકાશ મેળવવા</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. કાર્બન ડાયોક્સાઇડ મેળવવા</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૩</span>
+              લાઈકેન (Lichen) એ કયા બે સજીવો વચ્ચેનું સહજીવન (Symbiosis) છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. બેક્ટેરિયા અને વાઈરસ</button>
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. લીલ (Algae) અને ફૂગ (Fungus)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. મૂળ અને થડ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. અમરવેલ અને વૃક્ષ</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૪</span>
+              મૃત અને સડતા કાર્બનિક પદાર્થોમાંથી પોષણ મેળવતી વનસ્પતિને શું કહેવાય?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. સ્વયંપોષી</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. કીટાહારી</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. મૃતોપજીવી (Saprotrophic)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. સ્વાવલંબી</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ટેસ્ટ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-900 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🌿 વનસ્પતિમાં પોષણ (Nutrition in Plants Interactive Explorer)</p>
+      <p class="text-emerald-400">ઇન્ટરેક્ટિવ સામાન્ય વિજ્ઞાન સાધન</p>
+    </div>
+  </footer>
+
+  <script>
+    // State
+    let audioEnabled = true;
+    let currentMode = 'autotrophic';
+    let currentItemKey = 'auto_leaf';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let speechRate = 0.86;
+    let availableVoices = [];
+    let lastSpokenText = "";
+
+    // Educational Data Definitions
+    const nutritionData = {
+      // 1. AUTOTROPHIC
+      auto_leaf: {
+        mode: "autotrophic",
+        category: "સ્વયંપોષી અંગ",
+        titleGu: "લીલું પર્ણ અને હરિતદ્રવ્ય",
+        titleEn: "Leaf Blade & Chlorophyll",
+        descGu: "લીલા પાંદડામાં ક્લોરોફિલ આવેલું હોય છે. તે સૂર્યપ્રકાશ, પાણી અને કાર્બન ડાયોક્સાઇડની મદદથી પ્રકાશસંશ્લેષણ દ્વારા પોતાનો ખોરાક જાતે બનાવે છે.",
+        fact: "આ પ્રકારના સજીવોને સ્વાવલંબી કહે છે, જે પૃથ્વી પર પ્રાથમિક ઉત્પાદકો છે.",
+        type: "સ્વયંપોષી પોષણ",
+        example: "લીમડો, વડ, ઘાસ, લીલ",
+        speechText: "લીલું પર્ણ અને હરિતદ્રવ્ય. વનસ્પતિ સૂર્યપ્રકાશ અને હરિતદ્રવ્યની મદદથી પોતાનો ખોરાક જાતે બનાવે છે, તેથી તેને સ્વયંપોષી કહે છે."
+      },
+      auto_sun: {
+        mode: "autotrophic",
+        category: "ઊર્જા સ્ત્રોત",
+        titleGu: "સૂર્યપ્રકાશ (Sunlight)",
+        titleEn: "Solar Energy",
+        descGu: "સૂર્ય સમગ્ર પૃથ્વી માટે ઊર્જાનો મુખ્ય સ્ત્રોત છે. વનસ્પતિ સૂર્યપ્રકાશની ઊર્જાનું રાસાયણિક ઊર્જામાં રૂપાંતર કરે છે.",
+        fact: "સૂર્યપ્રકાશ વિના પ્રકાશસંશ્લેષણ અશક્ય છે.",
+        type: "પ્રકાશ ઊર્જા",
+        example: "સૌર કિરણો",
+        speechText: "સૂર્યપ્રકાશ. વનસ્પતિ ખોરાક બનાવવા માટે સૂર્યની ઊર્જાનો ઉપયોગ કરે છે."
+      },
+      auto_roots: {
+        mode: "autotrophic",
+        category: "શોષણ અંગ",
+        titleGu: "મૂળ (Roots - H₂O)",
+        titleEn: "Water & Mineral Absorption",
+        descGu: "મૂળ જમીનમાંથી પાણી અને જરૂરી ક્ષારો શોષીને જલવાહક પેશી દ્વારા પાંદડા સુધી પહોંચાડે છે.",
+        fact: "પાણીના અણુઓનું વિભાજન થવાથી જ ઓક્સિજન વાયુ બને છે.",
+        type: "પરિવહન અંગ",
+        example: "મૂળ તંત્ર",
+        speechText: "મૂળ. જમીનમાંથી પાણી અને ખનીજ ક્ષારો શોષીને પર્ણ સુધી પહોંચાડે છે."
+      },
+      auto_gases: {
+        mode: "autotrophic",
+        category: "વાયુ વિનિમય",
+        titleGu: "વાયુરંધ્ર અને વાયુઓ",
+        titleEn: "CO₂ Intake & O₂ Release",
+        descGu: "હવામાંથી કાર્બન ડાયોક્સાઇડ વાયુરંધ્રો દ્વારા લેવાય છે અને જીવનદાતા ઓક્સિજન વાયુ મુક્ત થાય છે.",
+        fact: "વાયુરંધ્રો બે રક્ષક કોષો દ્વારા નિયંત્રિત થાય છે.",
+        type: "વાયુ આપ-લે",
+        example: "વાયુરંધ્ર (Stomata)",
+        speechText: "વાયુઓની આપ લે. વનસ્પતિ કાર્બન ડાયોક્સાઇડ ગ્રહણ કરે છે અને ઓક્સિજન વાયુ મુક્ત કરે છે."
+      },
+
+      // 2. PARASITIC
+      para_cuscuta: {
+        mode: "parasitic",
+        category: "પરોપજીવી વનસ્પતિ",
+        titleGu: "અમરવેલ (Cuscuta)",
+        titleEn: "Yellow Parasitic Vine",
+        descGu: "પીળા રંગના પાતળા દોરા જેવી વેલ. તેમાં હરિતદ્રવ્ય હોતું નથી, તેથી તે પોતાનો ખોરાક જાતે બનાવી શકતી નથી.",
+        fact: "તે યજમાન વૃક્ષ પર સંપૂર્ણપણે નિર્ભર રહે છે.",
+        type: "સંપૂર્ણ પરોપજીવી",
+        example: "અમરવેલ (Cuscuta)",
+        speechText: "અમરવેલ. તે પીળા રંગની હરિતદ્રવ્ય વગરની વેલ છે, જે ખોરાક માટે બીજા વૃક્ષ પર આધાર રાખે છે."
+      },
+      para_haustoria: {
+        mode: "parasitic",
+        category: "ચૂષક અંગો",
+        titleGu: "ચૂષક મૂળિયાં (Haustoria)",
+        titleEn: "Penetrating Root Pegs",
+        descGu: "અમરવેલ યજમાન વૃક્ષની વાહક પેશીઓમાં વિશિષ્ટ ચૂષક અંગો ઉતારે છે અને તૈયાર ખોરાક સીધો શોષી લે છે.",
+        fact: "આનાથી યજમાન વૃક્ષ નબળું પડી જાય છે.",
+        type: "ચૂષક પેશી",
+        example: "ચૂષક અંગો",
+        speechText: "ચૂષક મૂળિયાં. આ અંગો યજમાન વૃક્ષના થડમાં ઊંડે ઉતરીને તેનો તૈયાર ખોરાક ચોરી લે છે."
+      },
+      para_host: {
+        mode: "parasitic",
+        category: "યજમાન વૃક્ષ",
+        titleGu: "યજમાન વૃક્ષ (Host Tree)",
+        titleEn: "Host Organism",
+        descGu: "જે વૃક્ષ કે વનસ્પતિ પર પરોપજીવી રહે છે અને પોષણ મેળવે છે, તેને યજમાન (Host) કહેવામાં આવે છે.",
+        fact: "યજમાનને આ સંબંધથી માત્ર નુકસાન થાય છે.",
+        type: "આશ્રયદાતા",
+        example: "મોટા વૃક્ષો",
+        speechText: "યજમાન વૃક્ષ. જેના પર પરોપજીવી વેલ આશ્રય મેળવે છે તેને યજમાન કહે છે."
+      },
+
+      // 3. INSECTIVOROUS
+      ins_pitcher: {
+        mode: "insectivorous",
+        category: "કીટાહારી વનસ્પતિ",
+        titleGu: "કળશપર્ણ (Pitcher Plant)",
+        titleEn: "Modified Leaf Trap",
+        descGu: "પર્ણનું રૂપાંતરણ કળશ (જગ) જેવી રચનામાં થયેલું હોય છે. તળિયે પાચક ઉત્સેચકો ભરેલા હોય છે જે કીટકોને પચાવી નાખે છે.",
+        fact: "આ વનસ્પતિ નાઇટ્રોજન મેળવવા કીટકો ખાય છે.",
+        type: "કીટાહારી પોષણ",
+        example: "નેપેન્થિસ (Nepenthes)",
+        speechText: "કળશપર્ણ. તેનું પાંદડું કળશ જેવો આકાર ધારણ કરે છે અને નાઇટ્રોજન મેળવવા કીટકોને પચાવે છે."
+      },
+      ins_lid: {
+        mode: "insectivorous",
+        category: "ઢાંકણું",
+        titleGu: "પર્ણનું ઢાંકણું (Lid)",
+        titleEn: "Trap Door Lid",
+        descGu: "કળશના મુખ પર પાંદડાની અગ્ર કલિકામાંથી બનેલું ઢાંકણું હોય છે, જે કીટક પ્રવેશતાં જ આપમેળે બંધ થઈ જાય છે.",
+        fact: "તે કીટકને બહાર ભાગવા દેતું નથી.",
+        type: "રક્ષક પટલ",
+        example: "કળશ ઢાંકણું",
+        speechText: "ઢાંકણું. કીટક અંદર પ્રવેશતા જ આ ઢાંકણું બંધ થઈ જાય છે જેથી કીટક બહાર નીકળી શકતું નથી."
+      },
+      ins_rim: {
+        mode: "insectivorous",
+        category: "લપસણી કિનારી",
+        titleGu: "ચીકણી લપસણી કિનાર",
+        titleEn: "Slippery Peristome Rim",
+        descGu: "કળશની કિનારી અત્યંત લપસણી અને અંદર તરફ વળેલા વાળ ધરાવતી હોય છે જેથી કીટક સીધું લપસીને તળિયે પડે છે.",
+        fact: "મીઠા રસની લાલચે કીટક અહીં આકર્ષાય છે.",
+        type: "ટ્રેપ કિનાર",
+        example: "ચીકણી સપાટી",
+        speechText: "લપસણી કિનારી. કીટક આ કિનારી પર બેસતાં જ લપસીને અંદરના પ્રવાહીમાં ગબડી પડે છે."
+      },
+
+      // 4. SAPROTROPHIC
+      sapr_cap: {
+        mode: "saprotrophic",
+        category: "મૃતોપજીવી ફૂગ",
+        titleGu: "બિલાડીનો ટોપ (Mushroom)",
+        titleEn: "Fruiting Body (Pileus)",
+        descGu: "છત્રી જેવા આકારની સફેદ કે બદામી ફૂગ. તેમાં હરિતદ્રવ્ય હોતું નથી.",
+        fact: "તે મૃત અને સડતા પદાર્થો પર જ ઉગી નીકળે છે.",
+        type: "મૃતોપજીવી પોષણ",
+        example: "મશરૂમ (Agaricus)",
+        speechText: "બિલાડીનો ટોપ અથવા મશરૂમ. આ ફૂગ સડતા પદાર્થોમાંથી પોતાનું પોષણ મેળવે છે."
+      },
+      sapr_mycelium: {
+        mode: "saprotrophic",
+        category: "પાચક કવકજાળ",
+        titleGu: "કવકતંતુઓ અને પાચક રસો",
+        titleEn: "Extracellular Digestion",
+        descGu: "સડતા લાકડા કે કચરા પર પાચક ઉત્સેચકોનો સ્ત્રાવ કરે છે અને બહાર જ ખોરાકને પ્રવાહી બનાવીને શોષી લે છે.",
+        fact: "આને બાહ્યકોષીય પાચન (Extracellular digestion) કહે છે.",
+        type: "શોષક તંતુ",
+        example: "માયસેલિયમ",
+        speechText: "પાચક તંતુઓ. તે સડતા પદાર્થો પર પાચક રસો છોડીને તેને પ્રવાહી બનાવી શોષી લે છે."
+      },
+      sapr_decay: {
+        mode: "saprotrophic",
+        category: "મૃત પદાર્થો",
+        titleGu: "સડતા કાર્બનિક પદાર્થો",
+        titleEn: "Decaying Substrate",
+        descGu: "સડી ગયેલા પાંદડાં, લાકડું કે ભેજવાળો કચરો જે મૃતોપજીવી સજીવો માટે ખોરાકનો સ્ત્રોત બને છે.",
+        fact: "તે કુદરતમાં સફાઈ કામદાર તરીકે વિઘટનનું કાર્ય કરે છે.",
+        type: "વિઘટિત આધાર",
+        example: "સડતું લાકડું",
+        speechText: "સડતા કાર્બનિક પદાર્થો. મૃતોપજીવી ફૂગ કચરાનું વિઘટન કરીને જમીનને ફળદ્રુપ બનાવે છે."
+      },
+
+      // 5. SYMBIOTIC
+      sym_algae: {
+        mode: "symbiotic",
+        category: "સહજીવન ભાગીદાર ૧",
+        titleGu: "લીલ ભાગીદાર (Algal Partner)",
+        titleEn: "Autotrophic Alga",
+        descGu: "લીલ હરિતદ્રવ્ય ધરાવે છે, તેથી તે પ્રકાશસંશ્લેષણ કરીને બંને ભાગીદારો માટે ખોરાક બનાવે છે.",
+        fact: "લાઈકેનમાં લીલ ખોરાક બનાવવાનું રસોડું છે.",
+        type: "સ્વયંપોષી ઘટક",
+        example: "હરિત લીલ",
+        speechText: "લીલ ભાગીદાર. લાઈકેનમાં લીલ પ્રકાશસંશ્લેષણ કરી બંને માટે ખોરાક બનાવે છે."
+      },
+      sym_fungus: {
+        mode: "symbiotic",
+        category: "સહજીવન ભાગીદાર ૨",
+        titleGu: "ફૂગ ભાગીદાર (Fungal Partner)",
+        titleEn: "Heterotrophic Fungus",
+        descGu: "ફૂગ પાણી, ખનીજ ક્ષારો શોષીને લીલને આપે છે તેમજ તેને રહેવા માટે આશ્રય અને રક્ષણ પૂરું પાડે છે.",
+        fact: "બંને સજીવો એકબીજા વિના જીવી શકતા નથી.",
+        type: "રક્ષક અને શોષક ઘટક",
+        example: "ફૂગ કવકજાળ",
+        speechText: "ફૂગ ભાગીદાર. ફૂગ લીલને પાણી, ખનીજ તત્વો અને રહેવા માટે આશ્રય આપે છે."
+      }
+    };
+
+    // System Voices Loading
+    function initVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceLabel();
+        window.speechSynthesis.onvoiceschanged = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+          updateVoiceLabel();
+        };
+      }
+    }
+
+    function updateVoiceLabel() {
+      const label = document.getElementById('activeVoiceLabel');
+      if (!label) return;
+      const guVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      if (guVoice) {
+        label.innerText = `ગુજરાતી અવાજ (${guVoice.name.split(' ')[0]})`;
+        label.className = "text-emerald-300 font-semibold bg-emerald-950 px-2 py-0.5 rounded border border-emerald-600/50";
+      } else if (hiVoice) {
+        label.innerText = `ભારતીય વાણી (${hiVoice.name.split(' ')[0]})`;
+        label.className = "text-sky-300 font-semibold bg-sky-950 px-2 py-0.5 rounded border border-sky-600/50";
+      } else {
+        label.innerText = "પ્રમાણિત ઓડિયો સિસ્ટમ";
+      }
+    }
+
+    function playBeep(freq = 440, type = 'sine', duration = 0.12) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!audioEnabled || !('speechSynthesis' in window)) return;
+
+      lastSpokenText = text;
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/[\(\)\[\]\/\\_]/g, ' ').replace(/\s+/g, ' ').trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      const gujVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      const inVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else if (inVoice) {
+        utterance.voice = inVoice;
+        utterance.lang = inVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceSpeed(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200";
+      });
+      btn.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow";
+      playBeep(520, 'sine', 0.08);
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    function replayCurrentVoice() {
+      if (lastSpokenText) speakText(lastSpokenText);
+      else speakCurrentPart();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchNutritionMode(mode) {
+      currentMode = mode;
+      playBeep(480, 'sine', 0.08);
+
+      document.querySelectorAll('.mode-select-btn').forEach(b => {
+        b.className = "mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+      const activeBtn = document.getElementById('modeBtn-' + mode);
+      if (activeBtn) {
+        activeBtn.className = "mode-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 text-slate-950 shadow";
+      }
+
+      // Hide all SVGs
+      ['autotrophic', 'parasitic', 'insectivorous', 'saprotrophic', 'symbiotic'].forEach(m => {
+        document.getElementById('svg-' + m).classList.add('hidden');
+      });
+
+      // Show chosen SVG
+      document.getElementById('svg-' + mode).classList.remove('hidden');
+
+      const titleEl = document.getElementById('diagramTitle');
+      let defaultKey = '';
+
+      if (mode === 'autotrophic') {
+        titleEl.innerText = "સ્વયંપોષી પોષણ (લીલી વનસ્પતિ)";
+        defaultKey = 'auto_leaf';
+      } else if (mode === 'parasitic') {
+        titleEl.innerText = "પરોપજીવી પોષણ (અમરવેલ / Cuscuta)";
+        defaultKey = 'para_cuscuta';
+      } else if (mode === 'insectivorous') {
+        titleEl.innerText = "કીટાહારી વનસ્પતિ (કળશપર્ણ / Pitcher Plant)";
+        defaultKey = 'ins_pitcher';
+      } else if (mode === 'saprotrophic') {
+        titleEl.innerText = "મૃતોપજીવી પોષણ (બિલાડીનો ટોપ / Mushroom)";
+        defaultKey = 'sapr_cap';
+      } else if (mode === 'symbiotic') {
+        titleEl.innerText = "સહજીવન પોષણ (લાઈકેન / Lichen)";
+        defaultKey = 'sym_algae';
+      }
+
+      populatePartButtons(mode);
+      selectItem(defaultKey);
+    }
+
+    function populatePartButtons(mode) {
+      const container = document.getElementById('partButtonContainer');
+      container.innerHTML = '';
+
+      const keys = Object.keys(nutritionData).filter(k => nutritionData[k].mode === mode);
+      keys.forEach(key => {
+        const item = nutritionData[key];
+        const btn = document.createElement('button');
+        btn.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+        btn.innerText = item.titleGu.split(' ')[0];
+        btn.onclick = () => selectItem(key);
+        btn.id = 'pill-' + key;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectItem(key) {
+      const data = nutritionData[key];
+      if (!data) return;
+      currentItemKey = key;
+
+      playBeep(520, 'triangle', 0.1);
+
+      document.querySelectorAll('.interactive-part').forEach(el => el.classList.remove('active-part'));
+      const activeSvgPart = document.getElementById('part-' + key.replace('_', '-'));
+      if (activeSvgPart) activeSvgPart.classList.add('active-part');
+
+      document.querySelectorAll('.btn-part').forEach(b => {
+        b.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+      });
+      const activePill = document.getElementById('pill-' + key);
+      if (activePill) {
+        activePill.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-slate-950 border border-emerald-400 shadow";
+      }
+
+      document.getElementById('itemCategory').innerText = data.category;
+      document.getElementById('itemTitleGu').innerText = data.titleGu;
+      document.getElementById('itemTitleEn').innerText = data.titleEn;
+      document.getElementById('itemDescGu').innerText = data.descGu;
+      document.getElementById('itemKeyFact').innerText = data.fact;
+      document.getElementById('itemType').innerText = data.type;
+      document.getElementById('itemExample').innerText = data.example;
+
+      speakText(data.speechText);
+    }
+
+    function resetModeSelection() {
+      if (currentMode === 'autotrophic') selectItem('auto_leaf');
+      else if (currentMode === 'parasitic') selectItem('para_cuscuta');
+      else if (currentMode === 'insectivorous') selectItem('ins_pitcher');
+      else if (currentMode === 'saprotrophic') selectItem('sapr_cap');
+      else selectItem('sym_algae');
+    }
+
+    function speakCurrentPart() {
+      const data = nutritionData[currentItemKey];
+      if (data) speakText(data.speechText);
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! વનસ્પતિમાં પોષણના મુખ્ય બે પ્રકારો છે: સ્વયંપોષી પોષણ અને વિષમપોષી પોષણ. વિષમપોષી પોષણમાં પરોપજીવી, કીટાહારી, મૃતોપજીવી અને સહજીવન જેવા રસપ્રદ પ્રકારો જોવા મળે છે.");
+    }
+
+    function switchTab(tabId) {
+      playBeep(450, 'sine', 0.08);
+      const views = ['modes', 'pitcher', 'info', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-emerald-600 text-slate-950 shadow-lg shadow-emerald-600/30";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
+      });
+    }
+
+    // PITCHER PLANT SIMULATION
+    let simTimeout = null;
+    function triggerBugCatch() {
+      resetPitcherSim();
+      playBeep(400, 'sine', 0.15);
+
+      const bug = document.getElementById('simInsect');
+      const lid = document.getElementById('simLid');
+      const status = document.getElementById('pitcherStatus');
+      const nitrogen = document.getElementById('nitrogenStatus');
+      const fluid = document.getElementById('simFluid');
+
+      status.innerText = "કીટક કળશના મુખ પર લપસ્યું!";
+      status.className = "text-yellow-300 font-bold";
+      bug.className = "absolute w-8 h-8 flex items-center justify-center text-amber-400 text-2xl z-20 bug-animation";
+
+      // Lid snap shut after bug falls
+      simTimeout = setTimeout(() => {
+        lid.style.transform = 'rotate(-35deg)';
+        status.innerText = "ઢાંકણું બંધ થઈ ગયું! પાચન શરૂ 💥";
+        status.className = "text-rose-400 font-bold";
+        playBeep(260, 'sawtooth', 0.2);
+
+        setTimeout(() => {
+          fluid.classList.add('ring-4', 'ring-yellow-400');
+          document.getElementById('simFluidText').innerText = "નાઇટ્રોજન શોષણ!";
+          nitrogen.innerText = "નાઇટ્રોજન પોષણ મળ્યું! ✔️";
+          nitrogen.className = "text-emerald-400 font-bold";
+          status.innerText = "કીટક પચાવી લીધું. પોષણ પૂર્ણ!";
+          status.className = "text-emerald-300 font-bold";
+          triggerConfetti();
+          speakText("કીટક કળશમાં ડૂબી ગયું અને ઢાંકણું બંધ થઈ ગયું. કળશપર્ણે નાઇટ્રોજન પોષણ મેળવી લીધું.");
+        }, 1200);
+
+      }, 2500);
+    }
+
+    function resetPitcherSim() {
+      clearTimeout(simTimeout);
+      const bug = document.getElementById('simInsect');
+      const lid = document.getElementById('simLid');
+      const status = document.getElementById('pitcherStatus');
+      const nitrogen = document.getElementById('nitrogenStatus');
+      const fluid = document.getElementById('simFluid');
+
+      bug.className = "absolute w-8 h-8 flex items-center justify-center text-amber-400 text-2xl z-20";
+      bug.style.left = '15%';
+      bug.style.top = '20%';
+      bug.style.opacity = '1';
+      lid.style.transform = 'rotate(0deg)';
+      fluid.classList.remove('ring-4', 'ring-yellow-400');
+      document.getElementById('simFluidText').innerText = "પાચક ઉત્સેચકો";
+      status.innerText = "કીટકની રાહ જુએ છે...";
+      status.className = "text-yellow-300 font-bold";
+      nitrogen.innerText = "સામાન્ય";
+      nitrogen.className = "text-slate-400";
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // QUIZ LOGIC
+    function checkAnswer(btn, isCorrect, qId) {
+      if (answeredQuestions.has(qId)) return;
+      answeredQuestions.add(qId);
+
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-800');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-900');
+        btn.classList.add('bg-emerald-600', 'text-slate-950', 'font-bold', 'ring-2', 'ring-emerald-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખૂબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-900');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        parent.querySelectorAll('.quiz-opt').forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-emerald-900', 'text-emerald-200', 'border-emerald-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયાસ કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      switchNutritionMode('autotrophic');
+    });
+  </script>
+</body>
+</html>

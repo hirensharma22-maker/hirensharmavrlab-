@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ફૂગ વિજ્ઞાન - બ્રેડ મોલ્ડ, પેનિસિલિયમ, એસ્પરજિલસ (Fungi Explorer)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Anek Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+    
+    .organ-part {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .organ-part:hover {
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9));
+      opacity: 0.95;
+    }
+    .organ-part.active-part {
+      filter: drop-shadow(0 0 14px #facc15) brightness(1.2);
+      stroke: #facc15 !important;
+      stroke-width: 3px !important;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .floating-anim {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+    
+    @keyframes sporePulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .pulse-spore {
+      transform-origin: center;
+      animation: sporePulse 2.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-amber-950 via-slate-900 to-emerald-950 border-b border-amber-600/30 sticky top-0 z-50 shadow-xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/30 ring-2 ring-amber-300/40">
+          <i class="fa-solid fa-disease text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            ફૂગ સામ્રાજ્ય 
+            <span class="text-xs md:text-sm font-semibold text-amber-300 bg-amber-950/70 px-2 py-0.5 rounded-full border border-amber-500/40">Fungi Explorer</span>
+          </h1>
+          <p class="text-xs text-amber-200/90 font-medium">બ્રેડ મોલ્ડ (રાઇઝોપસ), પેનિસિલિયમ અને એસ્પરજિલસ - સચિત્ર માર્ગદર્શિકા</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-amber-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Voice Control Bar -->
+  <section class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2 text-xs text-amber-300">
+        <i class="fa-solid fa-bullhorn text-amber-400"></i>
+        <span>ગુજરાતી વાચન નિયંત્રણ:</span>
+        <span id="activeVoiceLabel" class="text-slate-300 font-semibold bg-slate-900/80 px-2 py-0.5 rounded border border-slate-700">ઓડિયો તૈયાર</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">ઝડપ:</span>
+        <button onclick="setVoiceSpeed(0.78, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200">ધીમું</button>
+        <button onclick="setVoiceSpeed(0.86, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white shadow">સામાન્ય</button>
+        <button onclick="setVoiceSpeed(1.0, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200">ઝડપી</button>
+        <button onclick="replayCurrentVoice()" class="ml-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-black flex items-center gap-1">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ફરી બોલો
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-800">
+      <button id="tabBtn-anatomy" onclick="switchTab('anatomy')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-amber-600 text-slate-950 shadow-lg shadow-amber-600/30">
+        <i class="fa-solid fa-microscope"></i> સચિત્ર રચના (Interactive Models)
+      </button>
+      <button id="tabBtn-spores" onclick="switchTab('spores')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-wind"></i> બીજાણુ પ્રસાર સિમ્યુલેશન
+      </button>
+      <button id="tabBtn-info" onclick="switchTab('info')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-table-list"></i> તુલનાત્મક ચાર્ટ અને ઉપયોગો
+      </button>
+      <button id="tabBtn-quiz" onclick="switchTab('quiz')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-graduation-cap"></i> જ્ઞાન કસોટી (Quiz)
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-4 flex-1 w-full space-y-6">
+
+    <!-- TAB 1: ANATOMY EXPLORER -->
+    <div id="view-anatomy" class="space-y-4">
+      
+      <!-- Fungi Selector Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-800/80 p-3 rounded-2xl border border-slate-700">
+        <span class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-filter"></i> ફૂગ પસંદ કરો:
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button id="fungusBtn-rhizopus" onclick="switchFungusType('rhizopus')" class="fungus-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-amber-600 text-slate-950 shadow">
+            🍞 બ્રેડ મોલ્ડ (Rhizopus)
+          </button>
+          <button id="fungusBtn-penicillium" onclick="switchFungusType('penicillium')" class="fungus-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600">
+            🖌️ પેનિસિલિયમ (Penicillium)
+          </button>
+          <button id="fungusBtn-aspergillus" onclick="switchFungusType('aspergillus')" class="fungus-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600">
+            🌻 એસ્પરજિલસ (Aspergillus)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Interactive SVG Diagram Column -->
+        <div class="lg:col-span-7 bg-gradient-to-b from-slate-800/90 to-slate-900 border border-slate-700 rounded-3xl p-4 md:p-6 shadow-2xl relative flex flex-col items-center">
+          
+          <div class="w-full flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-amber-400 animate-ping"></span>
+              <span id="diagramTitle" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">રાઇઝોપસ સૂક્ષ્મ રચના</span>
+            </div>
+            <button onclick="resetAnatomySelection()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-700/60 hover:bg-slate-700">
+              <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+            </button>
+          </div>
+
+          <!-- SVG Visual Viewport -->
+          <div class="relative w-full max-w-[440px] aspect-[4/5] flex items-center justify-center floating-anim">
+            
+            <!-- 1. RHIZOPUS SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none" id="svg-rhizopus">
+              <defs>
+                <radialGradient id="sporeBagGrad" cx="40%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#475569" />
+                  <stop offset="70%" stop-color="#1e293b" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </radialGradient>
+                <linearGradient id="stalkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#94a3b8" />
+                  <stop offset="50%" stop-color="#cbd5e1" />
+                  <stop offset="100%" stop-color="#64748b" />
+                </linearGradient>
+              </defs>
+
+              <!-- Bread Substrate Slice -->
+              <path d="M 30 420 Q 200 405 370 420 L 370 480 Q 200 495 30 480 Z" fill="#78350f" opacity="0.8"/>
+              <path d="M 35 418 Q 200 403 365 418 L 365 435 Q 200 425 35 435 Z" fill="#d97706" opacity="0.6"/>
+              <text x="200" y="465" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">ખોરાક આધાર (વાસી બ્રેડ / Substrate)</text>
+
+              <!-- Rhizoids (મૂળિયાં જેવા તાંતણા) -->
+              <g id="part-rh-rhizoids" class="organ-part" onclick="selectOrgan('rh_rhizoids')">
+                <path d="M 200 420 Q 180 445 160 470 M 200 420 Q 200 450 195 478 M 200 420 Q 220 445 240 472 M 180 445 Q 160 455 140 460 M 220 445 Q 240 458 260 465" 
+                      stroke="#fbbf24" stroke-width="3" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- Stolon (આડો ભૂસ્તારી તાંતણો) -->
+              <g id="part-rh-stolon" class="organ-part" onclick="selectOrgan('rh_stolon')">
+                <path d="M 60 420 Q 200 410 340 420" stroke="#cbd5e1" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <!-- Sporangiophore (બીજાણુધાની દંડ) -->
+              <g id="part-rh-sporangiophore" class="organ-part" onclick="selectOrgan('rh_sporangiophore')">
+                <path d="M 200 420 Q 195 280 200 170" stroke="url(#stalkGrad)" stroke-width="6" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <!-- Columella (ધાની મધ્યક - અંદરનો ગુંબજ) -->
+              <g id="part-rh-columella" class="organ-part" onclick="selectOrgan('rh_columella')">
+                <path d="M 175 170 C 175 125, 225 125, 225 170 Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2"/>
+              </g>
+
+              <!-- Sporangium (બીજાણુધાની) -->
+              <g id="part-rh-sporangium" class="organ-part pulse-spore" onclick="selectOrgan('rh_sporangium')">
+                <circle cx="200" cy="140" r="55" fill="url(#sporeBagGrad)" stroke="#38bdf8" stroke-width="2.5" opacity="0.88"/>
+              </g>
+
+              <!-- Spores (બીજાણુઓ - અંદર અને બહાર ઊડતા) -->
+              <g id="part-rh-spores" class="organ-part" onclick="selectOrgan('rh_spores')">
+                <circle cx="180" cy="120" r="3.5" fill="#f8fafc"/>
+                <circle cx="215" cy="115" r="3" fill="#f8fafc"/>
+                <circle cx="190" cy="150" r="3.5" fill="#f8fafc"/>
+                <circle cx="220" cy="145" r="3" fill="#f8fafc"/>
+                <circle cx="170" cy="140" r="3" fill="#f8fafc"/>
+                <!-- Dispersing spores -->
+                <circle cx="270" cy="90" r="3" fill="#38bdf8"/>
+                <circle cx="285" cy="115" r="3" fill="#38bdf8"/>
+                <circle cx="255" cy="65" r="3.5" fill="#38bdf8"/>
+                <circle cx="130" cy="80" r="3" fill="#38bdf8"/>
+              </g>
+
+              <!-- Pointers Labels -->
+              <g class="pointer-events-none text-xs">
+                <line x1="250" y1="130" x2="310" y2="120" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="315" y="123" fill="#7dd3fc" font-size="12" font-weight="700">બીજાણુધાની (Sporangium)</text>
+
+                <line x1="200" y1="280" x2="270" y2="280" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="275" y="284" fill="#cbd5e1" font-size="12" font-weight="700">બીજાણુધાની દંડ</text>
+
+                <line x1="240" y1="455" x2="295" y2="445" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="300" y="448" fill="#fde047" font-size="12" font-weight="700">મૂલાંગો (Rhizoids)</text>
+              </g>
+            </svg>
+
+            <!-- 2. PENICILLIUM SVG (Hidden by default) -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-penicillium">
+              <!-- Vegetative Hyphae -->
+              <g id="part-pe-hyphae" class="organ-part" onclick="selectOrgan('pe_hyphae')">
+                <path d="M 50 440 Q 150 410 200 430 T 350 440" stroke="#059669" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M 80 460 Q 200 440 320 465" stroke="#047857" stroke-width="4" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <!-- Conidiophore (મુખ્ય સ્તંભ) -->
+              <g id="part-pe-conidiophore" class="organ-part" onclick="selectOrgan('pe_conidiophore')">
+                <path d="M 200 430 L 200 270" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                <!-- Septa cross walls -->
+                <line x1="197" y1="380" x2="203" y2="380" stroke="#064e3b" stroke-width="2"/>
+                <line x1="197" y1="330" x2="203" y2="330" stroke="#064e3b" stroke-width="2"/>
+              </g>
+
+              <!-- Branches & Rami (શાખાઓ) -->
+              <g id="part-pe-rami" class="organ-part" onclick="selectOrgan('pe_rami')">
+                <path d="M 200 270 L 175 225 M 200 270 L 225 225" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Phialides / Sterigmata (શીશી આકારના ફિઆલિડ્સ) -->
+              <g id="part-pe-phialides" class="organ-part" onclick="selectOrgan('pe_phialides')">
+                <!-- On Left Branch -->
+                <path d="M 175 225 L 155 180 M 175 225 L 175 175 M 175 225 L 190 180" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- On Right Branch -->
+                <path d="M 225 225 L 210 180 M 225 225 L 225 175 M 225 225 L 245 180" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Conidia Chains (કણીબીજાણુ શૃંખલા - પીંછી જેવી રચના) -->
+              <g id="part-pe-conidia" class="organ-part" onclick="selectOrgan('pe_conidia')">
+                <!-- Column 1 -->
+                <circle cx="150" cy="165" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="145" cy="148" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="140" cy="131" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="135" cy="114" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+
+                <!-- Column 2 -->
+                <circle cx="175" cy="160" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="175" cy="143" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="175" cy="126" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="175" cy="109" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+
+                <!-- Column 3 -->
+                <circle cx="195" cy="163" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="200" cy="146" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="205" cy="129" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+
+                <!-- Column 4 -->
+                <circle cx="225" cy="160" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="225" cy="143" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="225" cy="126" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="225" cy="109" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+
+                <!-- Column 5 -->
+                <circle cx="250" cy="165" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="255" cy="148" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <circle cx="260" cy="131" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+              </g>
+
+              <!-- Anatomical Pointers -->
+              <g class="pointer-events-none text-xs">
+                <line x1="265" y1="120" x2="310" y2="105" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="315" y="108" fill="#7dd3fc" font-size="12" font-weight="700">કોનિડિયા (બીજાણુ શૃંખલા)</text>
+
+                <line x1="230" y1="215" x2="295" y2="210" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="300" y="213" fill="#6ee7b7" font-size="12" font-weight="700">ફિઆલિડ્સ (પીંછી રચના)</text>
+
+                <line x1="200" y1="350" x2="270" y2="350" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="275" y="354" fill="#a7f3d0" font-size="12" font-weight="700">કોનિડિયોફોર દંડ</text>
+              </g>
+            </svg>
+
+            <!-- 3. ASPERGILLUS SVG (Hidden by default) -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-aspergillus">
+              <defs>
+                <radialGradient id="vesicleGrad" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#c084fc" />
+                  <stop offset="60%" stop-color="#9333ea" />
+                  <stop offset="100%" stop-color="#581c87" />
+                </radialGradient>
+              </defs>
+
+              <!-- Foot Cell & Base Hyphae (આધાર કોષ) -->
+              <g id="part-as-footcell" class="organ-part" onclick="selectOrgan('as_footcell')">
+                <path d="M 60 450 Q 150 435 200 440 Q 250 445 340 445" stroke="#7e22ce" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <!-- T-shaped foot cell junction -->
+                <path d="M 185 440 L 215 440" stroke="#c084fc" stroke-width="7" stroke-linecap="round"/>
+              </g>
+
+              <!-- Conidiophore Stalk (લાંબો અશાખિત દંડ) -->
+              <g id="part-as-stalk" class="organ-part" onclick="selectOrgan('as_stalk')">
+                <path d="M 200 440 L 200 230" stroke="#a855f7" stroke-width="7" stroke-linecap="round"/>
+              </g>
+
+              <!-- Vesicle (ગોળાકાર ફૂલેલું શીર્ષ) -->
+              <g id="part-as-vesicle" class="organ-part pulse-spore" onclick="selectOrgan('as_vesicle')">
+                <circle cx="200" cy="200" r="36" fill="url(#vesicleGrad)" stroke="#e9d5ff" stroke-width="2.5"/>
+              </g>
+
+              <!-- Sterigmata / Phialides (ચારેબાજુ નીકળતા આધાર કોષો) -->
+              <g id="part-as-sterigmata" class="organ-part" onclick="selectOrgan('as_sterigmata')">
+                <!-- Rays emerging all around vesicle -->
+                <line x1="200" y1="164" x2="200" y2="148" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="225" y1="174" x2="238" y2="160" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="236" y1="200" x2="252" y2="200" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="225" y1="226" x2="238" y2="240" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="175" y1="174" x2="162" y2="160" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="164" y1="200" x2="148" y2="200" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="175" y1="226" x2="162" y2="240" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="215" y1="167" x2="223" y2="152" stroke="#d8b4fe" stroke-width="3"/>
+                <line x1="185" y1="167" x2="177" y2="152" stroke="#d8b4fe" stroke-width="3"/>
+              </g>
+
+              <!-- Conidia radiating in chains (સૂર્યમુખી જેવી બીજાણુ રચના) -->
+              <g id="part-as-conidia" class="organ-part" onclick="selectOrgan('as_conidia')">
+                <!-- Top radial chain -->
+                <circle cx="200" cy="138" r="4.5" fill="#f43f5e"/>
+                <circle cx="200" cy="124" r="4.5" fill="#f43f5e"/>
+                <circle cx="200" cy="110" r="4.5" fill="#f43f5e"/>
+                <circle cx="200" cy="96"  r="4.5" fill="#f43f5e"/>
+
+                <!-- Top Right radial chain -->
+                <circle cx="247" cy="150" r="4.5" fill="#f43f5e"/>
+                <circle cx="258" cy="139" r="4.5" fill="#f43f5e"/>
+                <circle cx="269" cy="128" r="4.5" fill="#f43f5e"/>
+                <circle cx="280" cy="117" r="4.5" fill="#f43f5e"/>
+
+                <!-- Right radial chain -->
+                <circle cx="263" cy="200" r="4.5" fill="#f43f5e"/>
+                <circle cx="277" cy="200" r="4.5" fill="#f43f5e"/>
+                <circle cx="291" cy="200" r="4.5" fill="#f43f5e"/>
+                <circle cx="305" cy="200" r="4.5" fill="#f43f5e"/>
+
+                <!-- Top Left radial chain -->
+                <circle cx="153" cy="150" r="4.5" fill="#f43f5e"/>
+                <circle cx="142" cy="139" r="4.5" fill="#f43f5e"/>
+                <circle cx="131" cy="128" r="4.5" fill="#f43f5e"/>
+                <circle cx="120" cy="117" r="4.5" fill="#f43f5e"/>
+
+                <!-- Left radial chain -->
+                <circle cx="137" cy="200" r="4.5" fill="#f43f5e"/>
+                <circle cx="123" cy="200" r="4.5" fill="#f43f5e"/>
+                <circle cx="109" cy="200" r="4.5" fill="#f43f5e"/>
+                <circle cx="95"  cy="200" r="4.5" fill="#f43f5e"/>
+              </g>
+
+              <!-- Anatomical Pointers -->
+              <g class="pointer-events-none text-xs">
+                <line x1="285" y1="120" x2="325" y2="100" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="330" y="103" fill="#fda4af" font-size="12" font-weight="700">કોનિડિયા શૃંખલા (સૂર્યમુખી જેવો આકાર)</text>
+
+                <line x1="220" y1="195" x2="310" y2="165" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="315" y="168" fill="#e9d5ff" font-size="12" font-weight="700">વેસિકલ (Vesicle)</text>
+
+                <line x1="200" y1="330" x2="270" y2="330" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="275" y="334" fill="#d8b4fe" font-size="12" font-weight="700">અશાખિત દાંડી (Conidiophore)</text>
+              </g>
+            </svg>
+
+          </div>
+
+          <p class="text-xs text-slate-400 mt-2 text-center">
+            <i class="fa-solid fa-hand-pointer text-amber-400 animate-bounce"></i> અંગો પર ક્લિક કરો અથવા નીચે આપેલા બટન પસંદ કરો
+          </p>
+
+          <!-- Dynamic Parts Selection Pills -->
+          <div id="partButtonContainer" class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+            <!-- Populated via JavaScript dynamically for current fungus -->
+          </div>
+
+        </div>
+
+        <!-- Detail Card & Gujarati Voice Player Column -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <div id="detailCard" class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-amber-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span id="organCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-amber-950 text-amber-300 border border-amber-500/40">પ્રજનન અંગ</span>
+                <h2 id="organTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">બીજાણુધાની (Sporangium)</h2>
+                <h3 id="organTitleEn" class="text-sm font-semibold text-slate-400">Spherical Spore Sac</h3>
+              </div>
+              <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-amber-500/40 transition hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+
+            <div class="mt-5 space-y-4 text-slate-200">
+              <div>
+                <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wide">મુખ્ય રચના અને કાર્ય (Structure & Function):</h4>
+                <p id="organDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                  બીજાણુધાની એ રાઇઝોપસની ટોચ પર આવેલી ગોળાકાર કાળી કોથળી જેવી રચના છે. તેની અંદર અસંખ્ય અલિંગી બીજાણુઓ (Spores) તૈયાર થાય છે.
+                </p>
+              </div>
+
+              <div class="p-3.5 bg-slate-900/80 rounded-2xl border border-slate-700/60">
+                <h4 class="text-xs font-bold text-yellow-300 uppercase tracking-wide flex items-center gap-1.5">
+                  <i class="fa-regular fa-lightbulb"></i> ખાસ વૈજ્ઞાનિક નોંધ:
+                </h4>
+                <p id="organKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                  જ્યારે બીજાણુધાની પરિપક્વ બને ત્યારે તે ફાટે છે અને હળવા બીજાણુઓ હવામાં ફેલાઈને નવી બ્રેડ કે રોટલી પર અંકુરણ પામે છે.
+                </p>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-700/60">
+                <span>પ્રકાર: <strong id="organType" class="text-slate-200">અલિંગી પ્રજનન</strong></span>
+                <span>સ્થાન: <strong id="organLoc" class="text-slate-200">દાંડીની ટોચ પર</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Fact Card -->
+          <div class="bg-gradient-to-r from-amber-950/40 to-slate-900 border border-amber-600/30 rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-flask-vial text-xl"></i>
+            </div>
+            <div>
+              <h4 id="quickFactTitle" class="text-sm font-bold text-amber-200">ફૂગનું મહત્વ (Significance)</h4>
+              <p id="quickFactDesc" class="text-xs text-amber-300/80">પેનિસિલિયમમાંથી દુનિયાની પ્રથમ જીવનરક્ષક એન્ટિબાયોટિક બની હતી, જ્યારે એસ્પરજિલસ ઔદ્યોગિક ઉત્સેચકો બનાવવા વપરાય છે.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 2: SPORE DISPERSAL SIMULATION -->
+    <div id="view-spores" class="hidden space-y-4">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wind text-sky-400"></i> ફૂગ બીજાણુ પ્રસાર અને અંકુરણ સિમ્યુલેશન
+            </h2>
+            <p class="text-xs text-slate-300">
+              પવન ફૂંકો અને જુઓ કે કેવી રીતે ફૂગના સૂક્ષ્મ બીજાણુઓ હવામાં ઊડીને ભેજવાળી બ્રેડ પર પડીને નવું કવકજાળ (Mycelium) બનાવે છે!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="triggerWindBurst()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs md:text-sm font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-sky-600/30 transition">
+              <i class="fa-solid fa-wind"></i> પવન ફૂંકો (Blow Wind)
+            </button>
+            <button onclick="resetSporeSim()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-xs md:text-sm font-semibold rounded-xl">
+              <i class="fa-solid fa-rotate mr-1"></i> રીસેટ
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Canvas -->
+        <div id="sporeSimCanvas" class="relative w-full h-[400px] bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950/60 rounded-2xl border-2 border-slate-700 overflow-hidden select-none">
+          
+          <!-- Bread slice at the bottom -->
+          <div class="absolute bottom-0 inset-x-0 h-24 bg-amber-900/60 border-t-4 border-amber-600/60 flex items-center justify-center">
+            <div class="text-xs font-bold text-amber-200/80 bg-slate-950/70 px-3 py-1 rounded-full border border-amber-500/30">
+              ભેજવાળી વાસી બ્રેડની સપાટી (Moist Substrate)
+            </div>
+          </div>
+
+          <!-- Mature Sporangium Source on Left -->
+          <div class="absolute left-10 bottom-24 flex flex-col items-center">
+            <div id="simSporangiumHead" class="w-16 h-16 rounded-full bg-slate-900 border-2 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)] flex items-center justify-center transition-transform cursor-pointer" onclick="triggerWindBurst()">
+              <i class="fa-solid fa-burst text-amber-400 text-xl"></i>
+            </div>
+            <div class="w-2 h-36 bg-slate-400 rounded-b"></div>
+            <span class="text-[10px] font-bold text-slate-300 mt-1 bg-black/60 px-1.5 py-0.5 rounded">પરિપક્વ બીજાણુધાની</span>
+          </div>
+
+          <!-- Spores layer (spawned via JS) -->
+          <div id="sporeParticlesContainer" class="absolute inset-0 pointer-events-none"></div>
+
+          <!-- Germination colony on bread (grows over time) -->
+          <div id="germinationColony" class="absolute bottom-20 right-28 opacity-0 transition-opacity duration-1000 flex flex-col items-center">
+            <div class="w-28 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/50 blur-[2px]"></div>
+            <span class="text-[11px] font-bold text-emerald-300 bg-slate-900/90 px-2 py-0.5 rounded border border-emerald-500/40 mt-1">
+              🌱 નવું અંકુરણ (Mycelium) તૈયાર!
+            </span>
+          </div>
+
+          <!-- Status Box -->
+          <div class="absolute top-4 left-4 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-700 text-xs space-y-1">
+            <div>સ્થિતિ: <span id="simStatusText" class="text-amber-400 font-bold">શાંત વાતાવરણ</span></div>
+            <div>હવામાં સક્રિય બીજાણુઓ: <span id="simSporeCount" class="text-sky-400 font-bold">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPARISON TABLE & COMPREHENSIVE GUIDE -->
+    <div id="view-info" class="hidden space-y-6">
+      
+      <!-- 3-Way Detailed Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Bread Mold Card -->
+        <div class="bg-slate-800/90 border border-amber-600/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl mb-3">
+              🍞
+            </div>
+            <h3 class="text-lg font-black text-white">બ્રેડ મોલ્ડ (રાઇઝોપસ)</h3>
+            <span class="text-xs text-amber-400 font-semibold">વર્ગ: ઝાયગોમાયકોટા (Zygomycetes)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              કાળા રંગની રૂ જેવી ફૂગ જે ભેજવાળી બ્રેડ, રોટલી અને અથાણાં પર ઉગી નીકળે છે. તેમાં પટલહીન (Coenocytic) કવકજાળ હોય છે અને બીજાણુઓ કોથળીની અંદર બંધ રહે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700 text-xs text-slate-400">
+            <strong>મુખ્ય નુકસાન:</strong> અનાજ અને રોટલીનો સડો કરે છે.
+          </div>
+        </div>
+
+        <!-- Penicillium Card -->
+        <div class="bg-slate-800/90 border border-emerald-600/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mb-3">
+              💊
+            </div>
+            <h3 class="text-lg font-black text-white">પેનિસિલિયમ (Penicillium)</h3>
+            <span class="text-xs text-emerald-400 font-semibold">વર્ગ: એસ્કોમાયકોટા (Ascomycetes)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              વાદળી-લીલા રંગની ફૂગ (Blue-Green Mold). તેની રચના રંગ કરવાના પીંછા (Paint brush) જેવી હોય છે. આ ફૂગમાંથી એલેક્ઝાન્ડર ફ્લેમિંગે સર્વપ્રથમ પેનિસિલિન એન્ટિબાયોટિક બનાવી હતી.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700 text-xs text-slate-400">
+            <strong>મુખ્ય લાભ:</strong> જીવનરક્ષક દવાઓ અને સ્વાદિષ્ટ ચીઝ બનાવટ.
+          </div>
+        </div>
+
+        <!-- Aspergillus Card -->
+        <div class="bg-slate-800/90 border border-purple-600/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl mb-3">
+              🧪
+            </div>
+            <h3 class="text-lg font-black text-white">એસ્પરજિલસ (Aspergillus)</h3>
+            <span class="text-xs text-purple-400 font-semibold">વર્ગ: એસ્કોમાયકોટા (Ascomycetes)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              કાળી, લીલી કે પીળાશ પડતી ફૂગ. તેના ગોળાકાર ફૂલેલા શીર્ષ (Vesicle) પરથી સૂર્યમુખી ફૂલની જેમ બીજાણુઓની હારમાળા ચારેબાજુ વિકસે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700 text-xs text-slate-400">
+            <strong>લાભ અને જોખમ:</strong> સિટ્રિક એસિડ બનાવે છે; પરંતુ અફલાટોક્સિન ઝેર પણ પેદા કરી શકે.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Full Comparison Table -->
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-xl overflow-x-auto">
+        <h3 class="text-lg font-bold text-amber-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-table-list"></i> ત્રણેય ફૂગ વચ્ચેનો તુલનાત્મક વૈજ્ઞાનિક તફાવત
+        </h3>
+        <table class="w-full text-left text-xs md:text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-amber-400 font-bold">
+              <th class="py-3 px-4">લક્ષણ (Feature)</th>
+              <th class="py-3 px-4">બ્રેડ મોલ્ડ (Rhizopus)</th>
+              <th class="py-3 px-4">પેનિસિલિયમ (Penicillium)</th>
+              <th class="py-3 px-4">એસ્પરજિલસ (Aspergillus)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60 text-slate-200">
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">સામાન્ય નામ</td>
+              <td class="py-3 px-4 text-amber-300">બ્લેક બ્રેડ મોલ્ડ</td>
+              <td class="py-3 px-4 text-emerald-300">બ્લૂ / ગ્રીન મોલ્ડ</td>
+              <td class="py-3 px-4 text-purple-300">બ્લેક / બ્રાઉન મોલ્ડ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">બીજાણુ ઉત્પન્ન થવાનો પ્રકાર</td>
+              <td class="py-3 px-4">બીજાણુધાનીની અંદર (Endogenous)</td>
+              <td class="py-3 px-4">શાખાઓ પર ખુલ્લા (Exogenous)</td>
+              <td class="py-3 px-4">ગોળ શીર્ષ પર ખુલ્લા (Exogenous)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">સૂક્ષ્મ રચનાત્મક આકાર</td>
+              <td class="py-3 px-4">ગોળાકાર કોથળી (Pin-head)</td>
+              <td class="py-3 px-4">રંગ કરવાના બ્રશ/પીંછી જેવો</td>
+              <td class="py-3 px-4">સૂર્યમુખી જેવું ગોળ મસ્તક</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">કવકતંતુ (Hyphae)</td>
+              <td class="py-3 px-4">પટલવિહીન, બહુકોષકેન્દ્રીય</td>
+              <td class="py-3 px-4">પટલયુક્ત (Septate)</td>
+              <td class="py-3 px-4">પટલયુક્ત (Septate)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">ઔદ્યોગિક / આર્થિક ઉપયોગ</td>
+              <td class="py-3 px-4">જૈવિક વિઘટન, ફ્યુમેરિક એસિડ</td>
+              <td class="py-3 px-4">પેનિસિલિન દવા, પનીર પ્રોસેસિંગ</td>
+              <td class="py-3 px-4">સિટ્રિક એસિડ, ઉત્સેચકો (Enzymes)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-amber-400"></i> ફૂગ વિજ્ઞાન જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">સાચા જવાબો પસંદ કરો અને પોતાનું મૂલ્યાંકન કરો!</p>
+          </div>
+          <div class="px-4 py-2 bg-amber-950/80 border border-amber-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-amber-300">0 / 4</div>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-6">
+          <!-- Question 1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૧</span>
+              પેનિસિલિન નામની પ્રથમ એન્ટિબાયોટિક કઈ ફૂગમાંથી શોધાઈ હતી?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. બ્રેડ મોલ્ડ (Rhizopus)</button>
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. પેનિસિલિયમ (Penicillium)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. એસ્પરજિલસ (Aspergillus)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. યીસ્ટ (Yeast)</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૨</span>
+              બ્રેડ મોલ્ડ (રાઇઝોપસ) માં આધારમાંથી પોષક દ્રવ્યો ચૂસવા કઈ રચના હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. મૂલાંગો / રાઇઝોઇડ્સ (Rhizoids)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. બીજાણુધાની (Sporangium)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. કોનિડિયા (Conidia)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. કશા (Flagella)</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૩</span>
+              પીંછી અથવા બ્રશ (Paint Brush) જેવી શાખિત બીજાણુ રચના કોની ઓળખ છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. રાઇઝોપસ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. એસ્પરજિલસ</button>
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. પેનિસિલિયમ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. મશરૂમ</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૪</span>
+              એસ્પરજિલસમાં ફૂલેલા ગોળાકાર શીર્ષને શું કહેવાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. કોલ્યુમેલા (Columella)</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. વેસિકલ (Vesicle)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. સ્ટોલોન (Stolon)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. રાઇઝોઇડ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ટેસ્ટ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🍄 ફૂગ વિજ્ઞાન (Mycology Explorer) - બ્રેડ મોલ્ડ, પેનિસિલિયમ અને એસ્પરજિલસ</p>
+      <p class="text-amber-400">ઇન્ટરેક્ટિવ બાયોલોજી લર્નિંગ મોડેલ</p>
+    </div>
+  </footer>
+
+  <script>
+    // State
+    let audioEnabled = true;
+    let currentFungus = 'rhizopus';
+    let currentPartKey = 'rh_sporangium';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let speechRate = 0.86;
+    let availableVoices = [];
+    let lastSpokenText = "";
+
+    // Biological Data Definitions
+    const organelleData = {
+      // RHIZOPUS
+      rh_sporangium: {
+        fungus: "rhizopus",
+        category: "અલિંગી પ્રજનન અંગ",
+        titleGu: "બીજાણુધાની (Sporangium)",
+        titleEn: "Spore Bearing Capsule",
+        descGu: "રાઇઝોપસની લાંબી દાંડીની ટોચ પર આવેલી કાળા રંગની ગોળાકાર રચના છે. તેની અંદર અસંખ્ય અલિંગી બીજાણુઓ (Spores) ભરેલા હોય છે.",
+        fact: "બીજાણુધાની સુકાઈને તૂટતા જ બીજાણુઓ પવન દ્વારા દૂર સુધી ફેલાઈ શકે છે.",
+        type: "અલિંગી કોથળી",
+        loc: "દાંડીની ટોચ પર",
+        speechText: "બીજાણુધાની. રાઇઝોપસની દાંડીની ટોચ પર આવેલી ગોળાકાર કાળી રચના છે. તેની અંદર અસંખ્ય હળવા બીજાણુઓ ઉત્પન્ન થાય છે."
+      },
+      rh_sporangiophore: {
+        fungus: "rhizopus",
+        category: "આધાર સ્તંભ (Stalk)",
+        titleGu: "બીજાણુધાની દંડ (Sporangiophore)",
+        titleEn: "Aerial Erect Stalk",
+        descGu: "આ એક લાંબો, અશાખિત અને હવાઈ કવકતંતુ છે જે બીજાણુધાનીને હવામાં ઊંચી રાખે છે જેથી બીજાણુઓ સરળતાથી પવનમાં ઊડી શકે.",
+        fact: "તે પટલવિહીન (Aseptate) હોય છે, જેમાં કોષરસ અવિરત વહે છે.",
+        type: "વાયુજીવી દાંડી",
+        loc: "કવકજાળની ઉપર",
+        speechText: "બીજાણુધાની દંડ. તે લાંબો ઊભો તાંતણો છે, જે બીજાણુધાનીને ઉપર ઊંચકી રાખે છે, જેથી બીજાણુઓ સહેલાઈથી પવનમાં ફેલાઈ શકે."
+      },
+      rh_columella: {
+        fungus: "rhizopus",
+        category: "આંતરિક ગુંબજ રચના",
+        titleGu: "ધાની મધ્યક (Columella)",
+        titleEn: "Central Dome Structure",
+        descGu: "બીજાણુધાનીની અંદર મધ્યમાં આવેલો ગુંબજ આકારનો વંધ્ય વિસ્તાર છે. તે બીજાણુધાનીને પોષક તત્વો પહોંચાડવાનું કામ કરે છે.",
+        fact: "તે બીજાણુઓ ઉત્પન્ન કરતો નથી પરંતુ તેમને આધાર પૂરો પાડે છે.",
+        type: "વંધ્ય પેશી આધાર",
+        loc: "બીજાણુધાનીના કેન્દ્રમાં",
+        speechText: "ધાની મધ્યક અથવા કોલ્યુમેલા. બીજાણુધાનીની અંદર રહેલો ગુંબજ આકારનો મધ્ય ભાગ, જે બીજાણુઓને પોષણ અને ટેકો આપે છે."
+      },
+      rh_spores: {
+        fungus: "rhizopus",
+        category: "પ્રજનન એકમ (Spores)",
+        titleGu: "બીજાણુઓ (Aplanospores)",
+        titleEn: "Non-motile Spores",
+        descGu: "અચલિત, સૂક્ષ્મ અને હળવા અંડકોષો જે પવન દ્વારા ઉડીને અનુકૂળ ભેજવાળી વાસી રોટલી કે બ્રેડ પર નવા તાંતણા (હાઈફી) પેદા કરે છે.",
+        fact: "તે પ્રતિકૂળ પરિસ્થિતિમાં પણ લાંબા સમય સુધી જીવંત રહી શકે છે.",
+        type: "અલિંગી પ્રજનન એકમ",
+        loc: "હવામાં મુક્ત થાય છે",
+        speechText: "બીજાણુઓ. આ અતિ સૂક્ષ્મ અને હળવા કણો છે. પવન દ્વારા નવી બ્રેડ પર પહોંચીને અંકુરિત થાય છે અને નવું કવકજાળ બનાવે છે."
+      },
+      rh_rhizoids: {
+        fungus: "rhizopus",
+        category: "પોષણ અને શોષણ અંગ",
+        titleGu: "મૂલાંગો (Rhizoids)",
+        titleEn: "Root-like Anchoring Hyphae",
+        descGu: "બ્રેડની અંદર ઊંડે ઊતરી ગયેલા મૂળિયાં જેવા શાખિત તાંતણા છે. તે પાચક ઉત્સેચકો સ્ત્રાવ કરીને સ્ટાર્ચનું શોષણ કરે છે.",
+        fact: "રાઇઝોપસને સપાટી સાથે જકડી રાખવામાં અને ખોરાક શોષવામાં મૂલાંગો અનિવાર્ય છે.",
+        type: "શોષક તાંતણા",
+        loc: "ખોરાકની સપાટીની અંદર",
+        speechText: "મૂલાંગો અથવા રાઇઝોઇડ્સ. મૂળ જેવા આ પાતળા તાંતણા બ્રેડમાં અંદર ઊતરીને ખોરાકનું પાચન અને શોષણ કરે છે."
+      },
+      rh_stolon: {
+        fungus: "rhizopus",
+        category: "વિસ્તરણ કવકતંતુ",
+        titleGu: "ભૂસ્તારી તાંતણો (Stolon)",
+        titleEn: "Horizontal Runner Hypha",
+        descGu: "બ્રેડની સપાટી પર આડો દોડતો તાંતણો જે ચોક્કસ અંતરે ફરી નવા મૂલાંગો અને બીજાણુધાનીઓનું જૂથ ઉત્પન્ન કરે છે.",
+        fact: "સ્ટોલોન દ્વારા ફૂગ ઝડપથી સમગ્ર બ્રેડ પર છવાઈ જાય છે.",
+        type: "આડો તાંતણો",
+        loc: "સપાટીની ઉપર",
+        speechText: "ભૂસ્તારી તાંતણો અથવા સ્ટોલોન. તે આડો દોડતો કવકતંતુ છે, જેનાથી ફૂગ ઝડપથી આખી બ્રેડ પર ફેલાઈ જાય છે."
+      },
+
+      // PENICILLIUM
+      pe_conidia: {
+        fungus: "penicillium",
+        category: "અલિંગી બીજાણુ શૃંખલા",
+        titleGu: "કણીબીજાણુઓ (Conidia)",
+        titleEn: "Exogenous Conidia Chains",
+        descGu: "પેનિસિલિયમના છેડે ગોળાકાર બીજાણુઓની લાંબી સાંકળો ખુલ્લી રચનામાં ગોઠવાયેલી હોય છે. આ સાંકળો પીંછીના વાળ જેવો ભાસ કરાવે છે.",
+        fact: "આ બીજાણુઓ લીલાશ પડતા વાદળી રંગના હોય છે, જેથી ફળ કે ચીઝ પર વાદળી ધબ્બા દેખાય છે.",
+        type: "ખુલ્લા બીજાણુઓ",
+        loc: "ફિઆલિડ્સની ટોચ પર",
+        speechText: "કોનિડિયા. પેનિસિલિયમની શાખાઓ પર આવેલી બીજાણુઓની સાંકળ છે. આ રચના પેઇન્ટ બ્રશ એટલે કે પીંછી જેવી દેખાય છે."
+      },
+      pe_phialides: {
+        fungus: "penicillium",
+        category: "બીજાણુ સર્જક કોષો",
+        titleGu: "ફિઆલિડ્સ (Phialides / Sterigmata)",
+        titleEn: "Flask-shaped Cells",
+        descGu: "શીશી (Flask) જેવા આકારના વિશિષ્ટ કોષો જેના મુખમાંથી સતત નવા કણીબીજાણુઓ એક પછી એક શૃંખલાબદ્ધ રીતે બહાર ધકેલાય છે.",
+        fact: "તેને સ્ટેરિગ્મેટા તરીકે પણ ઓળખવામાં આવે છે.",
+        type: "બીજાણુ ઉત્પાદક અંગ",
+        loc: "શાખાઓના છેડે",
+        speechText: "ફિઆલિડ્સ. આ નાની બોટલ કે શીશી આકારના કોષો છે, જેમાંથી એક પછી એક ગોળાકાર કોનિડિયા નિર્માણ પામે છે."
+      },
+      pe_rami: {
+        fungus: "penicillium",
+        category: "શાખાઓ (Branching)",
+        titleGu: "રામી અને મેટ્યુલી (Rami & Metulae)",
+        titleEn: "Primary & Secondary Branches",
+        descGu: "કોનિડિયોફોરની ટોચ પરથી નીકળતી પ્રાથમિક અને દ્વિતીય શાખાઓ, જેના લીધે ફૂગને તેનું સુપ્રસિદ્ધ પીંછી જેવું માળખું મળે છે.",
+        fact: "પેનિસિલિયમ લેટિન શબ્દ 'Penicillus' પરથી આવ્યો છે જેનો અર્થ થાય છે 'પેઇન્ટરનો બ્રશ'.",
+        type: "શાખિત કવકજાળ",
+        loc: "દાંડી અને ફિઆલિડ્સ વચ્ચે",
+        speechText: "શાખાઓ અથવા રામી. આ શાખાઓના કારણે પેનિસિલિયમ ફૂગ પીંછી કે સાવરણી જેવો અનોખો આકાર ધારણ કરે છે."
+      },
+      pe_conidiophore: {
+        fungus: "penicillium",
+        category: "ઉર્ધ્વ દાંડી",
+        titleGu: "કણીબીજાણુધાની દંડ (Conidiophore)",
+        titleEn: "Septate Erect Stalk",
+        descGu: "પટલયુક્ત (Septate) ઊભો સ્તંભ જે કવકજાળમાંથી ઉપર તરફ વિકસીને બીજાણુ શૃંખલાઓને આધાર આપે છે.",
+        fact: "રાઇઝોપસથી વિપરીત તે પડદાવાળો એટલે કે પટલયુક્ત હોય છે.",
+        type: "પટલયુક્ત દંડ",
+        loc: "હવાઈ ભાગ",
+        speechText: "કોનિડિયોફોર દંડ. તે પટલયુક્ત ઊભો તાંતણો છે, જે બીજાણુઓ ધારણ કરતી શાખાઓને ઊંચાઈ આપે છે."
+      },
+      pe_hyphae: {
+        fungus: "penicillium",
+        category: "વાનસ્પતિક કવકજાળ",
+        titleGu: "કવકતંતુઓ (Vegetative Hyphae)",
+        titleEn: "Septate Mycelium",
+        descGu: "પાતળા શાખિત તાંતણાઓનું જાળું જે ખોરાકની અંદર પ્રવેશીને કાર્બનિક પદાર્થોનું વિઘટન કરી પોષણ મેળવે છે.",
+        fact: "તે જીવનરક્ષક દ્રવ્ય 'પેનિસિલિન' સ્ત્રાવ કરીને નજીકના બેક્ટેરિયાનો નાશ કરે છે.",
+        type: "વાનસ્પતિક આધાર",
+        loc: "સબસ્ટ્રેટમાં",
+        speechText: "કવકતંતુઓ. ખોરાકમાંથી પોષણ મેળવતું જાળું છે. આ તાંતણાઓમાંથી જ એલેક્ઝાન્ડર ફ્લેમિંગે પેનિસિલિન એન્ટિબાયોટિક મેળવી હતી."
+      },
+
+      // ASPERGILLUS
+      as_vesicle: {
+        fungus: "aspergillus",
+        category: "ફૂલેલું શીર્ષ",
+        titleGu: "વેસિકલ (Vesicle)",
+        titleEn: "Swollen Terminal Head",
+        descGu: "એસ્પરજિલસ દાંડીની ટોચ પર આવેલો ગોળાકાર ફૂલેલો ભાગ. આ ગોળાકાર મસ્તક પરથી ચારેબાજુ કિરણોની જેમ બીજાણુઓ વિકસે છે.",
+        fact: "તેની ગોળાકાર સપાટીને લીધે ફૂગ સૂર્યમુખીના ફૂલ જેવી અથવા ફુવારા જેવી સુંદર દેખાય છે.",
+        type: "ગોળાકાર મસ્તક",
+        loc: "દાંડીની ટોચ પર",
+        speechText: "વેસિકલ. એસ્પરજિલસની દાંડી પર આવેલું ગોળાકાર ફૂલેલું માથું છે, જેની ચારેબાજુથી બીજાણુઓ બહાર નીકળે છે."
+      },
+      as_conidia: {
+        fungus: "aspergillus",
+        category: "બીજાણુ શૃંખલા",
+        titleGu: "કણીબીજાણુઓ (Conidia Chains)",
+        titleEn: "Radiating Spore Chains",
+        descGu: "વેસિકલના ગોળાકાર શીર્ષ પરથી ચારેય દિશામાં સૂર્યના કિરણોની જેમ નીકળતી બીજાણુઓની સમાંતર હારમાળાઓ.",
+        fact: "આ બીજાણુઓ કાળા, બદામી કે પીળા હોઈ શકે છે. કેટલાક પ્રકારો માયકોટોક્સિન ઉત્પન્ન કરે છે.",
+        type: "રેડિયલ શૃંખલા",
+        loc: "વેસિકલની ચારે તરફ",
+        speechText: "કોનિડિયા શૃંખલા. વેસિકલની ચારે તરફ સૂર્યના કિરણોની જેમ બીજાણુઓની હારમાળા ગોઠવાયેલી હોય છે."
+      },
+      as_sterigmata: {
+        fungus: "aspergillus",
+        category: "આધાર કોષો",
+        titleGu: "સ્ટેરિગ્મેટા / ફિઆલિડ્સ (Sterigmata)",
+        titleEn: "Phialide Layer",
+        descGu: "વેસિકલની સપાટી પર ગોઠવાયેલા પંક્તિબદ્ધ આધાર કોષો જેના મુખમાંથી સતત બીજાણુઓની નવી કડીઓ પેદા થતી રહે છે.",
+        fact: "કેટલાક એસ્પરજિલસમાં સ્ટેરિગ્મેટાના બે સ્તરો (Uniseriate / Biseriate) જોવા મળે છે.",
+        type: "બીજાણુજનક કોષો",
+        loc: "વેસિકલ સપાટી પર",
+        speechText: "સ્ટેરિગ્મેટા. વેસિકલની સપાટી પર ગોઠવાયેલા નાના કોષો છે જેમાંથી બીજાણુઓની સાંકળ બહાર નીકળે છે."
+      },
+      as_stalk: {
+        fungus: "aspergillus",
+        category: "અશાખિત દાંડી",
+        titleGu: "કોનિડિયોફોર (Conidiophore)",
+        titleEn: "Unbranched Thick Stalk",
+        descGu: "એક લાંબી, સીધી અને સંપૂર્ણપણે અશાખિત જાડી દાંડી જે આધાર કોષ (Foot Cell) થી શરૂ થઈને સીધી વેસિકલમાં પરિણમે છે.",
+        fact: "તેની દીવાલ લીસી અથવા દાણાદાર હોય છે.",
+        type: "સીધો સ્તંભ",
+        loc: "આધારથી વેસિકલ સુધી",
+        speechText: "કોનિડિયોફોર દાંડી. આ એક લાંબી અને અશાખિત સીધી દાંડી છે, જે શીર્ષ ભાગને ટેકો આપે છે."
+      },
+      as_footcell: {
+        fungus: "aspergillus",
+        category: "આધાર કોષ",
+        titleGu: "ફૂટ સેલ (Foot Cell)",
+        titleEn: "T-shaped Basal Anchor",
+        descGu: "કવકજાળમાં આવેલો 'T' અથવા 'L' આકારનો વિશિષ્ટ કોષ જેમાંથી ઊભી કોનિડિયોફોર દાંડી જન્મે છે. તે દાંડીને પાયામાંથી મજબૂતી આપે છે.",
+        fact: "આ કોષ એસ્પરજિલસ જાતિની એક વિશિષ્ટ શરીરરચનાત્મક ઓળખ છે.",
+        type: "લંગર જેવો આધાર",
+        loc: "કવકજાળના પાયામાં",
+        speechText: "ફૂટ સેલ અથવા આધાર કોષ. તે પાયામાં રહેલો વિશિષ્ટ કોષ છે, જેમાંથી સમગ્ર ઊભી દાંડી ફૂટી નીકળે છે."
+      }
+    };
+
+    // System Voices Loading
+    function initVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceLabel();
+        window.speechSynthesis.onvoiceschanged = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+          updateVoiceLabel();
+        };
+      }
+    }
+
+    function updateVoiceLabel() {
+      const label = document.getElementById('activeVoiceLabel');
+      if (!label) return;
+      const guVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      if (guVoice) {
+        label.innerText = `ગુજરાતી અવાજ (${guVoice.name.split(' ')[0]})`;
+        label.className = "text-amber-300 font-semibold bg-amber-950/80 px-2 py-0.5 rounded border border-amber-600/50";
+      } else if (hiVoice) {
+        label.innerText = `ભારતીય વાણી (${hiVoice.name.split(' ')[0]})`;
+        label.className = "text-sky-300 font-semibold bg-sky-950/80 px-2 py-0.5 rounded border border-sky-600/50";
+      } else {
+        label.innerText = "પ્રમાણિત ઓડિયો સિસ્ટમ";
+      }
+    }
+
+    function playBeep(freq = 440, type = 'sine', duration = 0.12) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!audioEnabled || !('speechSynthesis' in window)) return;
+
+      lastSpokenText = text;
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/[\(\)\[\]\/\\_]/g, ' ').replace(/\s+/g, ' ').trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      const gujVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      const inVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else if (inVoice) {
+        utterance.voice = inVoice;
+        utterance.lang = inVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceSpeed(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200";
+      });
+      btn.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white shadow";
+      playBeep(520, 'sine', 0.08);
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    function replayCurrentVoice() {
+      if (lastSpokenText) speakText(lastSpokenText);
+      else speakCurrentPart();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchFungusType(type) {
+      currentFungus = type;
+      playBeep(480, 'sine', 0.08);
+
+      // Buttons visual state
+      document.querySelectorAll('.fungus-select-btn').forEach(b => {
+        b.className = "fungus-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600";
+      });
+      const activeBtn = document.getElementById('fungusBtn-' + type);
+      if (activeBtn) {
+        activeBtn.className = "fungus-select-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-amber-600 text-slate-950 shadow";
+      }
+
+      // Hide all SVGs, display chosen SVG
+      document.getElementById('svg-rhizopus').classList.add('hidden');
+      document.getElementById('svg-penicillium').classList.add('hidden');
+      document.getElementById('svg-aspergillus').classList.add('hidden');
+
+      const titleEl = document.getElementById('diagramTitle');
+      let defaultPart = '';
+
+      if (type === 'rhizopus') {
+        document.getElementById('svg-rhizopus').classList.remove('hidden');
+        titleEl.innerText = "બ્રેડ મોલ્ડ (રાઇઝોપસ) સૂક્ષ્મ રચના";
+        defaultPart = 'rh_sporangium';
+      } else if (type === 'penicillium') {
+        document.getElementById('svg-penicillium').classList.remove('hidden');
+        titleEl.innerText = "પેનિસિલિયમ (બ્રશ જેવી પીંછી રચના)";
+        defaultPart = 'pe_conidia';
+      } else if (type === 'aspergillus') {
+        document.getElementById('svg-aspergillus').classList.remove('hidden');
+        titleEl.innerText = "એસ્પરજિલસ (ગોળ શીર્ષ અને કોનિડિયા)";
+        defaultPart = 'as_vesicle';
+      }
+
+      populatePartButtons(type);
+      selectOrgan(defaultPart);
+    }
+
+    function populatePartButtons(fungusType) {
+      const container = document.getElementById('partButtonContainer');
+      container.innerHTML = '';
+
+      const parts = Object.keys(organelleData).filter(k => organelleData[k].fungus === fungusType);
+      parts.forEach(pKey => {
+        const item = organelleData[pKey];
+        const btn = document.createElement('button');
+        btn.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition";
+        btn.innerText = item.titleGu.split(' ')[0];
+        btn.onclick = () => selectOrgan(pKey);
+        btn.id = 'pill-' + pKey;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOrgan(key) {
+      const data = organelleData[key];
+      if (!data) return;
+      currentPartKey = key;
+
+      playBeep(520, 'triangle', 0.1);
+
+      // SVG Highlight
+      document.querySelectorAll('.organ-part').forEach(el => el.classList.remove('active-part'));
+      const activeSvgPart = document.getElementById('part-' + key.replace('_', '-'));
+      if (activeSvgPart) activeSvgPart.classList.add('active-part');
+
+      // Update Pill style
+      document.querySelectorAll('.btn-part').forEach(b => {
+        b.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition";
+      });
+      const activePill = document.getElementById('pill-' + key);
+      if (activePill) {
+        activePill.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-slate-950 border border-amber-400 shadow";
+      }
+
+      // Card Information Update
+      document.getElementById('organCategory').innerText = data.category;
+      document.getElementById('organTitleGu').innerText = data.titleGu;
+      document.getElementById('organTitleEn').innerText = data.titleEn;
+      document.getElementById('organDescGu').innerText = data.descGu;
+      document.getElementById('organKeyFact').innerText = data.fact;
+      document.getElementById('organType').innerText = data.type;
+      document.getElementById('organLoc').innerText = data.loc;
+
+      speakText(data.speechText);
+    }
+
+    function resetAnatomySelection() {
+      if (currentFungus === 'rhizopus') selectOrgan('rh_sporangium');
+      else if (currentFungus === 'penicillium') selectOrgan('pe_conidia');
+      else selectOrgan('as_vesicle');
+    }
+
+    function speakCurrentPart() {
+      const data = organelleData[currentPartKey];
+      if (data) speakText(data.speechText);
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! આ મોડેલમાં તમે ત્રણ અગત્યની ફૂગ—બ્રેડ મોલ્ડ, પેનિસિલિયમ અને એસ્પરજિલસની આંતરિક રચના, તેમના બીજાણુઓ અને મહત્વ વિશે સચિત્ર માહિતી મેળવી શકો છો.");
+    }
+
+    function switchTab(tabId) {
+      playBeep(450, 'sine', 0.08);
+      const views = ['anatomy', 'spores', 'info', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-amber-600 text-slate-950 shadow-lg shadow-amber-600/30";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
+      });
+    }
+
+    // SPORE SIMULATION LOGIC
+    let activeSpores = 0;
+    function triggerWindBurst() {
+      playBeep(320, 'sine', 0.3);
+      const head = document.getElementById('simSporangiumHead');
+      head.style.transform = 'scale(1.25) rotate(-10deg)';
+      setTimeout(() => head.style.transform = 'scale(1) rotate(0deg)', 400);
+
+      document.getElementById('simStatusText').innerText = "પવન ફૂંકાયો! બીજાણુઓ મુક્ત થયા 💨";
+      document.getElementById('simStatusText').className = "text-sky-400 font-bold";
+
+      const container = document.getElementById('sporeParticlesContainer');
+      const startX = 65;
+      const startY = 220;
+
+      // Spawn 18 flying spores
+      for (let i = 0; i < 18; i++) {
+        activeSpores++;
+        const spore = document.createElement('div');
+        spore.className = "absolute w-2 h-2 rounded-full bg-sky-300 shadow-[0_0_6px_#38bdf8] transition-all";
+        spore.style.left = startX + 'px';
+        spore.style.top = startY + 'px';
+        container.appendChild(spore);
+
+        const targetX = startX + 140 + Math.random() * 320;
+        const targetY = 80 + Math.random() * 200;
+        const duration = 1200 + Math.random() * 1200;
+
+        setTimeout(() => {
+          spore.style.transition = `all ${duration}ms cubic-bezier(0.25, 1, 0.5, 1)`;
+          spore.style.left = targetX + 'px';
+          spore.style.top = targetY + 'px';
+        }, 50);
+
+        // Fall down towards moist bread substrate
+        setTimeout(() => {
+          spore.style.transition = `all 1500ms ease-in`;
+          spore.style.top = (310 + Math.random() * 50) + 'px';
+        }, duration + 200);
+
+        // Disappear and trigger germination colony
+        setTimeout(() => {
+          spore.remove();
+          activeSpores = Math.max(0, activeSpores - 1);
+          document.getElementById('simSporeCount').innerText = activeSpores;
+          if (activeSpores === 0) {
+            document.getElementById('germinationColony').style.opacity = '1';
+            document.getElementById('simStatusText').innerText = "બીજાણુઓ બ્રેડ પર અંકુરિત થઈ રહ્યા છે! 🌱";
+            document.getElementById('simStatusText').className = "text-emerald-400 font-bold";
+            speakText("બીજાણુઓ ભેજવાળી બ્રેડ પર પડીને નવું કવકજાળ અંકુરિત કરી રહ્યા છે.");
+          }
+        }, duration + 1800);
+      }
+
+      document.getElementById('simSporeCount').innerText = activeSpores;
+    }
+
+    function resetSporeSim() {
+      document.getElementById('sporeParticlesContainer').innerHTML = '';
+      document.getElementById('germinationColony').style.opacity = '0';
+      activeSpores = 0;
+      document.getElementById('simSporeCount').innerText = '0';
+      document.getElementById('simStatusText').innerText = "શાંત વાતાવરણ";
+      document.getElementById('simStatusText').className = "text-amber-400 font-bold";
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // QUIZ LOGIC
+    function checkAnswer(btn, isCorrect, qId) {
+      if (answeredQuestions.has(qId)) return;
+      answeredQuestions.add(qId);
+
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-700');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-emerald-600', 'text-white', 'font-bold', 'ring-2', 'ring-emerald-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! શાબાશ.");
+      } else {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        parent.querySelectorAll('.quiz-opt').forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-emerald-800', 'text-emerald-200', 'border-emerald-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            speakText(`અભિનંદન! તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયત્ન કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      switchFungusType('rhizopus');
+    });
+  </script>
+</body>
+</html>

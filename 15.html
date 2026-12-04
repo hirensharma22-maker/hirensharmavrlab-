@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>યીસ્ટમાં કાલિકાસર્જન (Budding in Yeast)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --secondary: #0288d1;
+            --bg-color: #f1f8e9;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --accent: #ff9800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f8e9 0%, #e1f5fe 100%);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            border-top: 6px solid var(--primary);
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .voice-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            background: #e8f5e9;
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid #c8e6c9;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.2);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-blue {
+            background: var(--secondary);
+            box-shadow: 0 4px 10px rgba(2, 136, 209, 0.2);
+        }
+
+        .btn-blue:hover {
+            background: #01579b;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            background: radial-gradient(circle, #ffffff 0%, #f9f9f9 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .step-btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .step-btn.active, .step-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .info-panel {
+            background: #e3f2fd;
+            border-left: 5px solid var(--secondary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .steps-list {
+            margin-top: 15px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .step-item:hover, .step-item.active {
+            background: #e8f5e9;
+            border-left-color: var(--primary);
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .quiz-container {
+            margin-top: 20px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .quiz-option:hover {
+            background: #e1f5fe;
+            border-color: var(--secondary);
+        }
+
+        .quiz-option.correct {
+            background: #c8e6c9 !important;
+            border-color: #2e7d32 !important;
+            color: #1b5e20;
+        }
+
+        .quiz-option.wrong {
+            background: #ffcdd2 !important;
+            border-color: #c62828 !important;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>યીસ્ટમાં અંકોરન / કાલિકાસર્જન (Budding in Yeast)</h1>
+        <p class="subtitle">એકકોષીય ફૂગમાં અલિંગી પ્રજનનની સચિત્ર અને એનિમેટેડ વિજ્ઞાન સમજૂતી</p>
+
+        <div class="voice-bar">
+            <span>🔊 <b>ગુજરાતી અવાજ માર્ગદર્શક:</b></span>
+            <button class="btn" onclick="speakText('યીસ્ટ એ એકકોષીય ફૂગ છે. તે કાલિકાસર્જન દ્વારા અલિંગી પ્રજનન કરે છે, જેમાં માતૃ કોષમાંથી ઉપસેલો નાનો ભાગ અથવા કાલિકા બને છે.')">▶ સામાન્ય પરિચય</button>
+            <button class="btn btn-blue" onclick="stopSpeech()">⏹ અવાજ બંધ કરો</button>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <!-- Left: Animation Canvas -->
+        <div class="card">
+            <div class="card-title">
+                <span>🔬 કાલિકાસર્જનનું લાઇવ સિમ્યુલેશન</span>
+                <span style="font-size: 0.85rem; background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 12px;">લાઇવ મોડેલ</span>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="yeastCanvas"></canvas>
+            </div>
+
+            <div class="controls-row">
+                <div class="step-btn-group">
+                    <button class="step-btn active" onclick="setStep(1)">૧. માતૃ કોષ</button>
+                    <button class="step-btn" onclick="setStep(2)">૨. કાલિકા ઉદ્ભવ</button>
+                    <button class="step-btn" onclick="setStep(3)">૩. કોષકેન્દ્ર વિભાજન</button>
+                    <button class="step-btn" onclick="setStep(4)">૪. બાળ કોષ / શ્રૃંખલા</button>
+                </div>
+                <button class="btn btn-blue" id="autoBtn" onclick="toggleAutoPlay()">▶ ઓટો પ્લે</button>
+            </div>
+        </div>
+
+        <!-- Right: Step-by-Step Info -->
+        <div class="card">
+            <div class="card-title">
+                <span id="stepTitle">તબક્કો ૧: માતૃ કોષ (Parent Yeast Cell)</span>
+                <button class="btn" style="font-size: 0.8rem; padding: 4px 10px;" onclick="speakCurrentStep()">🔊 સાંભળો</button>
+            </div>
+
+            <div class="info-panel" id="stepDescription">
+                યીસ્ટનો પરિપક્વ કોષ જે પ્રજનન માટે તૈયાર થાય છે. તેમાં સ્પષ્ટ કોષકેન્દ્ર, કોષરસ અને રસધાની જોવા મળે છે.
+            </div>
+
+            <h3 style="margin-top: 20px; color: var(--primary-dark); font-size: 1.2rem;">📝 પ્રક્રિયાના મુખ્ય તબક્કાઓ:</h3>
+            <div class="steps-list">
+                <div class="step-item active" id="item1" onclick="setStep(1)">
+                    <div class="step-number">૧</div>
+                    <div><b>માતૃ કોષ:</b> પરિપક્વ યીસ્ટનો કોષ જેમાં પૂર્ણ કોષકેન્દ્ર અને કોષરસ આવેલો હોય છે.</div>
+                </div>
+                <div class="step-item" id="item2" onclick="setStep(2)">
+                    <div class="step-number">૨</div>
+                    <div><b>કાલિકાનો ઉદ્ભવ:</b> માતૃ કોષની બહારની દીવાલ પર એક નાનો બલ્બ જેવો ઉપસેલો ભાગ (કાલિકા/Bud) ઉત્પન્ન થાય છે.</div>
+                </div>
+                <div class="step-item" id="item3" onclick="setStep(3)">
+                    <div class="step-number">૩</div>
+                    <div><b>કોષકેન્દ્રનું વિભાજન:</b> માતૃ કોષનું કોષકેન્દ્ર બે ભાગમાં વિભાજિત થાય છે અને એક ભાગ કાલિકામાં પ્રવેશે છે.</div>
+                </div>
+                <div class="step-item" id="item4" onclick="setStep(4)">
+                    <div class="step-number">૪</div>
+                    <div><b>નવો કોષ / શ્રૃંખલા:</b> કાલિકા છૂટી પડી નવો સ્વતંત્ર કોષ બને છે અથવા તેની ઉપર પણ નવી કાલિકાઓ બની સાંકળ (Chain) રચે છે.</div>
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="quiz-container">
+                <h3 style="color: var(--primary-dark); font-size: 1.2rem; margin-bottom: 10px;">🧠 ક્વિઝ (Quiz):</h3>
+                <p style="font-weight: 600; margin-bottom: 8px;" id="quizQ">પ્રશ્ન: યીસ્ટ કયા પ્રકારનું પ્રજનન દર્શાવે છે?</p>
+                <div class="quiz-option" onclick="checkQuiz(this, true)">અલિંગી પ્રજનન (કાલિકાસર્જન)</div>
+                <div class="quiz-option" onclick="checkQuiz(this, false)">લિંગી પ્રજનન</div>
+                <div class="quiz-option" onclick="checkQuiz(this, false)">બીજાણુ સર્જન</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('yeastCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let currentStep = 1;
+        let isAutoPlaying = false;
+        let autoInterval = null;
+        let animProgress = 0;
+
+        const stepData = {
+            1: {
+                title: "તબક્કો ૧: માતૃ કોષ (Parent Cell)",
+                desc: "યીસ્ટનો પરિપક્વ કોષ જે પ્રજનન માટે તૈયાર થાય છે. તેમાં સ્પષ્ટ કોષકેન્દ્ર, કોષરસ અને રસધાની જોવા મળે છે."
+            },
+            2: {
+                title: "તબક્કો ૨: કાલિકાનો ઉદ્ભવ (Bud Formation)",
+                desc: "માતૃ કોષની સપાટી પરથી એક નાનો ઉપસેલો ભાગ (અંકુર/Bud) બહાર નીકળવાનું શરૂ થાય છે."
+            },
+            3: {
+                title: "તબક્કો ૩: કોષકેન્દ્રનું વિભાજન (Nuclear Division)",
+                desc: "માતૃ કોષનું કોષકેન્દ્ર લંબાય છે અને બે ભાગમાં વિભાજિત થઈને એક ભાગ નવી કાલિકામાં પ્રવેશે છે."
+            },
+            4: {
+                title: "તબક્કો ૪: નવી કાલિકા અને શ્રૃંખલા (Chain of Buds)",
+                desc: "નવી બનેલી કાલિકા માતૃ કોષથી અલગ થઈ શકે છે અથવા તો છૂટી પડ્યા વગર વધુ કાલિકાઓ બનાવી સાંકળ જેવી રચના રચે છે."
+            }
+        };
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawCell(x, y, radius, label, color = '#aed581') {
+            // Cell Body
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#558b2f';
+            ctx.stroke();
+
+            // Cytoplasm dots texture
+            ctx.fillStyle = 'rgba(85, 139, 47, 0.15)';
+            for(let i = 0; i < 6; i++) {
+                ctx.beginPath();
+                ctx.arc(x + (Math.sin(i*2)*radius*0.4), y + (Math.cos(i*2)*radius*0.4), 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Vacuole
+            ctx.beginPath();
+            ctx.arc(x - radius*0.2, y + radius*0.2, radius * 0.3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.fill();
+
+            // Label
+            if(label) {
+                ctx.font = 'bold 14px "Hind Vadodara"';
+                ctx.fillStyle = '#2c3e50';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x, y + radius + 20);
+            }
+        }
+
+        function drawNucleus(x, y, radius) {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#e65100';
+            ctx.fill();
+        }
+
+        function renderStep() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2 + 20;
+
+            if (currentStep === 1) {
+                // Step 1: Single Parent Cell
+                drawCell(cx, cy, 70, "માતૃ કોષ (Parent Cell)");
+                drawNucleus(cx + 10, cy - 10, 18);
+
+                drawPointerLine(cx + 10, cy - 10, cx + 110, cy - 60, "કોષકેન્દ્ર (Nucleus)");
+                drawPointerLine(cx - 30, cy + 10, cx - 110, cy + 60, "કોષરસ (Cytoplasm)");
+
+            } else if (currentStep === 2) {
+                // Step 2: Bud Emerging
+                drawCell(cx, cy, 70, "માતૃ કોષ");
+                drawNucleus(cx, cy, 18);
+
+                // Small Bud at top
+                drawCell(cx, cy - 95, 28, "કાલિકા (Bud)", '#c5e1a5');
+
+                drawPointerLine(cx, cy - 95, cx + 110, cy - 100, "નાનો ઉદ્ભવ (Bud)");
+
+            } else if (currentStep === 3) {
+                // Step 3: Nucleus Dividing
+                drawCell(cx, cy, 70, "માતૃ કોષ");
+                drawCell(cx, cy - 105, 38, "વિકસતી કાલિકા", '#c5e1a5');
+
+                // Elongated dividing nucleus
+                ctx.beginPath();
+                ctx.ellipse(cx, cy - 45, 12, 35, 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#e65100';
+                ctx.fill();
+
+                drawPointerLine(cx, cy - 45, cx + 120, cy - 45, "વિભાજિત થતું કોષકેન્દ્ર");
+
+            } else if (currentStep === 4) {
+                // Step 4: Chain of Buds
+                drawCell(cx - 80, cy + 30, 60, "માતૃ કોષ");
+                drawNucleus(cx - 75, cy + 25, 15);
+
+                drawCell(cx, cy - 20, 48, "પ્રથમ કાલિકા");
+                drawNucleus(cx, cy - 20, 13);
+
+                drawCell(cx + 70, cy - 70, 36, "બીજી કાલિકા");
+                drawNucleus(cx + 70, cy - 70, 10);
+
+                drawCell(cx + 120, cy - 110, 24, "નવી કાલિકા");
+                drawNucleus(cx + 120, cy - 110, 7);
+
+                drawPointerLine(cx + 20, cy - 80, cx - 80, cy - 100, "કાલિકાઓની શ્રૃંખલા (Chain of Buds)");
+            }
+        }
+
+        function drawPointerLine(startX, startY, endX, endY, text) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#2c3e50';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(startX, startY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#2c3e50';
+            ctx.fill();
+
+            ctx.font = '14px "Hind Vadodara"';
+            ctx.fillStyle = '#1b5e20';
+            ctx.textAlign = endX < startX ? 'right' : 'left';
+            ctx.fillText(text, endX + (endX < startX ? -8 : 8), endY + 4);
+            ctx.restore();
+        }
+
+        function setStep(step) {
+            currentStep = step;
+            renderStep();
+
+            // Update Info text
+            const info = stepData[step];
+            document.getElementById('stepTitle').innerText = info.title;
+            document.getElementById('stepDescription').innerText = info.desc;
+
+            // Highlight Step Buttons
+            document.querySelectorAll('.step-btn').forEach((btn, index) => {
+                if (index + 1 === step) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            // Highlight Step Items
+            document.querySelectorAll('.step-item').forEach((item, index) => {
+                if (index + 1 === step) item.classList.add('active');
+                else item.classList.remove('active');
+            });
+
+            speakCurrentStep();
+        }
+
+        function speakCurrentStep() {
+            const info = stepData[currentStep];
+            speakText(info.title + ". " + info.desc);
+        }
+
+        function toggleAutoPlay() {
+            const btn = document.getElementById('autoBtn');
+            if (isAutoPlaying) {
+                clearInterval(autoInterval);
+                isAutoPlaying = false;
+                btn.innerText = "▶ ઓટો પ્લે";
+            } else {
+                isAutoPlaying = true;
+                btn.innerText = "⏸ પોઝ";
+                autoInterval = setInterval(() => {
+                    currentStep = (currentStep % 4) + 1;
+                    setStep(currentStep);
+                }, 4000);
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'gu-IN';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function checkQuiz(element, isCorrect) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('correct', 'wrong'));
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                speakText("સાચો જવાબ! યીસ્ટ કાલિકાસર્જન દ્વારા અલિંગી પ્રજનન કરે છે.");
+            } else {
+                element.classList.add('wrong');
+                speakText("ખોટો જવાબ, ફરી પ્રયત્ન કરો.");
+            }
+        }
+
+        // Initial Render
+        renderStep();
+    </script>
+</body>
+</html>

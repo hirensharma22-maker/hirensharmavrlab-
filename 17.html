@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>સંપૂર્ણ ઇન્ટરેક્ટિવ પ્રિઝમ સિમ્યુલેશન</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+      color: #38bdf8;
+      text-align: center;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    /* કંટ્રોલ પેનલ */
+    .control-panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 15px 20px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .control-group label {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input[type=range] {
+      width: 140px;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-toggle {
+      background-color: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-toggle:hover {
+      background-color: #7dd3fc;
+    }
+
+    .btn-reset {
+      background-color: #475569;
+      color: #ffffff;
+    }
+
+    .btn-reset:hover {
+      background-color: #64748b;
+    }
+
+    /* કેનવાસ કન્ટેનર */
+    .simulation-container {
+      position: relative;
+      width: 800px;
+      height: 480px;
+      background: #020617;
+      border: 2px solid #1e293b;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .instructions {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>પ્રિઝમ વિભાજન સિમ્યુલેશન (Prism Dispersion Lab)</h1>
+  <p class="subtitle">પ્રિઝમને માઉસથી ડ્રેગ (Drag) કરો અથવા આપાતકોણ બદલીને પ્રયોગ જુઓ</p>
+
+  <div class="control-panel">
+    <div class="control-group">
+      <label for="angleSlider">આપાત કિરણનો ખૂણો (Angle): <span id="angleVal">25</span>°</label>
+      <input type="range" id="angleSlider" min="5" max="60" value="25">
+    </div>
+
+    <div class="control-group">
+      <label for="rotateSlider">પ્રિઝમનો ખૂણો (Rotation): <span id="rotateVal">0</span>°</label>
+      <input type="range" id="rotateSlider" min="-45" max="45" value="0">
+    </div>
+
+    <button class="btn btn-toggle" id="powerBtn" onclick="togglePower()">💡 પ્રકાશ: ચાલુ</button>
+    <button class="btn btn-reset" onclick="resetSim()">🔄 રીસેટ</button>
+  </div>
+
+  <div class="simulation-container">
+    <canvas id="simCanvas"></canvas>
+  </div>
+
+  <p class="instructions">💡 ટિપ: તમે કેનવાસ પર પ્રિઝમ પર ક્લિક કરી તેને માઉસ વડે ખસેડી (Drag કરી) શકો છો.</p>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // કેનવાસ સાઈઝ સેટઅપ
+    canvas.width = 800;
+    canvas.height = 480;
+
+    // સ્ટેટ વેરીએબલ્સ
+    let powerOn = true;
+    let incidentAngle = 25; // ડિગ્રીમાં
+    let prismRotation = 0;   // ડિગ્રીમાં
+
+    // પ્રિઝમની પ્રારંભિક સ્થિતિ
+    let prism = {
+      x: 380,
+      y: 240,
+      size: 120, // ત્રિકોણની બાજુ
+      isDragging: false,
+      dragOffsetX: 0,
+      dragOffsetY: 0
+    };
+
+    // રંગોનું સ્પ્રેક્ટ્રમ (સુ-નિ-પા-જા-રા-પી-લા)
+    const rainbowColors = [
+      { name: 'રાતો (Red)', color: '#ff0000', n: 1.50 },
+      { name: 'નારંગી (Orange)', color: '#ff7f00', n: 1.51 },
+      { name: 'પીળો (Yellow)', color: '#ffff00', n: 1.52 },
+      { name: 'લીલો (Green)', color: '#00ff00', n: 1.53 },
+      { name: 'વાદળી (Blue)', color: '#0088ff', n: 1.54 },
+      { name: 'ઇન્ડિગો (Indigo)', color: '#4b0082', n: 1.55 },
+      { name: 'જાંબલી (Violet)', color: '#9400d3', n: 1.56 }
+    ];
+
+    // DOM એલિમેન્ટ્સ
+    const angleSlider = document.getElementById('angleSlider');
+    const rotateSlider = document.getElementById('rotateSlider');
+    const angleVal = document.getElementById('angleVal');
+    const rotateVal = document.getElementById('rotateVal');
+    const powerBtn = document.getElementById('powerBtn');
+
+    // ઇવેન્ટ લિસનર્સ
+    angleSlider.addEventListener('input', (e) => {
+      incidentAngle = parseFloat(e.target.value);
+      angleVal.textContent = incidentAngle;
+      draw();
+    });
+
+    rotateSlider.addEventListener('input', (e) => {
+      prismRotation = parseFloat(e.target.value);
+      rotateVal.textContent = prismRotation;
+      draw();
+    });
+
+    function togglePower() {
+      powerOn = !powerOn;
+      if (powerOn) {
+        powerBtn.innerHTML = '💡 પ્રકાશ: ચાલુ';
+        powerBtn.style.backgroundColor = '#38bdf8';
+        powerBtn.style.color = '#0f172a';
+      } else {
+        powerBtn.innerHTML = '🛑 પ્રકાશ: બંધ';
+        powerBtn.style.backgroundColor = '#ef4444';
+        powerBtn.style.color = '#ffffff';
+      }
+      draw();
+    }
+
+    function resetSim() {
+      powerOn = true;
+      incidentAngle = 25;
+      prismRotation = 0;
+      prism.x = 380;
+      prism.y = 240;
+
+      angleSlider.value = 25;
+      rotateSlider.value = 0;
+      angleVal.textContent = 25;
+      rotateVal.textContent = 0;
+
+      powerBtn.innerHTML = '💡 પ્રકાશ: ચાલુ';
+      powerBtn.style.backgroundColor = '#38bdf8';
+      powerBtn.style.color = '#0f172a';
+
+      draw();
+    }
+
+    // માઉસ દ્વારા પ્રિઝમ ડ્રેગિંગ
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const dist = Math.hypot(mouseX - prism.x, mouseY - prism.y);
+      if (dist < prism.size) {
+        prism.isDragging = true;
+        prism.dragOffsetX = mouseX - prism.x;
+        prism.dragOffsetY = mouseY - prism.y;
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (prism.isDragging) {
+        const rect = canvas.getBoundingClientRect();
+        prism.x = (e.clientX - rect.left) - prism.dragOffsetX;
+        prism.y = (e.clientY - rect.top) - prism.dragOffsetY;
+        draw();
+      }
+    });
+
+    canvas.addEventListener('mouseup', () => prism.isDragging = false);
+    canvas.addEventListener('mouseleave', () => prism.isDragging = false);
+
+    // પ્રિઝમના શિરોબિંદુઓ મેળવવાનું ફંક્શન
+    function getPrismVertices() {
+      const r = prism.size;
+      const rad = (prismRotation * Math.PI) / 180;
+      
+      // સમબાજુ ત્રિકોણના ૩ ખૂણા
+      const angles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+      return angles.map(a => ({
+        x: prism.x + r * Math.cos(a + rad),
+        y: prism.y + r * Math.sin(a + rad)
+      }));
+    }
+
+    // મુખ્ય ડ્રોઈંગ ફંક્શન
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // ૧. બેકગ્રાઉન્ડ અને ગ્રીડ સેટઅપ
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // ૨. પ્રિઝમ દોરવો
+      const vertices = getPrismVertices();
+      ctx.beginPath();
+      ctx.moveTo(vertices[0].x, vertices[0].y);
+      ctx.lineTo(vertices[1].x, vertices[1].y);
+      ctx.lineTo(vertices[2].x, vertices[2].y);
+      ctx.closePath();
+
+      // પ્રリエステル કાચની ગ્લાસ ઈફેક્ટ
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // પ્રિઝમ લેબલ
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('પ્રિઝમ', prism.x - 15, prism.y + 10);
+
+      if (!powerOn) return;
+
+      // ૩. આપાત કિરણ (White Light Beam)
+      const sourceX = 80;
+      const sourceY = prism.y + Math.tan((incidentAngle * Math.PI) / 180) * (prism.x - sourceX - 60);
+
+      // પ્રિઝમની ડાબી બાજુ પર આપાત બિંદુ (Hit point)
+      const hitX = prism.x - 45;
+      const hitY = prism.y + (incidentAngle * 0.8);
+
+      // સફેદ કિરણ
+      ctx.beginPath();
+      ctx.moveTo(sourceX, sourceY);
+      ctx.lineTo(hitX, hitY);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0; // રિયુઝ માટે શેડો બંધ
+
+      // લેબલ: સફેદ પ્રકાશ
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '13px sans-serif';
+      ctx.fillText('સફેદ પ્રકાશ (White Light)', sourceX, sourceY - 12);
+
+      // ૪. પ્રિઝમની અંદર અને બહાર સાત રંગોનું વિભાજન (Dispersion)
+      rainbowColors.forEach((item, index) => {
+        const dispersionFactor = (index - 3) * 1.8;
+        const angleRad = (incidentAngle * Math.PI) / 180;
+
+        // પ્રિઝમની અંદરનો માર્ગ (Refraction inside)
+        const insideX = prism.x + 35;
+        const insideY = hitY + (index * 2) + Math.sin(angleRad) * 10;
+
+        // બહાર નીકળતો માર્ગ (Refraction outside)
+        const exitX = canvas.width - 80;
+        const exitY = insideY + (index * 12) + (incidentAngle * 1.5) + (prismRotation * 2);
+
+        // અંદરનું કિરણ
+        ctx.beginPath();
+        ctx.moveTo(hitX, hitY);
+        ctx.lineTo(insideX, insideY);
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // બહાર નીકળતું કિરણ (Spectrum Ray)
+        ctx.beginPath();
+        ctx.moveTo(insideX, insideY);
+        ctx.lineTo(exitX, exitY);
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = item.color;
+        ctx.shadowBlur = 4;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // રંગનું નામ (લેબલ)
+        ctx.fillStyle = item.color;
+        ctx.font = '12px sans-serif';
+        ctx.fillText(item.name, exitX + 10, exitY + 4);
+      });
+    }
+
+    // પ્રારંભિક ડ્રોઈંગ રન કરવું
+    draw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>મનુષ્યમાં શ્વસનતંત્ર - સંવાદાત્મક શિક્ષણ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Gujarati -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            background-color: #f0fdfa;
+        }
+        .active-tab {
+            background-color: #0284c7;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .pulse-audio {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+        }
+        .lung-expand {
+            transition: all 1.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-sky-700 via-teal-600 to-cyan-600 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <span class="text-3xl">🫁</span>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-wide">મનુષ્યમાં શ્વસનતંત્ર</h1>
+                    <p class="text-xs text-sky-100">ધોરણ ૬ થી ૧૦ વિજ્ઞાન - GSEB</p>
+                </div>
+            </div>
+            
+            <!-- Global Audio Controls -->
+            <div class="flex items-center gap-2 bg-sky-900/50 p-2 rounded-xl backdrop-blur-sm border border-sky-400/30">
+                <button id="btn-speak-global" onclick="speakCurrentTab()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded-lg flex items-center gap-2 transition text-sm shadow">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>અવાજ સાંભળો</span>
+                </button>
+                <button onclick="pauseSpeech()" class="bg-sky-800 hover:bg-sky-700 text-white p-2 rounded-lg text-sm" title="અટકાવો/ચાલુ કરો">
+                    <i class="fa-solid fa-pause"></i>
+                </button>
+                <button onclick="stopSpeech()" class="bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-lg text-sm" title="બંધ કરો">
+                    <i class="fa-solid fa-square"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[72px] z-40">
+        <div class="max-w-6xl mx-auto flex overflow-x-auto p-2 gap-2 text-sm font-semibold">
+            <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn active-tab flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition">
+                <span>🫁</span> શ્વાસ લેવો/છોડવો
+            </button>
+            <button onclick="switchTab('organs')" id="tab-organs" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                <span>🔍</span> અંગોની ઓળખ
+            </button>
+            <button onclick="switchTab('alveoli')" id="tab-alveoli" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                <span>🔴</span> વાયુ વિનિમય
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                <span>❓</span> પ્રશ્નોત્તરી
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto p-4 md:p-6 flex-grow w-full">
+
+        <!-- TAB 1: BREATHING SIMULATOR (ઉચ્છ્વાસ અને શ્વાસ) -->
+        <section id="sec-simulator" class="tab-content block space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Visual Breathing Canvas Card -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <h2 class="text-xl font-bold text-sky-900 flex items-center gap-2">
+                                <span>🫁</span> શ્વસન પ્રક્રિયા સિમ્યુલેટર
+                            </h2>
+                            <span id="breath-status" class="text-xs bg-sky-100 text-sky-800 font-semibold px-3 py-1 rounded-full border border-sky-300">શ્વાસ લેવો (Inhalation)</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">જુઓ કે શ્વાસ લેતી વખતે ફેફસાં ફૂલે છે અને ઉરોદરપટલ (Diaphragm) નીચે જાય છે.</p>
+                        
+                        <!-- Canvas Container -->
+                        <div class="relative w-full bg-slate-900 rounded-xl overflow-hidden shadow-inner h-80 flex items-center justify-center">
+                            <canvas id="canvas-breath" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="mt-4 flex flex-wrap gap-3 items-center justify-between">
+                        <div class="flex gap-2">
+                            <button id="btn-toggle-breath" onclick="toggleBreathingSim()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-4 py-2 rounded-lg flex items-center gap-2 text-sm shadow">
+                                <i class="fa-solid fa-play"></i> ઓટો શ્વાસ શરૂ કરો
+                            </button>
+                            <button onclick="manualBreath('in')" class="bg-teal-500 hover:bg-teal-600 text-white font-semibold px-3 py-2 rounded-lg text-sm">
+                                ⬇️ શ્વાસ લો (In)
+                            </button>
+                            <button onclick="manualBreath('out')" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold px-3 py-2 rounded-lg text-sm">
+                                ⬆️ શ્વાસ છોડો (Out)
+                            </button>
+                        </div>
+                        <button onclick="speakText(getBreathingText())" class="text-sky-700 hover:text-sky-900 font-semibold text-sm flex items-center gap-1.5 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200">
+                            <i class="fa-solid fa-volume-high"></i> પ્રક્રિયા સાંભળો
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explanation Card -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-sky-900 text-lg mb-1">શ્વસન પ્રક્રિયા કેવી રીતે થાય છે?</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed" id="text-breath-def">
+                            શ્વસન એ બે મુખ્ય તબક્કામાં થાય છે: **શ્વાસ લેવો (Inhalation)** અને **શ્વાસ છોડવો (Exhalation)**.
+                        </p>
+                    </div>
+
+                    <!-- Inhalation Box -->
+                    <div class="bg-white p-4 rounded-xl border border-teal-200 shadow-sm space-y-2">
+                        <h4 class="font-semibold text-teal-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-circle-arrow-down text-teal-500"></i> ૧. શ્વાસ લેવો (Inhalation):
+                        </h4>
+                        <ul class="text-xs text-slate-600 space-y-1.5 pl-2">
+                            <li>• ઉરોદરપટલ (Diaphragm) નીચે તરફ ખસે છે.</li>
+                            <li>• છાતીનું પોલાણ (Chest cavity) મોટું થાય છે.</li>
+                            <li>• ઓક્સિજનયુક્ત હવા (O₂) ફેફસાંમાં ભરાય છે.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Exhalation Box -->
+                    <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-sm space-y-2">
+                        <h4 class="font-semibold text-indigo-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-circle-arrow-up text-indigo-500"></i> ૨. શ્વાસ છોડવો (Exhalation):
+                        </h4>
+                        <ul class="text-xs text-slate-600 space-y-1.5 pl-2">
+                            <li>• ઉરોદરપટલ પોતાના મૂળ સ્થાને ઉપર ખસે છે.</li>
+                            <li>• છાતીનું પોલાણ સંકોચાય છે.</li>
+                            <li>• કાર્બન ડાયોક્સાઇડયુક્ત હવા (CO₂) બહાર નીકળે છે.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ORGAN EXPLORER (શ્વસનતંત્રના અંગો) -->
+        <section id="sec-organs" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive Organ Map -->
+                <div class="lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">અંગ પર ક્લિક કરીને માહિતી મેળવો</h3>
+                    <p class="text-xs text-slate-500 mb-4">કોઈપણ અંગ ઉપર ક્લિક કરો અને તેનો ઉપયોગ તથા અવાજ સાંભળો</p>
+                    
+                    <div class="relative w-full max-w-md mx-auto bg-slate-900 rounded-xl p-4 shadow-inner">
+                        <canvas id="canvas-organs" class="w-full h-80"></canvas>
+                    </div>
+                </div>
+
+                <!-- Organ Details Display Card -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b pb-3 mb-4">
+                            <h3 id="organ-title" class="text-2xl font-bold text-sky-800">નાસિકા છિદ્ર અને નાસિકા કોટર</h3>
+                            <button onclick="speakText(document.getElementById('organ-desc').innerText)" class="bg-sky-50 hover:bg-sky-100 text-sky-700 p-2 rounded-lg text-sm border border-sky-200 flex items-center gap-1">
+                                <i class="fa-solid fa-volume-high"></i> સાંભળો
+                            </button>
+                        </div>
+                        <p id="organ-desc" class="text-slate-700 text-sm leading-relaxed mb-4">
+                            હવા નાસિકા છિદ્ર દ્વારા શરીરમાં પ્રવેશે છે. નાસિકા કોટરમાં રહેલા બારીક વાળ અને શ્લેષ્મ (ચીકણો પદાર્થ) હવામાં રહેલા ધૂળના કણો અને કચરાને ગાળીને હવાને શુદ્ધ અને હૂંફાળી બનાવે છે.
+                        </p>
+                        <div id="organ-fun-fact" class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800 font-medium">
+                            💡 **રસપ્રદ તથ્ય:** આપણા નાકના વાળ ધૂળના કણોને ફેફસામાં જતા રોકવા માટે કુદરતી ફિલ્ટર તરીકે કામ કરે છે!
+                        </div>
+                    </div>
+
+                    <!-- Quick Organ Selection Buttons -->
+                    <div class="mt-6">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">મુખ્ય અંગો તુરંત પસંદ કરો:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="selectOrgan('nose')" class="px-3 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 text-xs font-semibold rounded-lg border">૧. નાસિકા છિદ્ર</button>
+                            <button onclick="selectOrgan('trachea')" class="px-3 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 text-xs font-semibold rounded-lg border">૨. શ્વાસનળી</button>
+                            <button onclick="selectOrgan('lungs')" class="px-3 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 text-xs font-semibold rounded-lg border">૩. ફેફસાં</button>
+                            <button onclick="selectOrgan('alveoli')" class="px-3 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 text-xs font-semibold rounded-lg border">૪. વાયુકોષ્ઠો</button>
+                            <button onclick="selectOrgan('diaphragm')" class="px-3 py-1.5 bg-slate-100 hover:bg-sky-100 text-slate-700 text-xs font-semibold rounded-lg border">૫. ઉરોદરપટલ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: GAS EXCHANGE IN ALVEOLI (વાયુ વિનિમય) -->
+        <section id="sec-alveoli" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Alveoli Visual Canvas -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-xl font-bold text-rose-800 flex items-center gap-2">
+                            <span>🔴</span> વાયુકોષ્ઠોમાં વાયુ વિનિમય (Gas Exchange)
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">ઓક્સિજન (O₂) રુધિરમાં ભળે છે અને કાર્બન ડાયોક્સાઇડ (CO₂) વાયુકોષ્ઠમાં પાછો આવે છે.</p>
+
+                    <div class="relative w-full bg-slate-900 rounded-xl overflow-hidden shadow-inner h-72">
+                        <canvas id="canvas-alveoli" class="w-full h-full"></canvas>
+                    </div>
+
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="flex items-center gap-4 text-xs font-bold">
+                            <span class="flex items-center gap-1.5 text-cyan-400">
+                                <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> ઓક્સિજન (O₂)
+                            </span>
+                            <span class="flex items-center gap-1.5 text-amber-400">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> કાર્બન ડાયોક્સાઇડ (CO₂)
+                            </span>
+                        </div>
+                        <button onclick="speakText(getAlveoliText())" class="text-rose-700 hover:text-rose-900 font-semibold text-sm flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200">
+                            <i class="fa-solid fa-volume-high"></i> પ્રક્રિયા સાંભળો
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-rose-900 text-lg mb-1">વાયુકોષ્ઠો (Alveoli) નું કાર્ય</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed" id="text-alveoli-def">
+                            ફેફસાંમાં ફુગ્ગા જેવી રચના ધરાવતા કરોડો વાયુકોષ્ઠો આવેલા છે. આ વાયુકોષ્ઠોની દીવાલ પર અત્યંત પતળી રુધિરકેશિકાઓ (Blood Capillaries) ની જાળી હોય છે.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs">
+                        <h4 class="font-bold text-slate-800 text-sm mb-2">અહીં શું થાય છે?</h4>
+                        <div class="p-2.5 bg-teal-50 rounded-lg border border-teal-100 space-y-1">
+                            <span class="font-bold text-teal-800">૧. ઓક્સિજનનું ગ્રહણ:</span>
+                            <p class="text-slate-600">હવામાંથી આવેલો ઓક્સિજન વાયુકોષ્ઠની દીવાલમાંથી રુધિરમાં રહેલા હિમોગ્લોબિન સાથે ભળીને આખા શરીરમાં જાય છે.</p>
+                        </div>
+                        <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-100 space-y-1">
+                            <span class="font-bold text-amber-800">૨. CO₂ નિકાલ:</span>
+                            <p class="text-slate-600">શરીરના કોષોમાંથી આવેલો કાર્બન ડાયોક્સાઇડ વાયુકોષ્ઠમાં ઠલવાય છે અને ઉચ્છ્વાસ દ્વારા બહાર ફેંકાય છે.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: QUIZ (પ્રશ્નોત્તરી) -->
+        <section id="sec-quiz" class="tab-content hidden max-w-2xl mx-auto bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            <div class="flex justify-between items-center border-b pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">શ્વસનતંત્ર જ્ઞાન ચકાસણી 🧠</h2>
+                    <p class="text-xs text-slate-500">સાચો જવાબ પસંદ કરો અને અવાજ સાથે તુરંત પરિણામ મેળવો</p>
+                </div>
+                <div class="text-right">
+                    <span id="quiz-score" class="text-lg font-bold text-sky-600">સ્કોર: 0/3</span>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Container -->
+            <div id="quiz-container" class="space-y-6">
+                <!-- Question 1 -->
+                <div class="quiz-q space-y-3" data-q="1">
+                    <p class="font-semibold text-slate-800 flex items-center gap-2">
+                        <span>૧.</span> મનુષ્યમાં શ્વાસ લેતી વખતે ઓક્સિજન રુધિરમાં આપવાનું કામ ક્યાં થાય છે?
+                        <button onclick="speakText('પ્રશ્ન ૧: મનુષ્યમાં શ્વાસ લેતી વખતે ઓક્સિજન રુધિરમાં આપવાનું કામ ક્યાં થાય છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 1, 'a', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">શ્વાસનળી</button>
+                        <button onclick="checkAnswer(this, 1, 'b', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">વાયુકોષ્ઠો</button>
+                        <button onclick="checkAnswer(this, 1, 'c', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">નાસિકા કોટર</button>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="quiz-q space-y-3" data-q="2">
+                    <p class="font-semibold text-slate-800 flex items-center gap-2">
+                        <span>૨.</span> શ્વાસ અંદર લેતી વખતે (Inhalation) ઉરોદરપટલ (Diaphragm) કઈ તરફ ખસે છે?
+                        <button onclick="speakText('પ્રશ્ન ૨: શ્વાસ અંદર લેતી વખતે ઉરોદરપટલ કઈ તરફ ખસે છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 2, 'a', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">નીચે તરફ</button>
+                        <button onclick="checkAnswer(this, 2, 'b', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">ઉપર તરફ</button>
+                        <button onclick="checkAnswer(this, 2, 'c', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">સ્થિર રહે છે</button>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="quiz-q space-y-3" data-q="3">
+                    <p class="font-semibold text-slate-800 flex items-center gap-2">
+                        <span>૩.</span> હવામાંના ધૂળના કણોને ફેફસામાં જતા અટકાવવા નાકમાં શું આવેલું હોય છે?
+                        <button onclick="speakText('પ્રશ્ન ૩: હવામાંના ધૂળના કણોને ફેફસામાં જતા અટકાવવા નાકમાં શું આવેલું હોય છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 3, 'a', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">હાડકાં</button>
+                        <button onclick="checkAnswer(this, 3, 'b', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">વાયુકોષ્ઠો</button>
+                        <button onclick="checkAnswer(this, 3, 'c', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-sm transition">બારીક વાળ અને શ્લેષ્મ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Gujarati Speech Synthesis Setup ---
+        const synth = window.speechSynthesis;
+        let currentTab = 'simulator';
+        let guVoice = null;
+
+        function loadVoices() {
+            const voices = synth.getVoices();
+            guVoice = voices.find(v => v.lang.includes('gu')) || null;
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+
+        function speakText(text) {
+            if (!synth) {
+                alert("તમારા બ્રાઉઝરમાં અવાજ સુવિધા પ્રાપ્ય નથી.");
+                return;
+            }
+
+            synth.cancel(); // Clear queue
+
+            const cleanText = text.replace(/\*\*/g, '').replace(/👉/g, '').replace(/💡/g, '').replace(/•/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'gu-IN';
+            utterance.rate = 0.88;
+            utterance.pitch = 1.0;
+
+            if (guVoice) {
+                utterance.voice = guVoice;
+            }
+
+            const btnGlobal = document.getElementById('btn-speak-global');
+            utterance.onstart = () => {
+                if (btnGlobal) btnGlobal.classList.add('pulse-audio', 'bg-amber-400');
+            };
+            utterance.onend = () => {
+                if (btnGlobal) btnGlobal.classList.remove('pulse-audio', 'bg-amber-400');
+            };
+            utterance.onerror = () => {
+                if (btnGlobal) btnGlobal.classList.remove('pulse-audio', 'bg-amber-400');
+            };
+
+            synth.speak(utterance);
+        }
+
+        function pauseSpeech() {
+            if (synth.speaking && !synth.paused) {
+                synth.pause();
+            } else if (synth.paused) {
+                synth.resume();
+            }
+        }
+
+        function stopSpeech() {
+            synth.cancel();
+            const btnGlobal = document.getElementById('btn-speak-global');
+            if (btnGlobal) btnGlobal.classList.remove('pulse-audio');
+        }
+
+        function speakCurrentTab() {
+            if (currentTab === 'simulator') speakText(getBreathingText());
+            else if (currentTab === 'organs') speakText(document.getElementById('organ-desc').innerText);
+            else if (currentTab === 'alveoli') speakText(getAlveoliText());
+            else if (currentTab === 'quiz') speakText("શ્વસનતંત્ર જ્ઞાન ચકાસણી. આપેલા પ્રશ્નોના યોગ્ય વિકલ્પ પસંદ કરો.");
+        }
+
+        function getBreathingText() {
+            return "શ્વસન પ્રક્રિયા સિમ્યુલેટર. જ્યારે આપણે શ્વાસ લઈએ છીએ ત્યારે ઉરોદરપટલ નીચે ખસે છે, છાતીનું પોલાણ મોટું થાય છે અને ઓક્સિજનયુક્ત હવા ફેફસાંમાં ભરાય છે. ઉચ્છ્વાસ વખતે ઉરોદરપટલ ઉપર ખસે છે અને કાર્બન ડાયોક્સાઇડ બહાર નીકળે છે.";
+        }
+
+        function getAlveoliText() {
+            return "વાયુકોષ્ઠોમાં વાયુ વિનિમય. ફેફસામાં આવેલા કરોડો નાના વાયુકોષ્ઠોમાં હવામાંનો ઓક્સિજન રુધિરમાં ભળે છે અને શરીરનો કાર્બન ડાયોક્સાઇડ બહાર નીકળે છે.";
+        }
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            currentTab = tab;
+            stopSpeech();
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('text-slate-600');
+            });
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+
+            document.getElementById(`tab-${tab}`).classList.add('active-tab');
+            document.getElementById(`sec-${tab}`).classList.remove('hidden');
+
+            setTimeout(() => {
+                resizeCanvases();
+            }, 50);
+        }
+
+        // --- CANVAS SIMULATOR: BREATHING PROCESS ---
+        const canvasBreath = document.getElementById('canvas-breath');
+        const ctxBreath = canvasBreath.getContext('2d');
+        let breathState = 0; // 0 (Exhaled) to 1 (Inhaled)
+        let breathDirection = 1; // 1 = inhaling, -1 = exhaling
+        let isBreathingAuto = false;
+        let breathAnimId;
+
+        function drawBreathing() {
+            const w = canvasBreath.width;
+            const h = canvasBreath.height;
+            ctxBreath.clearRect(0, 0, w, h);
+
+            const centerX = w / 2;
+            const topY = 40;
+
+            // 1. Trachea (Windpipe)
+            ctxBreath.strokeStyle = '#cbd5e1';
+            ctxBreath.lineWidth = 14;
+            ctxBreath.beginPath();
+            ctxBreath.moveTo(centerX, topY);
+            ctxBreath.lineTo(centerX, topY + 80);
+            ctxBreath.stroke();
+
+            // Trachea Rings
+            ctxBreath.strokeStyle = '#94a3b8';
+            ctxBreath.lineWidth = 2;
+            for(let y = topY + 10; y < topY + 75; y += 10) {
+                ctxBreath.beginPath();
+                ctxBreath.moveTo(centerX - 7, y);
+                ctxBreath.lineTo(centerX + 7, y);
+                ctxBreath.stroke();
+            }
+
+            // Air Particles Flowing
+            const airY = topY + (breathState * 70);
+            ctxBreath.fillStyle = breathDirection === 1 ? '#38bdf8' : '#fbbf24';
+            ctxBreath.beginPath();
+            ctxBreath.arc(centerX, airY, 6, 0, Math.PI * 2);
+            ctxBreath.fill();
+
+            // 2. Bronchi (Split to Lungs)
+            ctxBreath.strokeStyle = '#cbd5e1';
+            ctxBreath.lineWidth = 10;
+            ctxBreath.beginPath();
+            ctxBreath.moveTo(centerX, topY + 80);
+            ctxBreath.lineTo(centerX - 40, topY + 110);
+            ctxBreath.moveTo(centerX, topY + 80);
+            ctxBreath.lineTo(centerX + 40, topY + 110);
+            ctxBreath.stroke();
+
+            // 3. Lungs (Expanding and Contraction based on breathState)
+            const lungExpansion = breathState * 18; // Size change
+            const lungColor = `rgb(${220 + breathState * 20}, ${100 - breathState * 30}, ${120 - breathState * 30})`;
+
+            // Left Lung
+            ctxBreath.fillStyle = lungColor;
+            ctxBreath.beginPath();
+            ctxBreath.ellipse(centerX - 50, topY + 140, 35 + lungExpansion, 50 + lungExpansion, Math.PI / 12, 0, Math.PI * 2);
+            ctxBreath.fill();
+
+            // Right Lung
+            ctxBreath.beginPath();
+            ctxBreath.ellipse(centerX + 50, topY + 140, 35 + lungExpansion, 50 + lungExpansion, -Math.PI / 12, 0, Math.PI * 2);
+            ctxBreath.fill();
+
+            // 4. Diaphragm (Moving Up & Down)
+            const diaphragmY = topY + 220 + (breathState * 20); // Moves down on inhalation
+            ctxBreath.strokeStyle = '#f43f5e';
+            ctxBreath.lineWidth = 8;
+            ctxBreath.beginPath();
+            ctxBreath.quadraticCurveTo(centerX, diaphragmY - 15 + (breathState * 10), centerX + 110, diaphragmY);
+            ctxBreath.moveTo(centerX - 110, diaphragmY);
+            ctxBreath.quadraticCurveTo(centerX, diaphragmY - 25 + (breathState * 15), centerX + 110, diaphragmY);
+            ctxBreath.stroke();
+
+            // Diaphragm Label Text
+            ctxBreath.fillStyle = '#fecdd3';
+            ctxBreath.font = 'bold 12px "Noto Sans Gujarati"';
+            ctxBreath.fillText("ઉરોદરપટલ (Diaphragm)", centerX - 55, diaphragmY + 25);
+
+            if (isBreathingAuto) {
+                breathState += 0.008 * breathDirection;
+                if (breathState >= 1) {
+                    breathState = 1;
+                    breathDirection = -1;
+                    document.getElementById('breath-status').innerText = 'ઉચ્છ્વાસ (Exhalation)';
+                    document.getElementById('breath-status').className = 'text-xs bg-amber-100 text-amber-800 font-semibold px-3 py-1 rounded-full border border-amber-300';
+                } else if (breathState <= 0) {
+                    breathState = 0;
+                    breathDirection = 1;
+                    document.getElementById('breath-status').innerText = 'શ્વાસ લેવો (Inhalation)';
+                    document.getElementById('breath-status').className = 'text-xs bg-sky-100 text-sky-800 font-semibold px-3 py-1 rounded-full border border-sky-300';
+                }
+                breathAnimId = requestAnimationFrame(drawBreathing);
+            }
+        }
+
+        function toggleBreathingSim() {
+            isBreathingAuto = !isBreathingAuto;
+            const btn = document.getElementById('btn-toggle-breath');
+            if (isBreathingAuto) {
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> અટકાવો`;
+                speakText("શ્વસન સિમ્યુલેશન ચાલુ થયું છે. ફેફસાં અને ઉરોદરપટલનું હલનચલન જુઓ.");
+                drawBreathing();
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> ઓટો શ્વાસ શરૂ કરો`;
+                cancelAnimationFrame(breathAnimId);
+            }
+        }
+
+        function manualBreath(type) {
+            isBreathingAuto = false;
+            cancelAnimationFrame(breathAnimId);
+            if (type === 'in') {
+                breathState = 1;
+                breathDirection = -1;
+                document.getElementById('breath-status').innerText = 'શ્વાસ લેવો (Inhalation)';
+                document.getElementById('breath-status').className = 'text-xs bg-sky-100 text-sky-800 font-semibold px-3 py-1 rounded-full border border-sky-300';
+                speakText("શ્વાસ અંદર લીધો. ફેફસાં ફૂલ્યા.");
+            } else {
+                breathState = 0;
+                breathDirection = 1;
+                document.getElementById('breath-status').innerText = 'ઉચ્છ્વાસ (Exhalation)';
+                document.getElementById('breath-status').className = 'text-xs bg-amber-100 text-amber-800 font-semibold px-3 py-1 rounded-full border border-amber-300';
+                speakText("શ્વાસ બહાર છોડ્યો. ફેફસાં સંકોચાયા.");
+            }
+            drawBreathing();
+        }
+
+        // --- CANVAS 2: ORGAN EXPLORER ---
+        const canvasOrgans = document.getElementById('canvas-organs');
+        const ctxOrgans = canvasOrgans.getContext('2d');
+
+        const organData = {
+            nose: {
+                title: '૧. નાસિકા છિદ્ર અને નાસિકા કોટર',
+                desc: 'હવા નાસિકા છિદ્ર દ્વારા શરીરમાં પ્રવેશે છે. નાસિકા કોટરમાં રહેલા બારીક વાળ અને શ્લેષ્મ (ચીકણો પદાર્થ) હવામાં રહેલા ધૂળના કણોને ગાળીને હવાને શુદ્ધ અને હૂંફાળી બનાવે છે.',
+                fact: '💡 નાકના વાળ કુદરતી એર-ફિલ્ટર જેવું કામ કરે છે!'
+            },
+            trachea: {
+                title: '૨. શ્વાસનળી (Trachea)',
+                desc: 'શ્વાસનળી હવાને ગળામાંથી ફેફસાં સુધી પહોંચાડે છે. તેની રચના કાસ્થિ (Cartilage) ની C-આકારની કડીઓથી બનેલી હોય છે, જેથી શ્વાસનળી ક્યારેય સંકોચાઈને બંધ થઈ જતી નથી.',
+                fact: '💡 કાસ્થિની કડીઓ શ્વાસનળીને તૂટી જતાં કે બીડાઈ જતાં રોકે છે.'
+            },
+            lungs: {
+                title: '૩. ફેફસાં (Lungs)',
+                desc: 'મનુષ્યમાં એક જોડી (બે) ફેફસાં ઉરસિય પોલાણમાં આવેલા હોય છે. ફેફસાં એ શ્વસનતંત્રનું મુખ્ય અંગ છે જે સ્પોન્જ જેવા પોચા અને સ્થિતિસ્થાપક હોય છે.',
+                fact: '💡 આપણું ડાબું ફેફસું જમણા ફેફસાં કરતાં સહેજ નાનું હોય છે જેથી હૃદય માટે જગ્યા રહે!'
+            },
+            alveoli: {
+                title: '૪. વાયુકોષ્ઠો (Alveoli)',
+                desc: 'ફેફસાંની અંદર શ્વાસવાહિનીઓ નાની શાખાઓમાં વિભાજિત થઈને છેલ્લે ફુગ્ગા જેવી રચનામાં પરિણમે છે, જેને વાયુકોષ્ઠો કહે છે. અહીં વાયુઓનું આદાન-પ્રદાન થાય છે.',
+                fact: '💡 જો બધા વાયુકોષ્ઠોને પાથરવામાં આવે તો તે એક ટેનિસ કોર્ટ જેટલી જગ્યા રોકે!'
+            },
+            diaphragm: {
+                title: '૫. ઉરોદરપટલ (Diaphragm)',
+                desc: 'ઉરસિય પોલાણના તળિયે આવેલો એક સ્નાયુમય પડદો છે. તે શ્વાસ લેતી વખતે નીચે ખસે છે અને ઉચ્છ્વાસ વખતે ઉપર આવે છે.',
+                fact: '💡 આપણને આવતી હેડકી (Hiccups) એ ઉરોદરપટલના અચાનક સંકોચાવવાથી થાય છે!'
+            }
+        };
+
+        function drawOrgansCanvas() {
+            const w = canvasOrgans.width;
+            const h = canvasOrgans.height;
+            ctxOrgans.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+
+            // Nose
+            ctxOrgans.fillStyle = '#f87171';
+            ctxOrgans.beginPath();
+            ctxOrgans.arc(cx, 30, 12, 0, Math.PI * 2);
+            ctxOrgans.fill();
+
+            // Trachea
+            ctxOrgans.fillStyle = '#38bdf8';
+            ctxOrgans.fillRect(cx - 6, 45, 12, 60);
+
+            // Lungs
+            ctxOrgans.fillStyle = '#fb7185';
+            ctxOrgans.beginPath();
+            ctxOrgans.ellipse(cx - 35, 145, 25, 40, Math.PI / 10, 0, Math.PI * 2);
+            ctxOrgans.fill();
+            ctxOrgans.beginPath();
+            ctxOrgans.ellipse(cx + 35, 145, 25, 40, -Math.PI / 10, 0, Math.PI * 2);
+            ctxOrgans.fill();
+
+            // Alveoli Clusters inside Lungs
+            ctxOrgans.fillStyle = '#fef08a';
+            ctxOrgans.beginPath();
+            ctxOrgans.arc(cx - 35, 145, 6, 0, Math.PI * 2);
+            ctxOrgans.arc(cx + 35, 145, 6, 0, Math.PI * 2);
+            ctxOrgans.fill();
+
+            // Diaphragm
+            ctxOrgans.strokeStyle = '#f43f5e';
+            ctxOrgans.lineWidth = 6;
+            ctxOrgans.beginPath();
+            ctxOrgans.arc(cx, 220, 75, Math.PI + 0.3, -0.3);
+            ctxOrgans.stroke();
+        }
+
+        function selectOrgan(key) {
+            const data = organData[key];
+            if (data) {
+                document.getElementById('organ-title').innerText = data.title;
+                document.getElementById('organ-desc').innerText = data.desc;
+                document.getElementById('organ-fun-fact').innerText = data.fact;
+                speakText(data.title + ". " + data.desc);
+            }
+        }
+
+        // --- CANVAS 3: ALVEOLI GAS EXCHANGE ---
+        const canvasAlveoli = document.getElementById('canvas-alveoli');
+        const ctxAlveoli = canvasAlveoli.getContext('2d');
+        let gasParticles = [];
+
+        function initGasParticles() {
+            gasParticles = [];
+            for (let i = 0; i < 25; i++) {
+                gasParticles.push({
+                    x: Math.random() * (canvasAlveoli.width - 100) + 50,
+                    y: Math.random() * 100 + 40,
+                    type: Math.random() > 0.5 ? 'O2' : 'CO2'
+                });
+            }
+        }
+
+        function drawAlveoliCanvas() {
+            const w = canvasAlveoli.width;
+            const h = canvasAlveoli.height;
+            ctxAlveoli.clearRect(0, 0, w, h);
+
+            // Alveolus Sack
+            ctxAlveoli.fillStyle = 'rgba(244, 63, 94, 0.15)';
+            ctxAlveoli.strokeStyle = '#fb7185';
+            ctxAlveoli.lineWidth = 4;
+            ctxAlveoli.beginPath();
+            ctxAlveoli.arc(w / 2, 100, 80, 0, Math.PI * 2);
+            ctxAlveoli.fill();
+            ctxAlveoli.stroke();
+
+            // Blood Capillary vessel underneath
+            ctxAlveoli.fillStyle = 'rgba(185, 28, 28, 0.3)';
+            ctxAlveoli.fillRect(20, h - 70, w - 40, 40);
+
+            // Animate Gas Particles
+            gasParticles.forEach(p => {
+                ctxAlveoli.beginPath();
+                if (p.type === 'O2') {
+                    ctxAlveoli.fillStyle = '#38bdf8'; // Oxygen Blue
+                    p.y += 0.8; // Moving into blood
+                    if (p.y > h - 50) p.y = 40;
+                } else {
+                    ctxAlveoli.fillStyle = '#fbbf24'; // CO2 Yellow
+                    p.y -= 0.8; // Moving out into alveoli
+                    if (p.y < 40) p.y = h - 50;
+                }
+                ctxAlveoli.arc(p.x, p.y, 6, 0, Math.PI * 2);
+                ctxAlveoli.fill();
+            });
+
+            requestAnimationFrame(drawAlveoliCanvas);
+        }
+
+        // Global Responsive Canvas Handling
+        function resizeCanvases() {
+            [canvasBreath, canvasOrgans, canvasAlveoli].forEach(canvas => {
+                if (canvas && canvas.parentElement) {
+                    canvas.width = canvas.parentElement.clientWidth;
+                    canvas.height = canvas.parentElement.clientHeight;
+                }
+            });
+            drawBreathing();
+            drawOrgansCanvas();
+            initGasParticles();
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // --- Quiz Engine ---
+        let quizScore = 0;
+        const answeredQ = {};
+
+        function checkAnswer(btn, qNum, option, result) {
+            if (answeredQ[qNum]) return;
+            answeredQ[qNum] = true;
+
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('button');
+            buttons.forEach(b => b.classList.add('opacity-60', 'cursor-not-allowed'));
+
+            if (result === 'correct') {
+                btn.classList.remove('opacity-60');
+                btn.classList.add('bg-emerald-500', 'text-white', 'font-bold');
+                quizScore++;
+                document.getElementById('quiz-score').innerText = `સ્કોર: ${quizScore}/3`;
+                speakText("સાચો જવાબ! ખૂબ સરસ.");
+            } else {
+                btn.classList.remove('opacity-60');
+                btn.classList.add('bg-rose-500', 'text-white', 'font-bold');
+                speakText("ખોટો જવાબ. વાયુકોષ્ઠો સાચો જવાબ છે.");
+            }
+        }
+
+        // Window Init
+        window.onload = function() {
+            resizeCanvases();
+            drawAlveoliCanvas();
+        };
+    </script>
+</body>
+</html>

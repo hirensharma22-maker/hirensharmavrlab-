@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>સૂર્યમંડળ - વર્કિંગ મોડેલ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #030613;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      color: #ffcc00;
+      margin-bottom: 5px;
+      text-shadow: 0 0 10px rgba(255, 204, 0, 0.6);
+      text-align: center;
+      font-size: 26px;
+    }
+
+    p.subtitle {
+      color: #a0aabf;
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .controls {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-sound {
+      background: #ffcc00;
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      font-weight: bold;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
+    }
+
+    /* સૂર્યમંડળ કન્ટેનર */
+    .solar-system {
+      position: relative;
+      width: 550px;
+      height: 550px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* સૂર્ય */
+    .sun {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: radial-gradient(circle, #ffea00, #ff5500);
+      border-radius: 50%;
+      box-shadow: 0 0 30px #ffaa00;
+      cursor: pointer;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #000;
+    }
+
+    /* ભ્રમણકક્ષા (Orbits) */
+    .orbit {
+      position: absolute;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      animation: rotate linear infinite;
+      pointer-events: none;
+    }
+
+    /* ગ્રહ અને તેના નામનું કન્ટેનર */
+    .planet-container {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      pointer-events: auto;
+      padding: 10px;
+      z-index: 50;
+    }
+
+    /* ગ્રહ (Planets) */
+    .planet {
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    /* ગ્રહનું નામ */
+    .planet-name {
+      font-size: 11px;
+      color: #ffffff;
+      margin-top: 3px;
+      white-space: nowrap;
+      text-shadow: 0 0 4px #000000;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .planet-container:active .planet,
+    .planet-container:hover .planet {
+      transform: scale(1.5);
+    }
+
+    /* કદ, રંગ અને સ્પીડ */
+    .mercury-orbit { width: 90px; height: 90px; animation-duration: 7s; }
+    .mercury { width: 10px; height: 10px; background: #a5a5a5; }
+
+    .venus-orbit { width: 140px; height: 140px; animation-duration: 10s; }
+    .venus { width: 14px; height: 14px; background: #e3bb76; }
+
+    .earth-orbit { width: 190px; height: 190px; animation-duration: 14s; }
+    .earth { width: 16px; height: 16px; background: #4b9cd3; }
+
+    .mars-orbit { width: 240px; height: 240px; animation-duration: 18s; }
+    .mars { width: 12px; height: 12px; background: #c1440e; }
+
+    .jupiter-orbit { width: 300px; height: 300px; animation-duration: 24s; }
+    .jupiter { width: 24px; height: 24px; background: #d8ca9d; }
+
+    .saturn-orbit { width: 360px; height: 360px; animation-duration: 30s; }
+    .saturn { width: 20px; height: 20px; background: #e2bf7d; }
+
+    .uranus-orbit { width: 420px; height: 420px; animation-duration: 36s; }
+    .uranus { width: 18px; height: 18px; background: #4b70dd; }
+
+    .neptune-orbit { width: 480px; height: 480px; animation-duration: 42s; }
+    .neptune { width: 18px; height: 18px; background: #274687; }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* માહિતી બોક્સ */
+    .info-box {
+      background: #121829;
+      border: 2px solid #ffcc00;
+      border-radius: 12px;
+      padding: 15px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .info-title {
+      font-size: 22px;
+      color: #ffcc00;
+      margin-bottom: 8px;
+    }
+
+    .info-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #ffffff;
+    }
+
+    @media (max-width: 580px) {
+      .solar-system {
+        transform: scale(0.65);
+        margin: -80px 0;
+      }
+    }
+  </style>
+</head>
+<body onclick="unlockAudio()">
+
+  <h1>સૂર્યમંડળ (Solar System)</h1>
+  <p class="subtitle">કોઈપણ ગ્રહ પર ક્લિક કરો - વિગત ખુલશે અને અવાજમાં બોલશે.</p>
+
+  <div class="controls">
+    <button class="btn-sound" id="bgSoundBtn" onclick="toggleSpaceSound(event)">🔊 સ્પેસ સાઉન્ડ ચાલુ / બંધ</button>
+  </div>
+
+  <div class="solar-system">
+    <div class="sun" onclick="handleSelect('sun')">સૂર્ય</div>
+
+    <div class="orbit mercury-orbit">
+      <div class="planet-container" onclick="handleSelect('mercury')">
+        <div class="planet mercury"></div>
+        <span class="planet-name">બુધ</span>
+      </div>
+    </div>
+
+    <div class="orbit venus-orbit">
+      <div class="planet-container" onclick="handleSelect('venus')">
+        <div class="planet venus"></div>
+        <span class="planet-name">શુક્ર</span>
+      </div>
+    </div>
+
+    <div class="orbit earth-orbit">
+      <div class="planet-container" onclick="handleSelect('earth')">
+        <div class="planet earth"></div>
+        <span class="planet-name">પૃથ્વી</span>
+      </div>
+    </div>
+
+    <div class="orbit mars-orbit">
+      <div class="planet-container" onclick="handleSelect('mars')">
+        <div class="planet mars"></div>
+        <span class="planet-name">મંગળ</span>
+      </div>
+    </div>
+
+    <div class="orbit jupiter-orbit">
+      <div class="planet-container" onclick="handleSelect('jupiter')">
+        <div class="planet jupiter"></div>
+        <span class="planet-name">ગુરુ</span>
+      </div>
+    </div>
+
+    <div class="orbit saturn-orbit">
+      <div class="planet-container" onclick="handleSelect('saturn')">
+        <div class="planet saturn"></div>
+        <span class="planet-name">શનિ</span>
+      </div>
+    </div>
+
+    <div class="orbit uranus-orbit">
+      <div class="planet-container" onclick="handleSelect('uranus')">
+        <div class="planet uranus"></div>
+        <span class="planet-name">યુરેનસ</span>
+      </div>
+    </div>
+
+    <div class="orbit neptune-orbit">
+      <div class="planet-container" onclick="handleSelect('neptune')">
+        <div class="planet neptune"></div>
+        <span class="planet-name">નેપ્ચ્યુન</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <div class="info-title" id="planetTitle">કોઈપણ ગ્રહ પર ક્લિક કરો</div>
+    <div class="info-text" id="planetText">ફરતા ગ્રહ પર સ્પર્શ કરવાથી તેની વિગત અહીં ગુજરાતીમાં દેખાશે અને બોલાઈને સંભળાશે.</div>
+  </div>
+
+  <script>
+    const solarData = {
+      sun: {
+        title: "સૂર્ય",
+        text: "સૂર્ય એ આપણા સૂર્યમંડળના કેન્દ્રમાં આવેલો ધગધગતો તારો છે. તે સૂર્યમંડળના તમામ ગ્રહોને પ્રકાશ અને ઉર્જા આપે છે."
+      },
+      mercury: {
+        title: "બુધ ગ્રહ",
+        text: "બુધ સૂર્યની સૌથી નજીકનો અને સૂર્યમંડળનો સૌથી નાનો ગ્રહ છે. તે સૂર્યની પરિક્રમા સૌથી ઝડપથી પૂરી કરે છે."
+      },
+      venus: {
+        title: "શુક્ર ગ્રહ",
+        text: "શુક્ર સૂર્યમંડળનો સૌથી તેજસ્વી અને સૌથી ગરમ ગ્રહ છે. તેને આકાશમાં સવાર કે સાંજનો તારો પણ કહેવામાં આવે છે."
+      },
+      earth: {
+        title: "પૃથ્વી ગ્રહ",
+        text: "પૃથ્વી આપણો ગ્રહ છે. સમગ્ર સૂર્યમંડળમાં માત્ર પૃથ્વી પર જ જીવન, હવા અને પાણી ઉપલબ્ધ છે."
+      },
+      mars: {
+        title: "મંગળ ગ્રહ",
+        text: "મંગળને લાલ ગ્રહ પણ કહેવામાં આવે છે. તેની સપાટી પર આયર્ન ઓક્સાઈડ હોવાને કારણે તે લાલ રંગનો દેખાય છે."
+      },
+      jupiter: {
+        title: "ગુરુ ગ્રહ",
+        text: "ગુરુ સૂર્યમંડળનો સૌથી મોટો ગ્રહ છે. તે મુખ્યત્વે વાયુઓનો બનેલો વિશાળ ગોળો છે."
+      },
+      saturn: {
+        title: "શનિ ગ્રહ",
+        text: "શનિ એ તેના સુંદર વલયો માટે જાણીતો છે. તે સૂર્યમંડળનો બીજો સૌથી મોટો ગ્રહ છે."
+      },
+      uranus: {
+        title: "યુરેનસ ગ્રહ",
+        text: "યુરેનસ અત્યંત ઠંડો ગ્રહ છે. તે પોતાની ધરી પર ખૂબ નમેલો હોવાથી ગોળ ફરવાને બદલે ગબડતો હોય તેવો દેખાય છે."
+      },
+      neptune: {
+        title: "નેપ્ચ્યુન ગ્રહ",
+        text: "નેપ્ચ્યુન સૂર્યથી સૌથી દૂર આવેલો ગ્રહ છે. તે ઘેરા વાદળી રંગનો છે અને ત્યાં ખૂબ જ ઝડપી વાવાઝોડાં ફૂંકાય છે."
+      }
+    };
+
+    let audioCtx = null;
+    let isSpaceSoundPlaying = false;
+    let spaceOsc = null;
+    let availableVoices = [];
+
+    // બ્રાઉઝરના ઉપલબ્ધ અવાજો લોડ કરવા
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function unlockAudio() {
+      initAudio();
+      if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    }
+
+    function handleSelect(planetKey) {
+      unlockAudio();
+      playBeep();
+      showInfo(planetKey);
+    }
+
+    function playBeep() {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(700, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } catch (e) {
+        console.log(e);
+      }
+    }
+
+    function startSpaceSound() {
+      initAudio();
+      spaceOsc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      spaceOsc.type = 'triangle';
+      spaceOsc.frequency.setValueAtTime(60, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+      spaceOsc.connect(gain);
+      gain.connect(audioCtx.destination);
+      spaceOsc.start();
+      isSpaceSoundPlaying = true;
+    }
+
+    function toggleSpaceSound(e) {
+      if (e) e.stopPropagation();
+      initAudio();
+      if (isSpaceSoundPlaying) {
+        if (spaceOsc) spaceOsc.stop();
+        isSpaceSoundPlaying = false;
+        document.getElementById('bgSoundBtn').innerText = "🔇 સ્પેસ સાઉન્ડ ચાલુ";
+      } else {
+        startSpaceSound();
+        document.getElementById('bgSoundBtn').innerText = "🔊 સ્પેસ સાઉન્ડ બંધ";
+      }
+    }
+
+    function showInfo(planetKey) {
+      const planet = solarData[planetKey];
+      document.getElementById('planetTitle').innerText = planet.title;
+      document.getElementById('planetText').innerText = planet.text;
+
+      speakText(planet.text);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert("તમારા બ્રાઉઝરમાં અવાજ (Speech Synthesis) સપોર્ટ કરતું નથી.");
+        return;
+      }
+
+      // અગાઉનો અવાજ અટકાવીને તરત નવો શરૂ કરવો
+      window.speechSynthesis.cancel();
+
+      setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.85;
+        utterance.pitch = 1.0;
+
+        if (availableVoices.length === 0) {
+          availableVoices = window.speechSynthesis.getVoices();
+        }
+
+        // 1. પહેલા ગુજરાતી વોઈસ શોધો
+        let selectedVoice = availableVoices.find(v => v.lang === 'gu-IN' || v.lang.toLowerCase().includes('gu'));
+
+        // 2. જો ગુજરાતી ન મળે, તો હિન્દી વોઈસ વાપરો (જે ભારતીય લિપિ સરળતાથી બોલી શકે)
+        if (!selectedVoice) {
+          selectedVoice = availableVoices.find(v => v.lang === 'hi-IN' || v.lang.toLowerCase().includes('hi'));
+        }
+
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+          utterance.lang = selectedVoice.lang;
+        } else {
+          utterance.lang = 'gu-IN';
+        }
+
+        window.speechSynthesis.speak(utterance);
+      }, 50);
+    }
+  </script>
+</body>
+</html>

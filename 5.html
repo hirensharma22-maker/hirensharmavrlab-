@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>વાઈરસ વિજ્ઞાન - ઇન્ટરેક્ટિવ મોડેલ (Virus Explorer)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Anek Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+    
+    .organ-part {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .organ-part:hover {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.9));
+      opacity: 0.95;
+    }
+    .organ-part.active-part {
+      filter: drop-shadow(0 0 16px #38bdf8) brightness(1.25);
+      stroke: #38bdf8 !important;
+      stroke-width: 3.5px !important;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(0.8deg); }
+    }
+    .floating-anim {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseSpike {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+    .pulse-virus {
+      transform-origin: center;
+      animation: pulseSpike 2.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-cyan-950 via-slate-900 to-indigo-950 border-b border-cyan-500/30 sticky top-0 z-50 shadow-xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 ring-2 ring-cyan-300/40">
+          <i class="fa-solid fa-virus text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            વાઈરસ પરિચય
+            <span class="text-xs md:text-sm font-semibold text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded-full border border-cyan-500/40">Virus Structure</span>
+          </h1>
+          <p class="text-xs text-cyan-200/90 font-medium">સજીવ અને નિર્જીવ વચ્ચેની કડી - બેક્ટેરિયોફેજ અને ગોળાકાર વાઈરસ</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-cyan-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Voice Control Bar -->
+  <section class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2 text-xs text-cyan-300">
+        <i class="fa-solid fa-bullhorn text-cyan-400"></i>
+        <span>ગુજરાતી વાચન નિયંત્રણ:</span>
+        <span id="activeVoiceLabel" class="text-slate-300 font-semibold bg-slate-950 px-2 py-0.5 rounded border border-slate-700">ઓડિયો તૈયાર</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">ઝડપ:</span>
+        <button onclick="setVoiceSpeed(0.78, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">ધીમું</button>
+        <button onclick="setVoiceSpeed(0.86, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow">સામાન્ય</button>
+        <button onclick="setVoiceSpeed(1.0, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">ઝડપી</button>
+        <button onclick="replayCurrentVoice()" class="ml-1 px-3 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-lg text-xs font-black flex items-center gap-1">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ફરી બોલો
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-800">
+      <button id="tabBtn-anatomy" onclick="switchTab('anatomy')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-cyan-600 text-slate-950 shadow-lg shadow-cyan-600/30">
+        <i class="fa-solid fa-microscope"></i> સચિત્ર રચના (Interactive Models)
+      </button>
+      <button id="tabBtn-infection" onclick="switchTab('infection')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-syringe"></i> ચેપ પ્રક્રિયા (Infection Sim)
+      </button>
+      <button id="tabBtn-info" onclick="switchTab('info')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-book-medical"></i> વાઈરસની લાક્ષણિકતાઓ
+      </button>
+      <button id="tabBtn-quiz" onclick="switchTab('quiz')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-graduation-cap"></i> જ્ઞાન કસોટી (Quiz)
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-4 flex-1 w-full space-y-6">
+
+    <!-- TAB 1: ANATOMY EXPLORER -->
+    <div id="view-anatomy" class="space-y-4">
+      
+      <!-- Virus Model Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
+        <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-dna"></i> વાઈરસ મોડેલ પસંદ કરો:
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button id="modelBtn-phage" onclick="switchVirusModel('phage')" class="virus-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-cyan-600 text-slate-950 shadow">
+            👾 બેક્ટેરિયોફેજ (Bacteriophage)
+          </button>
+          <button id="modelBtn-enveloped" onclick="switchVirusModel('enveloped')" class="virus-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            🦠 ગોળાકાર વાઈરસ (Enveloped / Coronavirus Type)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Interactive Diagram SVG -->
+        <div class="lg:col-span-7 bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-4 md:p-6 shadow-2xl relative flex flex-col items-center">
+          
+          <div class="w-full flex items-center justify-between pb-3 border-b border-slate-800 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+              <span id="diagramTitle" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">બેક્ટેરિયોફેજ રચના</span>
+            </div>
+            <button onclick="resetAnatomySelection()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">
+              <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+            </button>
+          </div>
+
+          <!-- Viewport -->
+          <div class="relative w-full max-w-[440px] aspect-[4/5] flex items-center justify-center floating-anim">
+            
+            <!-- 1. BACTERIOPHAGE SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none" id="svg-phage">
+              <defs>
+                <linearGradient id="headGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0284c7" />
+                  <stop offset="60%" stop-color="#0369a1" />
+                  <stop offset="100%" stop-color="#0c4a6e" />
+                </linearGradient>
+                <linearGradient id="sheathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#bae6fd" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+
+              <!-- CAPSID HEAD (આઇકોસાહેડ્રલ શીર્ષ) -->
+              <g id="part-ph-capsid" class="organ-part" onclick="selectOrgan('ph_capsid')">
+                <polygon points="200,40 270,75 270,155 200,195 130,155 130,75" 
+                         fill="url(#headGrad)" stroke="#38bdf8" stroke-width="3" opacity="0.92"/>
+                <!-- Facet Inner lines -->
+                <line x1="200" y1="40" x2="200" y2="195" stroke="#7dd3fc" stroke-width="1.5" opacity="0.5"/>
+                <line x1="200" y1="115" x2="270" y2="75" stroke="#7dd3fc" stroke-width="1.5" opacity="0.5"/>
+                <line x1="200" y1="115" x2="130" y2="75" stroke="#7dd3fc" stroke-width="1.5" opacity="0.5"/>
+                <line x1="200" y1="115" x2="270" y2="155" stroke="#7dd3fc" stroke-width="1.5" opacity="0.5"/>
+                <line x1="200" y1="115" x2="130" y2="155" stroke="#7dd3fc" stroke-width="1.5" opacity="0.5"/>
+              </g>
+
+              <!-- DNA GENOME (અંદરનું ડી.એન.એ.) -->
+              <g id="part-ph-dna" class="organ-part" onclick="selectOrgan('ph_dna')">
+                <path d="M 180 80 Q 220 95 180 115 T 220 150 T 185 175" 
+                      fill="none" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 215 85 Q 175 105 215 125 T 175 160" 
+                      fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- COLLAR & NECK (ગ્રીવા) -->
+              <g id="part-ph-collar" class="organ-part" onclick="selectOrgan('ph_collar')">
+                <rect x="188" y="195" width="24" height="15" fill="#facc15" stroke="#eab308" stroke-width="2" rx="3"/>
+                <line x1="175" y1="210" x2="225" y2="210" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- CONTRACTILE SHEATH (સંકોચનશીલ આવરણ) -->
+              <g id="part-ph-sheath" class="organ-part" onclick="selectOrgan('ph_sheath')">
+                <rect x="185" y="212" width="30" height="110" fill="url(#sheathGrad)" stroke="#0284c7" stroke-width="2" rx="4"/>
+                <!-- Annular helical rings -->
+                <line x1="185" y1="228" x2="215" y2="228" stroke="#0369a1" stroke-width="2"/>
+                <line x1="185" y1="244" x2="215" y2="244" stroke="#0369a1" stroke-width="2"/>
+                <line x1="185" y1="260" x2="215" y2="260" stroke="#0369a1" stroke-width="2"/>
+                <line x1="185" y1="276" x2="215" y2="276" stroke="#0369a1" stroke-width="2"/>
+                <line x1="185" y1="292" x2="215" y2="292" stroke="#0369a1" stroke-width="2"/>
+                <line x1="185" y1="308" x2="215" y2="308" stroke="#0369a1" stroke-width="2"/>
+              </g>
+
+              <!-- BASE PLATE (તલ તકતી) -->
+              <g id="part-ph-baseplate" class="organ-part" onclick="selectOrgan('ph_baseplate')">
+                <polygon points="200,322 235,335 218,348 182,348 165,335" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                <!-- Central pin -->
+                <line x1="200" y1="348" x2="200" y2="362" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <!-- TAIL FIBERS (પૂંછડીના તંતુઓ) -->
+              <g id="part-ph-fibers" class="organ-part" onclick="selectOrgan('ph_fibers')">
+                <!-- Left fiber 1 -->
+                <path d="M 175 342 L 120 375 L 90 440" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                <!-- Left fiber 2 -->
+                <path d="M 180 346 L 140 395 L 125 450" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Right fiber 1 -->
+                <path d="M 225 342 L 280 375 L 310 440" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                <!-- Right fiber 2 -->
+                <path d="M 220 346 L 260 395 L 275 450" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Visual Labels -->
+              <g class="pointer-events-none text-xs">
+                <line x1="270" y1="115" x2="330" y2="100" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="335" y="103" fill="#7dd3fc" font-size="12" font-weight="700">કેપ્સિડ શીર્ષ</text>
+
+                <line x1="215" y1="260" x2="280" y2="260" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="285" y="264" fill="#bae6fd" font-size="12" font-weight="700">સંકોચનશીલ આવરણ</text>
+
+                <line x1="120" y1="375" x2="50" y2="360" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="10" y="364" fill="#38bdf8" font-size="12" font-weight="700">પૂંછડીના તંતુઓ</text>
+              </g>
+            </svg>
+
+            <!-- 2. ENVELOPED VIRUS SVG (Hidden by default) -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden pulse-virus" id="svg-enveloped">
+              <defs>
+                <radialGradient id="envGrad" cx="40%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#1e293b" />
+                  <stop offset="70%" stop-color="#0f172a" />
+                  <stop offset="100%" stop-color="#020617" />
+                </radialGradient>
+              </defs>
+
+              <!-- LIPID ENVELOPE (લિપિડ આવરણ) -->
+              <g id="part-ev-envelope" class="organ-part" onclick="selectOrgan('ev_envelope')">
+                <circle cx="200" cy="250" r="120" fill="url(#envGrad)" stroke="#10b981" stroke-width="5" opacity="0.9"/>
+                <circle cx="200" cy="250" r="112" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,4" opacity="0.6"/>
+              </g>
+
+              <!-- SPIKE GLYCOPROTEINS (સ્પાઇક પ્રોટીન - ક્રાઉન જેવા કાંટા) -->
+              <g id="part-ev-spikes" class="organ-part" onclick="selectOrgan('ev_spikes')">
+                <!-- 12 radiating spike clubs -->
+                <!-- Top -->
+                <path d="M 194 130 L 194 95 L 188 90 Q 200 75 212 90 L 206 95 L 206 130 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+                <!-- Bottom -->
+                <path d="M 194 370 L 194 405 L 188 410 Q 200 425 212 410 L 206 405 L 206 370 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+                <!-- Right -->
+                <path d="M 320 244 L 355 244 L 360 238 Q 375 250 360 262 L 355 256 L 320 256 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+                <!-- Left -->
+                <path d="M 80 244 L 45 244 L 40 238 Q 25 250 40 262 L 45 256 L 80 256 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+
+                <!-- Diagonals -->
+                <!-- Top-Right -->
+                <g transform="rotate(45 200 250)">
+                  <path d="M 194 130 L 194 95 L 188 90 Q 200 75 212 90 L 206 95 L 206 130 Z" fill="#f43f5e"/>
+                  <path d="M 194 370 L 194 405 L 188 410 Q 200 425 212 410 L 206 405 L 206 370 Z" fill="#f43f5e"/>
+                </g>
+                <!-- Top-Left -->
+                <g transform="rotate(-45 200 250)">
+                  <path d="M 194 130 L 194 95 L 188 90 Q 200 75 212 90 L 206 95 L 206 130 Z" fill="#f43f5e"/>
+                  <path d="M 194 370 L 194 405 L 188 410 Q 200 425 212 410 L 206 405 L 206 370 Z" fill="#f43f5e"/>
+                </g>
+                <!-- Additional angle spikes -->
+                <g transform="rotate(22.5 200 250)">
+                  <path d="M 194 130 L 194 98 L 188 92 Q 200 80 212 92 L 206 98 L 206 130 Z" fill="#fb7185"/>
+                </g>
+                <g transform="rotate(-22.5 200 250)">
+                  <path d="M 194 130 L 194 98 L 188 92 Q 200 80 212 92 L 206 98 L 206 130 Z" fill="#fb7185"/>
+                </g>
+              </g>
+
+              <!-- INNER CAPSID (અંદરનું પ્રોટીન કવચ) -->
+              <g id="part-ev-capsid" class="organ-part" onclick="selectOrgan('ev_capsid')">
+                <circle cx="200" cy="250" r="75" fill="#1e3a8a" stroke="#60a5fa" stroke-width="3" stroke-dasharray="8,4" opacity="0.8"/>
+              </g>
+
+              <!-- RNA GENETIC MATERIAL (કુંતલાકાર આર.એન.એ.) -->
+              <g id="part-ev-rna" class="organ-part" onclick="selectOrgan('ev_rna')">
+                <path d="M 170 215 C 230 200, 230 290, 170 270 C 140 250, 220 220, 210 280 C 185 300, 170 240, 220 245" 
+                      fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+                <!-- Replicase / Enzyme Dots -->
+                <circle cx="225" cy="245" r="5" fill="#f97316"/>
+                <circle cx="165" cy="265" r="4.5" fill="#f97316"/>
+              </g>
+
+              <!-- Visual Labels -->
+              <g class="pointer-events-none text-xs">
+                <line x1="210" y1="85" x2="280" y2="60" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="285" y="64" fill="#fda4af" font-size="12" font-weight="700">સ્પાઇક પ્રોટીન (કાંટા)</text>
+
+                <line x1="315" y1="210" x2="335" y2="190" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="340" y="194" fill="#a7f3d0" font-size="12" font-weight="700">લિપિડ એન્વલપ</text>
+
+                <line x1="200" y1="250" x2="200" y2="310" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="200" y="325" fill="#fde047" font-size="12" font-weight="700" text-anchor="middle">RNA જનીન દ્રવ્ય</text>
+              </g>
+            </svg>
+
+          </div>
+
+          <p class="text-xs text-slate-400 mt-2 text-center">
+            <i class="fa-solid fa-hand-pointer text-cyan-400 animate-bounce"></i> અંગો પર ક્લિક કરો અથવા નીચે આપેલા બટન પસંદ કરો
+          </p>
+
+          <!-- Dynamic Parts Selector Buttons -->
+          <div id="partButtonContainer" class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+            <!-- Filled via JS -->
+          </div>
+
+        </div>
+
+        <!-- Detail Card & Voice Player -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <div id="detailCard" class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-cyan-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span id="organCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/40">પ્રોટીન કવચ</span>
+                <h2 id="organTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">કેપ્સિડ શીર્ષ (Capsid Head)</h2>
+                <h3 id="organTitleEn" class="text-sm font-semibold text-slate-400">Icosahedral Protein Coat</h3>
+              </div>
+              <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-cyan-500/40 transition hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+
+            <div class="mt-5 space-y-4 text-slate-200">
+              <div>
+                <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wide">રચના અને મુખ્ય કાર્ય (Structure & Function):</h4>
+                <p id="organDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                  વાઈરસનું માથું પ્રોટીનના પેટા-એકમો (Capsomeres) નું બનેલું હોય છે. તે અંદર સુરક્ષિત રાખેલા જનીન દ્રવ્ય (DNA અથવા RNA) નું પર્યાવરણથી રક્ષણ કરે છે.
+                </p>
+              </div>
+
+              <div class="p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800">
+                <h4 class="text-xs font-bold text-yellow-300 uppercase tracking-wide flex items-center gap-1.5">
+                  <i class="fa-regular fa-lightbulb"></i> વૈજ્ઞાનિક વિશેષતા:
+                </h4>
+                <p id="organKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                  બેક્ટેરિયોફેજનું શીર્ષ ૨૦ ત્રિકોણીય સપાટીઓ ધરાવતો વિશિષ્ટ <strong>આઇકોસાહેડ્રલ (Icosahedral)</strong> આકાર ધરાવે છે.
+                </p>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800">
+                <span>ઘટક: <strong id="organType" class="text-slate-200">પ્રોટીન (કેપ્સોમીયર)</strong></span>
+                <span>સ્થાન: <strong id="organLoc" class="text-slate-200">ઉપરી ભાગ (શીર્ષ)</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Insight Card -->
+          <div class="bg-gradient-to-r from-cyan-950/40 to-slate-900 border border-cyan-500/30 rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-circle-nodes text-xl"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-cyan-200">વાઈરસ જીવંત છે કે નિર્જીવ?</h4>
+              <p class="text-xs text-cyan-300/80">વાઈરસ યજમાન કોષની બહાર નિર્જીવ સ્ફટિક જેવા હોય છે, પરંતુ કોષમાં પ્રવેશ્યા પછી જ જીવંત બની પ્રજનન કરે છે!</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 2: INFECTION SIMULATION -->
+    <div id="view-infection" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-syringe text-cyan-400"></i> વાઈરસ સંક્રમણ ક્રિયા (Lytic Infection Simulation)
+            </h2>
+            <p class="text-xs text-slate-300">
+              બેક્ટેરિયોફેજ કેવી રીતે બેક્ટેરિયા કોષ સાથે જોડાય છે અને પોતાનું DNA ઇન્જેક્ટ કરે છે તે પગલાંવાર જુઓ!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="advanceInfectionStep()" class="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-slate-950 text-xs md:text-sm font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-cyan-600/30 transition">
+              <i class="fa-solid fa-forward-step"></i> આગળનું પગલું (Next Step)
+            </button>
+            <button onclick="resetInfectionSim()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-semibold rounded-xl">
+              <i class="fa-solid fa-rotate mr-1"></i> ફરી શરૂ કરો
+            </button>
+          </div>
+        </div>
+
+        <!-- Sim Screen -->
+        <div class="relative w-full h-[400px] bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 rounded-2xl border-2 border-slate-800 overflow-hidden select-none flex flex-col justify-between p-6">
+          
+          <!-- Phage Attacker -->
+          <div id="simPhageContainer" class="w-24 mx-auto transition-all duration-700 relative" style="top: 10px;">
+            <svg viewBox="0 0 100 130" class="w-full h-full drop-shadow-[0_0_10px_rgba(56,189,248,0.7)]">
+              <!-- Head -->
+              <polygon points="50,10 75,25 75,55 50,70 25,55 25,25" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+              <!-- DNA inside -->
+              <path id="simPhageDna" d="M 45 25 Q 55 35 45 45 T 55 55" stroke="#f43f5e" stroke-width="3" fill="none"/>
+              <!-- Sheath -->
+              <rect id="simPhageSheath" x="46" y="70" width="8" height="30" fill="#38bdf8" rx="2"/>
+              <!-- Plate -->
+              <rect x="42" y="100" width="16" height="4" fill="#fbbf24"/>
+              <!-- Legs -->
+              <path d="M 42 102 L 20 125 M 58 102 L 80 125" stroke="#38bdf8" stroke-width="2.5"/>
+            </svg>
+          </div>
+
+          <!-- DNA Injection Trail -->
+          <div id="simDnaStream" class="w-1.5 h-0 bg-rose-500 mx-auto transition-all duration-700 rounded-full"></div>
+
+          <!-- Host Bacterium Cell (Bottom) -->
+          <div class="w-full h-32 bg-emerald-950/80 border-t-4 border-emerald-500 rounded-b-xl relative flex flex-col items-center justify-center p-3">
+            <span class="text-xs font-bold text-emerald-300 bg-slate-900/90 px-3 py-1 rounded-full border border-emerald-500/40">
+              યજમાન બેક્ટેરિયમ કોષદીવાલ (Host Cell Wall)
+            </span>
+            <div id="simBacterialDna" class="text-xs text-emerald-400/80 mt-2">બેક્ટેરિયલ જીનોમ સક્રિય</div>
+            <div id="simLysisEffect" class="hidden text-rose-400 font-black text-sm animate-ping">કોષનું વિઘટન (Lysis) 💥</div>
+          </div>
+
+          <!-- Step Info Overlay -->
+          <div class="absolute top-4 left-4 bg-slate-900/90 px-4 py-2.5 rounded-xl border border-slate-700 max-w-sm">
+            <span id="simStepBadge" class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">પગલું ૧/૪</span>
+            <h4 id="simStepTitle" class="text-sm font-bold text-white mt-1">જોડાણ (Attachment)</h4>
+            <p id="simStepDesc" class="text-xs text-slate-300 mt-0.5">વાઈરસ પોતાના પૂંછડીના તંતુઓ વડે યજમાન કોષની સપાટી પર ચોંટે છે.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: VIRUS GUIDE -->
+    <div id="view-info" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <div class="bg-slate-900/90 border border-cyan-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl mb-3">
+              🧬
+            </div>
+            <h3 class="text-lg font-black text-white">જનીન દ્રવ્ય (Genetic Core)</h3>
+            <span class="text-xs text-cyan-400 font-semibold">DNA અથવા RNA (ક્યારેય બંને નહીં)</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              વાઈરસમાં માત્ર એક જ પ્રકારનું ન્યુક્લિક એસિડ હોય છે—કાં તો DNA હોય છે અથવા RNA. આ જનીન દ્રવ્ય વાઈરસના તમામ રોગજનક ગુણો અને પ્રજનનનું સંચાલન કરે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>ઉદાહરણ:</strong> HIV અને કોરોનામાં RNA, પોક્સ વાઈરસમાં DNA.
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-blue-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl mb-3">
+              🛡️
+            </div>
+            <h3 class="text-lg font-black text-white">કેપ્સિડ (Capsid Armor)</h3>
+            <span class="text-xs text-blue-400 font-semibold">પ્રોટીનનું રક્ષણાત્મક આવરણ</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              કેપ્સિડ વાઈરસના જનીન દ્રવ્યને ઘેરીને તેનું ઉત્સેચકો અને ગરમીથી રક્ષણ કરે છે. તે વાઈરસને ચોક્કસ કોષો સાથે જોડાવવા માટે ગ્રાહક (Receptor) પણ પૂરા પાડે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>આકારો:</strong> હેલિકલ (નળાકાર) અથવા આઇકોસાહેડ્રલ (ગોળ).
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-rose-500/40 p-5 rounded-3xl shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl mb-3">
+              👑
+            </div>
+            <h3 class="text-lg font-black text-white">સ્પાઇક્સ અને એન્વલપ</h3>
+            <span class="text-xs text-rose-400 font-semibold">યજમાન કવચ અને પ્રોટીન કાંટા</span>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+              કેટલાક વાઈરસ યજમાન કોષમાંથી બહાર નીકળતી વખતે તેના કોષરસપટલનો ટુકડો લિપિડ આવરણ તરીકે ઓઢી લે છે. તેના પર સ્પાઇક્સ આવેલા હોય છે જે ચાવીની જેમ કોષનું તાળું ખોલે છે.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <strong>મહત્વ:</strong> સાબુના પાણીથી આ લિપિડ પડ તૂટી જતાં વાઈરસ નાશ પામે છે.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl overflow-x-auto">
+        <h3 class="text-lg font-bold text-cyan-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-table-list"></i> બેક્ટેરિયા અને વાઈરસ વચ્ચેનો મુખ્ય તફાવત
+        </h3>
+        <table class="w-full text-left text-xs md:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-cyan-400 font-bold">
+              <th class="py-3 px-4">લક્ષણ (Feature)</th>
+              <th class="py-3 px-4">વાઈરસ (Virus)</th>
+              <th class="py-3 px-4">બેક્ટેરિયા (Bacteria)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-200">
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">કોષીય રચના</td>
+              <td class="py-3 px-4 text-cyan-300">અકોષીય (Non-cellular)</td>
+              <td class="py-3 px-4 text-emerald-300">સંપૂર્ણ એકકોષી જીવ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">કદ (Size)</td>
+              <td class="py-3 px-4">અતિ સૂક્ષ્મ (20 - 400 nm)</td>
+              <td class="py-3 px-4">મોટા (1,000 - 10,000 nm)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">સ્વતંત્ર પ્રજનન</td>
+              <td class="py-3 px-4 text-rose-300">શક્ય નથી (માત્ર યજમાન કોષની અંદર)</td>
+              <td class="py-3 px-4 text-emerald-300">હા, પોતાની મેળે વિભાજન પામે છે</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">એન્ટિબાયોટિક્સની અસર</td>
+              <td class="py-3 px-4 text-rose-400 font-bold">કોઈ અસર થતી નથી ❌</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold">નાશ પામે છે ✔️</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-cyan-400"></i> વાઈરસ જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">સાચા જવાબો પસંદ કરો અને વાઈરસ વિજ્ઞાન ચકાસો!</p>
+          </div>
+          <div class="px-4 py-2 bg-cyan-950/80 border border-cyan-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-cyan-300">0 / 4</div>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-6">
+          <!-- Question 1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૧</span>
+              વાઈરસમાં નીચેનામાંથી કયું જનીન દ્રવ્ય હોઈ શકે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. DNA અને RNA બંને એક સાથે</button>
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. DNA અથવા RNA (કોઈપણ એક)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. માત્ર પ્રોટીન (જનીન દ્રવ્ય હોતું નથી)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. માત્ર ગ્લુકોઝ</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૨</span>
+              બેક્ટેરિયા પર હુમલો કરી તેનો નાશ કરતા વાઈરસને શું કહે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. બેક્ટેરિયોફેજ (Bacteriophage)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. રેટ્રોવાઈરસ</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. રાઇઝોપસ</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 transition">D. પેનિસિલિયમ</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૩</span>
+              વાઈરસના પ્રોટીન કવચને વૈજ્ઞાનિક રીતે શું કહેવાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. કોષદીવાલ</button>
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. કેપ્સિડ (Capsid)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. વેસિકલ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 transition">D. પાયરેનોઇડ</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૪</span>
+              શું સામાન્ય એન્ટિબાયોટિક દવાઓ વાઈરસ સામે કામ કરે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. હા, હંમેશાં કામ કરે</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. ના, વાઈરસ સામે બિલકુલ કામ ન કરે</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. માત્ર રાત્રે કામ કરે</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 transition">D. માત્ર બેક્ટેરિયોફેજ પર કામ કરે</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ટેસ્ટ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-900 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🔬 વાઈરોલોજી (Virology Explorer) - વાઈરસની આણ્વીય રચના</p>
+      <p class="text-cyan-400">ઇન્ટરેક્ટિવ બાયોલોજી લર્નિંગ સાધન</p>
+    </div>
+  </footer>
+
+  <script>
+    // State
+    let audioEnabled = true;
+    let currentModel = 'phage';
+    let currentPartKey = 'ph_capsid';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let speechRate = 0.86;
+    let availableVoices = [];
+    let lastSpokenText = "";
+
+    // Biological Data Definitions for Virus
+    const virusData = {
+      // Bacteriophage Parts
+      ph_capsid: {
+        model: "phage",
+        category: "રક્ષણાત્મક પ્રોટીન આવરણ",
+        titleGu: "કેપ્સિડ શીર્ષ (Capsid Head)",
+        titleEn: "Icosahedral Protein Coat",
+        descGu: "બેક્ટેરિયોફેજનું માથું ૨૦ ત્રિકોણીય સપાટીઓ ધરાવતો વિશિષ્ટ આઇકોસાહેડ્રલ આકાર ધરાવે છે. તે અંદર સુરક્ષિત રાખેલા DNA નું રક્ષણ કરે છે.",
+        fact: "તે કેપ્સોમીયર નામના નાના પ્રોટીન એકમોનું બનેલું અભેદ્ય કવચ છે.",
+        type: "પ્રોટીન કવચ",
+        loc: "ટોચનો શીર્ષ ભાગ",
+        speechText: "કેપ્સિડ શીર્ષ. બેક્ટેરિયોફેજનું માથું પ્રોટીનનું બનેલું હોય છે. તે અંદર રહેલા ડી.એન.એ. નું બાહ્ય વાતાવરણથી રક્ષણ કરે છે."
+      },
+      ph_dna: {
+        model: "phage",
+        category: "જનીન માહિતી કેન્દ્ર",
+        titleGu: "દ્વિ-કુંતલાકાર DNA (dsDNA)",
+        titleEn: "Genomic Material",
+        descGu: "શીર્ષની અંદર અત્યંત દબાણપૂર્વક ગૂંચળું વળીને પેક થયેલું ડબલ-સ્ટ્રેન્ડેડ DNA હોય છે. તે બેક્ટેરિયા કોષ પર કબજો મેળવવાના ગુણો ધરાવે છે.",
+        fact: "વાઈરસનું સમગ્ર જીવનચક્ર અને પ્રજનન આ DNA પર નિર્ભર છે.",
+        type: "ન્યુક્લિક એસિડ",
+        loc: "કેપ્સિડની અંદર",
+        speechText: "ડી.એન.એ. વાઈરસનું જનીન દ્રવ્ય છે. જ્યારે વાઈરસ બેક્ટેરિયા પર હુમલો કરે ત્યારે આ ડી.એન.એ. કોષની અંદર પ્રવેશે છે."
+      },
+      ph_sheath: {
+        model: "phage",
+        category: "ઇન્જેક્શન નળી",
+        titleGu: "સંકોચનશીલ આવરણ (Contractile Sheath)",
+        titleEn: "Tail Sheath",
+        descGu: "નળાકાર પૂંછડી જે સ્પ્રિંગની જેમ સંકોચાઈ શકે છે. સંકોચન થતાં જ અંદર રહેલી સોય જેવી નળી બેક્ટેરિયાની દીવાલને વીંધી નાખે છે.",
+        fact: "આ એક કુદરતી સિરીંજ (Syringe) ની જેમ કાર્ય કરે છે.",
+        type: "સંકોચનશીલ પ્રોટીન",
+        loc: "શીર્ષ અને તકતી વચ્ચે",
+        speechText: "સંકોચનશીલ આવરણ. આ એક સ્પ્રિંગ જેવી નળી છે. તે સંકોચાઈને વાઈરસના ડી.એન.એ. ને સિરીંજની જેમ બેક્ટેરિયામાં ઇન્જેક્ટ કરે છે."
+      },
+      ph_collar: {
+        model: "phage",
+        category: "જોડાણ ગ્રીવા",
+        titleGu: "ગ્રીવા અને કોલર (Neck / Collar)",
+        titleEn: "Connecting Collar",
+        descGu: "શીર્ષ અને પૂંછડીના આવરણ વચ્ચેનો સાંધો છે. તે બીજા પ્રોટીન તંતુઓ સાથે જોડાઈને માળખાને સ્થિરતા આપે છે.",
+        fact: "તે DNA ના સુરક્ષિત વહન માટે નિયમનકારી દરવાજા જેવું કામ કરે છે.",
+        type: "જોડાણ અંગ",
+        loc: "શીર્ષના પાયા પર",
+        speechText: "કોલર અને ગ્રીવા. તે વાઈરસના માથા અને પૂંછડી વચ્ચેનો મજબૂત સાંધો છે."
+      },
+      ph_baseplate: {
+        model: "phage",
+        category: "લંગર તકતી",
+        titleGu: "તલ તકતી (Base Plate)",
+        titleEn: "Hexagonal Baseplate",
+        descGu: "ષટ્કોણીય તકતી જેના પર પૂંછડીના તંતુઓ જોડાયેલા હોય છે. તેમાં બેક્ટેરિયાની દીવાલ ઓગાળવા માટે લાયસોઝાઇમ ઉત્સેચકો હોય છે.",
+        fact: "તે દીવાલમાં સૂક્ષ્મ કાણું પાડવાનું કેન્દ્રબિંદુ છે.",
+        type: "ઉત્સેચક તકતી",
+        loc: "પૂંછડીના તળિયે",
+        speechText: "તલ તકતી. પૂંછડીના તળિયે આવેલી આ તકતી બેક્ટેરિયાની દીવાલ ઓગાળવા માટે ઉત્સેચકો ધરાવે છે."
+      },
+      ph_fibers: {
+        model: "phage",
+        category: "ગ્રાહક શોધક પગ",
+        titleGu: "પૂંછડીના તંતુઓ (Tail Fibers)",
+        titleEn: "Receptor Recognition Fibers",
+        descGu: "કરોળિયા જેવા ૬ પાતળા તંતુઓ જે બેક્ટેરિયાની સપાટી પર ચોક્કસ ગ્રાહકો (Receptors) ઓળખીને વાઈરસને ચોંટાડી રાખે છે.",
+        fact: "તંતુઓ જોડાતા જ વાઈરસને સંકેત મળે છે કે DNA ઇન્જેક્ટ કરવાનો સમય થઈ ગયો છે.",
+        type: "ગ્રાહક તંતુ",
+        loc: "તલ તકતીથી બહાર",
+        speechText: "પૂંછડીના તંતુઓ. આ કરોળિયા જેવા પગ બેક્ટેરિયાની સપાટી ઓળખીને વાઈરસને મજબૂતીથી ચોંટાડી રાખે છે."
+      },
+
+      // Enveloped Virus Parts
+      ev_spikes: {
+        model: "enveloped",
+        category: "ચાવીરૂપ ગ્રાહક પ્રોટીન",
+        titleGu: "સ્પાઇક ગ્લાયકોપ્રોટીન (Spike Proteins)",
+        titleEn: "Surface Spikes (S-protein)",
+        descGu: "સપાટી પરથી બહાર નીકળતા ક્રાઉન (મૂગટ) જેવા કાંટા. તે માનવ કોષોના ACE2 જેવા ગ્રાહકો સાથે ચાવી અને તાળાની જેમ જોડાઈ જાય છે.",
+        fact: "મોટાભાગની રસીઓ (Vaccines) આ સ્પાઇક પ્રોટીનને નિશાન બનાવીને તૈયાર કરવામાં આવે છે.",
+        type: "ગ્લાયકોપ્રોટીન",
+        loc: "સૌથી બહારની સપાટી",
+        speechText: "સ્પાઇક પ્રોટીન. સપાટી પર આવેલા આ કાંટા ચાવીની જેમ આપણા કોષોનું તાળું ખોલીને વાઈરસને કોષમાં ઘુસાડે છે."
+      },
+      ev_envelope: {
+        model: "enveloped",
+        category: "લિપિડ પડ",
+        titleGu: "લિપિડ આવરણ (Lipid Bilayer Envelope)",
+        titleEn: "Host-derived Lipid Membrane",
+        descGu: "ચરબી (Fat/Lipid) નું બનેલું રક્ષણાત્મક પડ જે વાઈરસે અગાઉના યજમાન કોષમાંથી ચોરી લીધું હોય છે.",
+        fact: "સાબુ ચરબીને ઓગાળી નાખતો હોવાથી ૨૦ સેકન્ડ સાબુથી હાથ ધોવાથી આ પડ તૂટી જાય છે અને વાઈરસ નિષ્ક્રિય બને છે.",
+        type: "ચરબી/લિપિડ પડ",
+        loc: "બાહ્ય કવચ",
+        speechText: "લિપિડ આવરણ. ચરબીનું બનેલું આ પડ સાબુના પાણીથી સરળતાથી તૂટી જાય છે, જેથી વાઈરસ મરી જાય છે."
+      },
+      ev_capsid: {
+        model: "enveloped",
+        category: "આંતરિક કવચ",
+        titleGu: "પ્રોટીન કેપ્સિડ (Nucleocapsid)",
+        titleEn: "Protective Protein Core",
+        descGu: "લિપિડ પડની અંદર આવેલું ગોળાકાર પ્રોટીન માળખું જે RNA સાથે જોડાયેલું રહે છે.",
+        fact: "તે ન્યુક્લિક એસિડને સ્થિરતા આપે છે.",
+        type: "પ્રોટીન આવરણ",
+        loc: "મધ્ય ભાગ",
+        speechText: "ન્યુક્લિયોકેપ્સિડ. અંદર આવેલું પ્રોટીન કવચ જે આર.એન.એ. ને સુરક્ષિત પકડી રાખે છે."
+      },
+      ev_rna: {
+        model: "enveloped",
+        category: "જનીન સંકેત",
+        titleGu: "RNA જીનોમ (Single-Stranded RNA)",
+        titleEn: "Positive-Sense ssRNA",
+        descGu: "કુંતલાકાર સિંગલ-સ્ટ્રેન્ડેડ RNA. તે કોષમાં પ્રવેશતાં જ કોષના રિબોઝોમને પોતાની ઝેરોક્ષ નકલો બનાવવાનો હુકમ આપે છે.",
+        fact: "RNA વાઈરસમાં ખૂબ ઝડપથી ઉત્પરિવર્તન (Mutation) થાય છે, જેના લીધે નવા વેરિઅન્ટ્સ બને છે.",
+        type: "ન્યુક્લિક એસિડ (RNA)",
+        loc: "કેન્દ્ર ભાગ",
+        speechText: "આર.એન.એ. જીનોમ. વાઈરસનું જનીન દ્રવ્ય છે જે આપણા કોષોની ફેક્ટરીનો ઉપયોગ કરીને પોતાની લાખો નવી નકલો બનાવી લે છે."
+      }
+    };
+
+    // Voice Initialization
+    function initVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceLabel();
+        window.speechSynthesis.onvoiceschanged = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+          updateVoiceLabel();
+        };
+      }
+    }
+
+    function updateVoiceLabel() {
+      const label = document.getElementById('activeVoiceLabel');
+      if (!label) return;
+      const guVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      if (guVoice) {
+        label.innerText = `ગુજરાતી અવાજ (${guVoice.name.split(' ')[0]})`;
+        label.className = "text-cyan-300 font-semibold bg-cyan-950 px-2 py-0.5 rounded border border-cyan-600/50";
+      } else if (hiVoice) {
+        label.innerText = `ભારતીય વાણી (${hiVoice.name.split(' ')[0]})`;
+        label.className = "text-sky-300 font-semibold bg-sky-950 px-2 py-0.5 rounded border border-sky-600/50";
+      } else {
+        label.innerText = "પ્રમાણિત ઓડિયો સિસ્ટમ";
+      }
+    }
+
+    function playBeep(freq = 440, type = 'sine', duration = 0.12) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!audioEnabled || !('speechSynthesis' in window)) return;
+
+      lastSpokenText = text;
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/[\(\)\[\]\/\\_]/g, ' ').replace(/\s+/g, ' ').trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      const gujVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      const inVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else if (inVoice) {
+        utterance.voice = inVoice;
+        utterance.lang = inVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceSpeed(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200";
+      });
+      btn.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow";
+      playBeep(520, 'sine', 0.08);
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    function replayCurrentVoice() {
+      if (lastSpokenText) speakText(lastSpokenText);
+      else speakCurrentPart();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchVirusModel(model) {
+      currentModel = model;
+      playBeep(480, 'sine', 0.08);
+
+      document.querySelectorAll('.virus-select-btn').forEach(b => {
+        b.className = "virus-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+      const activeBtn = document.getElementById('modelBtn-' + model);
+      if (activeBtn) {
+        activeBtn.className = "virus-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-cyan-600 text-slate-950 shadow";
+      }
+
+      document.getElementById('svg-phage').classList.add('hidden');
+      document.getElementById('svg-enveloped').classList.add('hidden');
+
+      const titleEl = document.getElementById('diagramTitle');
+      let defaultPart = '';
+
+      if (model === 'phage') {
+        document.getElementById('svg-phage').classList.remove('hidden');
+        titleEl.innerText = "બેક્ટેરિયોફેજ (Bacteriophage) રચના";
+        defaultPart = 'ph_capsid';
+      } else {
+        document.getElementById('svg-enveloped').classList.remove('hidden');
+        titleEl.innerText = "ગોળાકાર વાઈરસ (Enveloped Virus / Spikes)";
+        defaultPart = 'ev_spikes';
+      }
+
+      populatePartButtons(model);
+      selectOrgan(defaultPart);
+    }
+
+    function populatePartButtons(model) {
+      const container = document.getElementById('partButtonContainer');
+      container.innerHTML = '';
+
+      const parts = Object.keys(virusData).filter(k => virusData[k].model === model);
+      parts.forEach(pKey => {
+        const item = virusData[pKey];
+        const btn = document.createElement('button');
+        btn.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+        btn.innerText = item.titleGu.split(' ')[0];
+        btn.onclick = () => selectOrgan(pKey);
+        btn.id = 'pill-' + pKey;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOrgan(key) {
+      const data = virusData[key];
+      if (!data) return;
+      currentPartKey = key;
+
+      playBeep(540, 'triangle', 0.1);
+
+      document.querySelectorAll('.organ-part').forEach(el => el.classList.remove('active-part'));
+      const activeSvgPart = document.getElementById('part-' + key.replace('_', '-'));
+      if (activeSvgPart) activeSvgPart.classList.add('active-part');
+
+      document.querySelectorAll('.btn-part').forEach(b => {
+        b.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+      });
+      const activePill = document.getElementById('pill-' + key);
+      if (activePill) {
+        activePill.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-slate-950 border border-cyan-400 shadow";
+      }
+
+      document.getElementById('organCategory').innerText = data.category;
+      document.getElementById('organTitleGu').innerText = data.titleGu;
+      document.getElementById('organTitleEn').innerText = data.titleEn;
+      document.getElementById('organDescGu').innerText = data.descGu;
+      document.getElementById('organKeyFact').innerText = data.fact;
+      document.getElementById('organType').innerText = data.type;
+      document.getElementById('organLoc').innerText = data.loc;
+
+      speakText(data.speechText);
+    }
+
+    function resetAnatomySelection() {
+      if (currentModel === 'phage') selectOrgan('ph_capsid');
+      else selectOrgan('ev_spikes');
+    }
+
+    function speakCurrentPart() {
+      const data = virusData[currentPartKey];
+      if (data) speakText(data.speechText);
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! વાઈરસ એ સૂક્ષ્મ અને અકોષીય રચના છે. તે પ્રોટીન કવચ અને ન્યુક્લિક એસિડના બનેલા હોય છે. જ્યાં સુધી તેઓ યજમાન કોષમાં ન પ્રવેશે, ત્યાં સુધી તેઓ નિર્જીવ સ્ફટિક જેવા હોય છે.");
+    }
+
+    function switchTab(tabId) {
+      playBeep(450, 'sine', 0.08);
+      const views = ['anatomy', 'infection', 'info', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-cyan-600 text-slate-950 shadow-lg shadow-cyan-600/30";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
+      });
+    }
+
+    // INFECTION SIMULATION LOGIC
+    let infectionStep = 1;
+    const simSteps = [
+      {
+        badge: "પગલું ૧/૪",
+        title: "જોડાણ (Attachment)",
+        desc: "વાઈરસ પૂંછડીના તંતુઓ વડે બેક્ટેરિયાની સપાટી પર ચોક્કસ ગ્રાહકો સાથે જોડાઈ જાય છે.",
+        speech: "પ્રથમ પગલું: જોડાણ. વાઈરસ પોતાના તંતુઓ વડે બેક્ટેરિયાની સપાટી પર બેસે છે.",
+        topPos: 20,
+        sheathHeight: 30,
+        dnaInjected: false,
+        lysis: false
+      },
+      {
+        badge: "પગલું ૨/૪",
+        title: "પ્રવેશ અને સંકોચન (Penetration)",
+        desc: "પૂંછડીનું આવરણ સ્પ્રિંગની જેમ સંકોચાય છે અને આંતરિક નળી બેક્ટેરિયાની કોષદીવાલને વીંધી નાખે છે.",
+        speech: "બીજું પગલું: સંકોચન. પૂંછડીનું આવરણ દબાય છે અને સોય દીવાલમાં પ્રવેશે છે.",
+        topPos: 110,
+        sheathHeight: 18,
+        dnaInjected: false,
+        lysis: false
+      },
+      {
+        badge: "પગલું ૩/૪",
+        title: "DNA ઇન્જેક્શન (DNA Injection)",
+        desc: "વાઈરસનું પોતાનું DNA સિરીંજની જેમ સીધું બેક્ટેરિયાના કોષરસમાં દાખલ થાય છે. વાઈરસનું પ્રોટીન કવચ બહાર જ રહી જાય છે જેને 'ગોસ્ટ' કહેવાય છે.",
+        speech: "ત્રીજું પગલું: ડી.એન.એ. ઇન્જેક્શન. વાઈરસનું ડી.એન.એ. કોષની અંદર પ્રવેશી જાય છે.",
+        topPos: 110,
+        sheathHeight: 18,
+        dnaInjected: true,
+        lysis: false
+      },
+      {
+        badge: "પગલું ૪/૪",
+        title: "નવા વાઈરસ સર્જન અને કોષ વિઘટન (Lysis)",
+        desc: "બેક્ટેરિયાની અંદર સેંકડો નવા વાઈરસ બની જાય છે અને છેવટે બેક્ટેરિયાનો કોષ ફાટી જતાં તમામ નવા વાઈરસ મુક્ત થાય છે!",
+        speech: "ચોથું પગલું: કોષ વિઘટન. નવા બનેલા વાઈરસ બેક્ટેરિયાને ફોડીને બહાર આવી જાય છે.",
+        topPos: 110,
+        sheathHeight: 18,
+        dnaInjected: true,
+        lysis: true
+      }
+    ];
+
+    function advanceInfectionStep() {
+      infectionStep = (infectionStep % 4) + 1;
+      renderSimStep();
+    }
+
+    function renderSimStep() {
+      const step = simSteps[infectionStep - 1];
+      playBeep(480 + infectionStep * 60, 'sine', 0.15);
+
+      document.getElementById('simStepBadge').innerText = step.badge;
+      document.getElementById('simStepTitle').innerText = step.title;
+      document.getElementById('simStepDesc').innerText = step.desc;
+
+      const phage = document.getElementById('simPhageContainer');
+      const sheath = document.getElementById('simPhageSheath');
+      const stream = document.getElementById('simDnaStream');
+      const lysis = document.getElementById('simLysisEffect');
+
+      phage.style.top = step.topPos + 'px';
+      sheath.setAttribute('height', step.sheathHeight);
+
+      if (step.dnaInjected) {
+        stream.style.height = '60px';
+        document.getElementById('simBacterialDna').innerText = "વાઈરસ DNA દ્વારા બેક્ટેરિયા પર નિયંત્રણ!";
+        document.getElementById('simBacterialDna').className = "text-xs text-rose-400 font-bold mt-2 animate-pulse";
+      } else {
+        stream.style.height = '0px';
+        document.getElementById('simBacterialDna').innerText = "બેક્ટેરિયલ જીનોમ સક્રિય";
+        document.getElementById('simBacterialDna').className = "text-xs text-emerald-400/80 mt-2";
+      }
+
+      if (step.lysis) {
+        lysis.classList.remove('hidden');
+        triggerConfetti();
+      } else {
+        lysis.classList.add('hidden');
+      }
+
+      speakText(step.speech);
+    }
+
+    function resetInfectionSim() {
+      infectionStep = 1;
+      renderSimStep();
+    }
+
+    // QUIZ LOGIC
+    function checkAnswer(btn, isCorrect, qId) {
+      if (answeredQuestions.has(qId)) return;
+      answeredQuestions.add(qId);
+
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-800');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-900');
+        btn.classList.add('bg-cyan-600', 'text-slate-950', 'font-bold', 'ring-2', 'ring-cyan-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખૂબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-900');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ જુઓ.");
+
+        parent.querySelectorAll('.quiz-opt').forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-cyan-900', 'text-cyan-200', 'border-cyan-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયત્ન કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      switchVirusModel('phage');
+    });
+  </script>
+</body>
+</html>

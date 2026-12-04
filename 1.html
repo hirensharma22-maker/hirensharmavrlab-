@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ક્લેમીડોમોનાસ - ઇન્ટરેક્ટિવ સજીવ વિજ્ઞાન (Chlamydomonas Explorer)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+    
+    /* Interactive organism highlights */
+    .organ-part {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .organ-part:hover {
+      filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.9));
+      opacity: 0.9;
+    }
+    .organ-part.active-part {
+      filter: drop-shadow(0 0 15px #facc15) brightness(1.25);
+      stroke: #facc15 !important;
+      stroke-width: 3.5px !important;
+    }
+
+    /* Wave and swimming animations */
+    @keyframes breastStrokeLeft {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-25deg) skewX(-10deg); }
+      70% { transform: rotate(20deg) skewX(12deg); }
+    }
+    @keyframes breastStrokeRight {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(25deg) skewX(10deg); }
+      70% { transform: rotate(-20deg) skewX(-12deg); }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+
+    .flagella-left {
+      transform-origin: 190px 115px;
+      animation: breastStrokeLeft 1.4s ease-in-out infinite;
+    }
+    .flagella-right {
+      transform-origin: 210px 115px;
+      animation: breastStrokeRight 1.4s ease-in-out infinite;
+    }
+    .body-floating {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+    .sun-pulse {
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <header class="bg-gradient-to-r from-emerald-800 via-teal-900 to-indigo-900 border-b border-emerald-600/30 sticky top-0 z-50 shadow-xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-300/40">
+          <i class="fa-solid fa-microscope text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            ક્લેમીડોમોનાસ 
+            <span class="text-xs md:text-sm font-semibold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/40">Chlamydomonas</span>
+          </h1>
+          <p class="text-xs text-emerald-200/90 font-medium">એકકોષી હરિત લીલ (Unicellular Green Algae) - સચિત્ર માર્ગદર્શિકા</p>
+        </div>
+      </div>
+
+      <!-- Audio & Voice Control Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3 py-2 bg-emerald-700/60 hover:bg-emerald-600 border border-emerald-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-600/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+
+    <!-- Mode Selector Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-800/80 p-2 rounded-2xl border border-slate-700">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('anatomy')" id="tabBtn-anatomy" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-emerald-600 text-white shadow-lg shadow-emerald-700/40">
+          <i class="fa-solid fa-atom"></i> આંતરિક રચના (Anatomy Explorer)
+        </button>
+        <button onclick="switchTab('swimming')" id="tabBtn-swimming" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300">
+          <i class="fa-solid fa-water"></i> તરવાની ગતિ (Live Swimming Sim)
+        </button>
+        <button onclick="switchTab('info')" id="tabBtn-info" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300">
+          <i class="fa-solid fa-book-open"></i> મુખ્ય વિગતો (Guide & Biology)
+        </button>
+        <button onclick="switchTab('quiz')" id="tabBtn-quiz" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300">
+          <i class="fa-solid fa-circle-question"></i> પ્રશ્નોત્તરી (Quiz)
+        </button>
+      </div>
+      <div class="text-xs text-emerald-400/90 font-medium px-2 py-1 bg-emerald-950/40 rounded-lg border border-emerald-800 hidden lg:block">
+        💡 કોઈપણ ભાગ પર ક્લિક કરો અથવા અવાજ બટન દબાવો!
+      </div>
+    </div>
+
+    <!-- TAB 1: ANATOMY EXPLORER -->
+    <div id="view-anatomy" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Interactive SVG Illustration Column -->
+      <div class="lg:col-span-7 bg-gradient-to-b from-slate-800/90 to-slate-900 border border-slate-700 rounded-3xl p-4 md:p-6 shadow-2xl relative overflow-hidden flex flex-col items-center">
+        
+        <!-- Top Toolbar on Diagram -->
+        <div class="w-full flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">સંપૂર્ણ ઇન્ટરેક્ટિવ રેખાચિત્ર</span>
+          </div>
+          <button onclick="resetAnatomySelection()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-700/50 hover:bg-slate-700">
+            <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+          </button>
+        </div>
+
+        <!-- SVG Container -->
+        <div class="relative w-full max-w-[420px] aspect-[4/5] flex items-center justify-center body-floating">
+          
+          <svg viewBox="0 0 400 500" class="w-full h-full select-none" id="chlamySvg">
+            <defs>
+              <!-- Cell wall gradient -->
+              <linearGradient id="wallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4ade80" />
+                <stop offset="100%" stop-color="#15803d" />
+              </linearGradient>
+
+              <!-- Chloroplast Cup Gradient -->
+              <linearGradient id="cupGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#22c55e" />
+                <stop offset="70%" stop-color="#16a34a" />
+                <stop offset="100%" stop-color="#14532d" />
+              </linearGradient>
+
+              <!-- Nucleus Gradient -->
+              <radialGradient id="nucGrad" cx="40%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#cbd5e1" />
+                <stop offset="60%" stop-color="#94a3b8" />
+                <stop offset="100%" stop-color="#475569" />
+              </radialGradient>
+
+              <!-- Pyrenoid Core Gradient -->
+              <radialGradient id="pyrGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="70%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#a16207" />
+              </radialGradient>
+            </defs>
+
+            <!-- 1. FLAGELLA (કશાઓ) -->
+            <!-- Left Flagellum -->
+            <g id="part-flagella-left" class="organ-part flagella-left" onclick="selectOrgan('flagella')">
+              <path d="M 190 120 C 160 70, 90 40, 75 10 C 65 3, 50 15, 60 25 C 80 55, 150 85, 185 125 Z" 
+                    fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>
+            </g>
+            <!-- Right Flagellum -->
+            <g id="part-flagella-right" class="organ-part flagella-right" onclick="selectOrgan('flagella')">
+              <path d="M 210 120 C 240 70, 310 40, 325 10 C 335 3, 350 15, 340 25 C 320 55, 250 85, 215 125 Z" 
+                    fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/>
+            </g>
+
+            <!-- 2. CELL WALL / કોષદીવાલ (Outer Membrane & Shape) -->
+            <g id="part-cellwall" class="organ-part" onclick="selectOrgan('cellwall')">
+              <!-- Papilla / શંકુ આકારનો ટોચ ભાગ -->
+              <path d="M 192 120 L 200 110 L 208 120 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+              <!-- Oval pear-shaped body -->
+              <path d="M 200 118 C 290 125, 335 230, 330 330 C 325 435, 275 480, 200 480 C 125 480, 75 435, 70 330 C 65 230, 110 125, 200 118 Z"
+                    fill="#064e3b" stroke="url(#wallGrad)" stroke-width="6" opacity="0.95"/>
+            </g>
+
+            <!-- 3. CYTOPLASM / કોષરસ (Inner Fluid) -->
+            <path id="part-cytoplasm" class="organ-part" onclick="selectOrgan('cytoplasm')"
+                  d="M 200 128 C 280 135, 320 235, 315 325 C 310 420, 265 465, 200 465 C 135 465, 90 420, 85 325 C 80 235, 120 135, 200 128 Z"
+                  fill="#065f46" opacity="0.6"/>
+
+            <!-- 4. CHLOROPLAST / પ્યાલા આકારનું હરિતકણ (Cup-shaped Chloroplast) -->
+            <g id="part-chloroplast" class="organ-part" onclick="selectOrgan('chloroplast')">
+              <!-- Giant Cup shape -->
+              <path d="M 105 210 C 95 280, 110 450, 200 455 C 290 450, 305 280, 295 210 C 275 295, 260 375, 200 375 C 140 375, 125 295, 105 210 Z"
+                    fill="url(#cupGrad)" stroke="#16a34a" stroke-width="2"/>
+              <!-- Subtle thylakoid line details -->
+              <path d="M 120 330 Q 200 420 280 330" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="4,4" opacity="0.5"/>
+            </g>
+
+            <!-- 5. PYRENOID & STARCH SHEATH / પાયરેનોઇડ અને સ્ટાર્ચ કણો -->
+            <g id="part-pyrenoid" class="organ-part" onclick="selectOrgan('pyrenoid')">
+              <!-- Starch Platelets around core -->
+              <circle cx="200" cy="415" r="30" fill="#fef08a" stroke="#ca8a04" stroke-width="2" stroke-dasharray="8,4" opacity="0.85"/>
+              <!-- Protein Core -->
+              <circle cx="200" cy="415" r="18" fill="url(#pyrGrad)" stroke="#854d0e" stroke-width="2"/>
+              <text x="200" y="420" text-anchor="middle" font-size="11" font-weight="bold" fill="#713f12">P</text>
+            </g>
+
+            <!-- 6. NUCLEUS / કોષકેન્દ્ર (Located in chloroplast cavity) -->
+            <g id="part-nucleus" class="organ-part" onclick="selectOrgan('nucleus')">
+              <circle cx="200" cy="275" r="34" fill="url(#nucGrad)" stroke="#64748b" stroke-width="2.5"/>
+              <!-- Nucleolus (કોષકેન્દ્રિકા) -->
+              <circle cx="195" cy="270" r="11" fill="#334155"/>
+              <!-- Chromatin fibers indication -->
+              <circle cx="205" cy="282" r="4" fill="#64748b" opacity="0.7"/>
+            </g>
+
+            <!-- 7. CONTRACTILE VACUOLES / સંકોચનશીલ રસધાનીઓ (At flagella base) -->
+            <g id="part-vacuole" class="organ-part" onclick="selectOrgan('vacuole')">
+              <circle cx="180" cy="155" r="10" fill="#38bdf8" stroke="#bae6fd" stroke-width="2" opacity="0.9"/>
+              <circle cx="220" cy="155" r="10" fill="#38bdf8" stroke="#bae6fd" stroke-width="2" opacity="0.9"/>
+              <circle cx="177" cy="153" r="3" fill="#ffffff" opacity="0.8"/>
+              <circle cx="217" cy="153" r="3" fill="#ffffff" opacity="0.8"/>
+            </g>
+
+            <!-- 8. EYE SPOT (STIGMA) / દ્રષ્ટિ બિંદુ અથવા ચક્ષુબિંદુ -->
+            <g id="part-eyespot" class="organ-part" onclick="selectOrgan('eyespot')">
+              <ellipse cx="120" cy="210" rx="9" ry="14" fill="#ef4444" stroke="#fca5a5" stroke-width="2.5" transform="rotate(-15 120 210)"/>
+              <circle cx="118" cy="207" r="3" fill="#fef08a"/>
+            </g>
+
+            <!-- Anatomical Pointer Labels -->
+            <!-- Flagella tag -->
+            <g class="pointer-events-none text-xs">
+              <line x1="280" y1="50" x2="330" y2="40" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="335" y="42" fill="#7dd3fc" font-size="12" font-weight="700">કશા (Flagella)</text>
+              
+              <!-- Eye Spot tag -->
+              <line x1="110" y1="210" x2="45" y2="200" stroke="#f87171" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="5" y="200" fill="#fca5a5" font-size="12" font-weight="700">દ્રષ્ટિ બિંદુ</text>
+
+              <!-- Chloroplast tag -->
+              <line x1="295" y1="270" x2="335" y2="280" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="340" y="285" fill="#86efac" font-size="12" font-weight="700">હરિતકણ</text>
+
+              <!-- Pyrenoid tag -->
+              <line x1="200" y1="448" x2="200" y2="480" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="200" y="495" fill="#fde047" font-size="12" font-weight="700" text-anchor="middle">પાયરેનોઇડ</text>
+            </g>
+          </svg>
+
+        </div>
+
+        <p class="text-xs text-slate-400 mt-2 text-center">
+          <i class="fa-solid fa-hand-pointer text-emerald-400 animate-bounce"></i> ચિત્રના કોઈપણ અંગ પર ક્લિક કરો અથવા નીચે આપેલા બટન દબાવો
+        </p>
+
+        <!-- Quick selection buttons pills -->
+        <div class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+          <button onclick="selectOrgan('flagella')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-950/60 hover:bg-sky-900 border border-sky-600/40 text-sky-300">કશા (Flagella)</button>
+          <button onclick="selectOrgan('eyespot')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-950/60 hover:bg-red-900 border border-red-600/40 text-red-300">દ્રષ્ટિ બિંદુ (Stigma)</button>
+          <button onclick="selectOrgan('chloroplast')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-300">પ્યાલા આકારનું હરિતકણ</button>
+          <button onclick="selectOrgan('nucleus')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/60 hover:bg-slate-700 border border-slate-500/40 text-slate-200">કોષકેન્દ્ર (Nucleus)</button>
+          <button onclick="selectOrgan('pyrenoid')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-950/60 hover:bg-amber-900 border border-amber-600/40 text-amber-300">પાયરેનોઇડ (Pyrenoid)</button>
+          <button onclick="selectOrgan('vacuole')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-600/40 text-cyan-300">સંકોચનશીલ રસધાની</button>
+          <button onclick="selectOrgan('cellwall')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-green-950/60 hover:bg-green-900 border border-green-600/40 text-green-300">કોષદીવાલ (Cell Wall)</button>
+        </div>
+      </div>
+
+      <!-- Detail Card & Gujarati Voice Player Column -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <!-- Active Part Info Card -->
+        <div id="detailCard" class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-emerald-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span id="organCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-500/40">ચલન અંગ</span>
+              <h2 id="organTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">કશા (Flagella)</h2>
+              <h3 id="organTitleEn" class="text-sm font-semibold text-slate-400">Two equal whip-like flagella</h3>
+            </div>
+            <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+
+          <div class="mt-5 space-y-4 text-slate-200">
+            <div>
+              <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wide">મુખ્ય કાર્ય અને રચના (Function):</h4>
+              <p id="organDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                ક્લેમીડોમોનાસના અગ્ર છેડે બે સમાન લંબાઈની ચાબુક જેવી કશાઓ આવેલી હોય છે. તે પાણીમાં સ્વિમિંગ (સ્તન્યપાન શૈલી જેવી ગતિ) દ્વારા આગળ તરવામાં મદદ કરે છે.
+              </p>
+            </div>
+
+            <div class="p-3.5 bg-slate-900/80 rounded-2xl border border-slate-700/60">
+              <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-regular fa-lightbulb"></i> મહત્વની વૈજ્ઞાનિક નોંધ:
+              </h4>
+              <p id="organKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                તે 9+2 માઇક્રોટ્યુબ્યુલ રચના ધરાવે છે. કશાના તાલબદ્ધ હલનચલનથી કોષ પ્રકાશ તરફ અથવા પ્રકાશથી દૂર તરી શકે છે.
+              </p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-700/60">
+              <span>સ્થાન: <strong id="organLocation" class="text-slate-200">અગ્ર ભાગ (Anterior end)</strong></span>
+              <span>સંખ્યા: <strong id="organCount" class="text-slate-200">૨ (જોડીમાં)</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Facts Banner -->
+        <div class="bg-gradient-to-r from-blue-950/60 to-indigo-950/60 border border-blue-700/40 rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-dna text-xl"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-blue-200">મોડેલ ઓર્ગેનિઝમ (Model Organism)</h4>
+            <p class="text-xs text-blue-300/80">ક્લેમીડોમોનાસનો ઉપયોગ પ્રકાશસંશ્લેષણ, કશા ગતિશીલતા અને આનુવંશિકતાના પ્રયોગો માટે વિશ્વભરની પ્રયોગશાળાઓમાં થાય છે.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: SWIMMING & PHOTOTAXIS SIMULATION -->
+    <div id="view-swimming" class="hidden space-y-4">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-sun text-yellow-400"></i> પ્રકાશાનુવર્તન સિમ્યુલેશન (Phototaxis & Swimming)
+            </h2>
+            <p class="text-xs text-slate-300">
+              સૂર્યપ્રકાશ (બલ્બ) ને સ્ક્રીન પર ખસેડો (ક્લિક કરો અથવા ડ્રેગ કરો). ક્લેમીડોમોનાસ તેના દ્રષ્ટિ બિંદુથી પ્રકાશ ઓળખીને કશા વડે તે તરફ તરશે!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="speakSimHelp()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs font-semibold rounded-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high text-yellow-300"></i> સમજાવો
+            </button>
+            <button onclick="resetSim()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold rounded-lg">
+              <i class="fa-solid fa-rotate mr-1"></i> ફરી શરૂ કરો
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Water Pond Canvas Area -->
+        <div id="pondContainer" class="relative w-full h-[420px] bg-gradient-to-b from-sky-950 via-teal-950 to-slate-950 rounded-2xl border-2 border-teal-500/40 overflow-hidden cursor-crosshair select-none">
+          
+          <!-- Water ripple waves decorative -->
+          <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px]"></div>
+          
+          <!-- Draggable Light Source (The Sun / Lamp) -->
+          <div id="lightSource" class="absolute w-14 h-14 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center cursor-grab active:cursor-grabbing z-20" style="left: 75%; top: 25%;">
+            <div class="absolute inset-0 bg-yellow-400 rounded-full blur-xl sun-pulse"></div>
+            <div class="relative w-12 h-12 bg-gradient-to-tr from-amber-400 to-yellow-200 rounded-full border-2 border-yellow-100 shadow-xl flex items-center justify-center text-slate-900 text-xl font-bold">
+              <i class="fa-solid fa-sun text-amber-600"></i>
+            </div>
+            <span class="absolute -bottom-6 text-[11px] font-bold bg-black/70 px-2 py-0.5 rounded text-yellow-200 whitespace-nowrap">પ્રકાશ સ્ત્રોત</span>
+          </div>
+
+          <!-- Swimming Chlamydomonas Agent -->
+          <div id="swimmerAgent" class="absolute w-20 h-28 -translate-x-1/2 -translate-y-1/2 transition-transform duration-100 ease-out z-10" style="left: 30%; top: 65%;">
+            
+            <svg viewBox="0 0 100 140" class="w-full h-full drop-shadow-[0_0_12px_rgba(34,197,94,0.6)]">
+              <!-- Animated Flagella on the swimmer -->
+              <path id="simFlagellaL" d="M 45 35 C 30 15, 10 10, 5 0" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+              <path id="simFlagellaR" d="M 55 35 C 70 15, 90 10, 95 0" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+              
+              <!-- Oval Cell Body -->
+              <ellipse cx="50" cy="80" rx="30" ry="45" fill="#15803d" stroke="#4ade80" stroke-width="2.5"/>
+              <!-- Cup chloroplast inside -->
+              <path d="M 28 65 C 25 100, 35 120, 50 120 C 65 120, 75 100, 72 65 C 68 85, 32 85, 28 65 Z" fill="#22c55e"/>
+              <!-- Nucleus -->
+              <circle cx="50" cy="72" r="10" fill="#94a3b8"/>
+              <!-- Eye spot (Red) pointing forward -->
+              <circle cx="34" cy="62" r="4.5" fill="#ef4444"/>
+              <!-- Contractile Vacuoles -->
+              <circle cx="43" cy="42" r="3.5" fill="#bae6fd"/>
+              <circle cx="57" cy="42" r="3.5" fill="#bae6fd"/>
+            </svg>
+
+            <!-- Label -->
+            <div class="text-[10px] text-center font-bold text-emerald-300 mt-1 bg-black/60 rounded px-1">
+              ક્લેમીડોમોનાસ
+            </div>
+          </div>
+
+          <!-- Bottom Pond Indicator -->
+          <div class="absolute bottom-3 left-3 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700 text-xs flex items-center gap-3">
+            <div>ગતિ: <span id="swimSpeed" class="text-emerald-400 font-bold">તરતું રહે છે...</span></div>
+            <div>અંતર: <span id="lightDistance" class="text-yellow-400 font-bold">-- px</span></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: BIOLOGICAL GUIDE & NOTES -->
+    <div id="view-info" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Card 1 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-leaf text-xl"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">સામાન્ય પરિચય (Overview)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            ક્લેમીડોમોનાસ એ મીઠા પાણીમાં (તળાવ, ખાબોચિયાં) જોવા મળતી સૂક્ષ્મ, એકકોષી, ચલિત (motile) હરિત લીલ છે. તેનો આકાર સામાન્ય રીતે ગોળાકાર કે નાસપતી જેવો (pear-shaped) હોય છે.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-compass text-xl"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">ચલન અને દ્રષ્ટિ (Locomotion)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            તેના અગ્ર ભાગમાં બે કશા (Flagella) હોય છે, જે સ્વિમિંગ મુવમેન્ટ આપે છે. તેની સાથે લાલ રંગનું "દ્રષ્ટિ બિંદુ" (Eye Spot) હોય છે જે પ્રકાશ તરફ આકર્ષાવા (Phototaxis) મદદ કરે છે.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-arrows-split-up-and-left text-xl"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">પ્રજનન (Reproduction)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            <strong>અલિંગી પ્રજનન:</strong> ચલબીજાણુઓ (Zoospores) નિર્માણ દ્વારા થાય છે.<br>
+            <strong>લિંગી પ્રજનન:</strong> સમયુગ્મી (Isogamous), અસમયુગ્મી (Anisogamous) કે અંડયુગ્મી પદ્ધતિ દ્વારા થાય છે.
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-flask-vial text-xl"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">વૈજ્ઞાનિક મહત્વ (Importance)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            જૈવિક ઇંધણ (Biofuels), હાઇડ્રોજન ઉર્જા ઉત્પાદન, પ્રકાશસંશ્લેષણ સંશોધન અને જનીન વિજ્ઞાનમાં તેને "ગ્રીન યીસ્ટ" (Green Yeast) તરીકે બહોળા પ્રમાણમાં વપરાય છે.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Comparison / Key Characteristics Table -->
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-xl overflow-x-auto">
+        <h3 class="text-lg font-bold text-emerald-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-table-list"></i> ક્લેમીડોમોનાસના અંગો અને તેમના વિશિષ્ટ કાર્યો
+        </h3>
+        <table class="w-full text-left text-xs md:text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-emerald-400 font-bold">
+              <th class="py-3 px-4">અંગ (Organelle)</th>
+              <th class="py-3 px-4">આકાર / સ્થાન</th>
+              <th class="py-3 px-4">મુખ્ય કાર્ય</th>
+              <th class="py-3 px-4">વિશેષતા</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60 text-slate-200">
+            <tr>
+              <td class="py-3 px-4 font-bold text-sky-300">કશા (Flagella)</td>
+              <td class="py-3 px-4">અગ્ર છેડે, ૨ કશા</td>
+              <td class="py-3 px-4">પાણીમાં તરવું (Locomotion)</td>
+              <td class="py-3 px-4">ચાબુક જેવી સમાન લંબાઈ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-red-300">દ્રષ્ટિ બિંદુ (Stigma)</td>
+              <td class="py-3 px-4">અગ્ર-પાર્શ્વીય ભાગમાં</td>
+              <td class="py-3 px-4">પ્રકાશ સંવેદના (Light detection)</td>
+              <td class="py-3 px-4">લાલ કેરોટીનોઇડ રંજકદ્રવ્ય ધરાવે</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-emerald-300">હરિતકણ (Chloroplast)</td>
+              <td class="py-3 px-4">કોષના મોટા ભાગમાં</td>
+              <td class="py-3 px-4">પ્રકાશસંશ્લેષણથી ખોરાક બનાવવો</td>
+              <td class="py-3 px-4">વિશિષ્ટ <strong>પ્યાલા આકાર (Cup-shaped)</strong></td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-amber-300">પાયરેનોઇડ (Pyrenoid)</td>
+              <td class="py-3 px-4">હરિતકણના તળિયે</td>
+              <td class="py-3 px-4">સ્ટાર્ચ (ખોરાક) સંગ્રહ</td>
+              <td class="py-3 px-4">કેન્દ્રમાં પ્રોટીન, ફરતે સ્ટાર્ચ આવરણ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-cyan-300">સંકોચનશીલ રસધાની</td>
+              <td class="py-3 px-4">કશાના તલ ભાગે (૨)</td>
+              <td class="py-3 px-4">આસૃતિ નિયમન (Osmoregulation)</td>
+              <td class="py-3 px-4">વધારાનું પાણી બહાર કાઢે છે</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-emerald-400"></i> ક્લેમીડોમોનાસ જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">તમારા જ્ઞાનની ચકાસણી કરો અને સ્કોર મેળવો!</p>
+          </div>
+          <div class="px-4 py-2 bg-emerald-950/80 border border-emerald-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-emerald-300">0 / 4</div>
+          </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="space-y-6">
+          <!-- Question 1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૧</span>
+              ક્લેમીડોમોનાસમાં હરિતકણ (Chloroplast) કેવા આકારનું હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. ગોળાકાર (Spherical)</button>
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. પ્યાલા આકારનું (Cup-shaped)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. સર્પાકાર (Spiral)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. તારા આકારનું (Star-shaped)</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૨</span>
+              ક્લેમીડોમોનાસમાં પ્રકાશ સંવેદના મેળવવા માટે કયું અંગ આવેલું છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. દ્રષ્ટિ બિંદુ (Eye Spot / Stigma)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. પાયરેનોઇડ (Pyrenoid)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. કોષકેન્દ્ર (Nucleus)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. રસધાની (Vacuole)</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૩</span>
+              ક્લેમીડોમોનાસમાં કશા (Flagella) ની કુલ સંખ્યા કેટલી હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. એક (1)</button>
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. બે સમાન (2)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. ચાર (4)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. અસંખ્ય</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૪</span>
+              પાયરેનોઇડ (Pyrenoid) નું મુખ્ય કાર્ય શું છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. પાણીનું શોષણ</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. શ્વસન કરવું</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. સ્ટાર્ચ અને પ્રોટીનનો સંગ્રહ</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. વિભાજન અટકાવવું</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ક્વિઝ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-950 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🌿 ક્લેમીડોમોનાસ (Chlamydomonas reinhardtii) - ઇન્ટરેક્ટિવ બાયોલોજી લર્નિંગ</p>
+      <p class="text-emerald-400">વિજ્ઞાન અને શિક્ષણ માટે ઉપયોગી ડિજિટલ સાધન</p>
+    </div>
+  </footer>
+
+  <script>
+    // State Variables
+    let audioEnabled = true;
+    let currentPartKey = 'flagella';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+
+    // Biological Data in Gujarati & English
+    const organelleData = {
+      flagella: {
+        category: "ચલન અંગ (Locomotion)",
+        titleGu: "કશા (Flagella)",
+        titleEn: "Two equal anterior flagella",
+        descGu: "ક્લેમીડોમોનાસના અગ્ર છેડે બે સમાન લંબાઈની ચાબુક જેવી કશાઓ આવેલી હોય છે. તે પાણીમાં સ્વિમિંગ (સ્તન્યપાન શૈલી જેવી ગતિ) દ્વારા આગળ તરવામાં મદદ કરે છે.",
+        fact: "તે 9+2 માઇક્રોટ્યુબ્યુલ રચના ધરાવે છે. કશાના તાલબદ્ધ હલનચલનથી કોષ પ્રકાશ તરફ અથવા પ્રકાશથી દૂર તરી શકે છે.",
+        location: "અગ્ર છેડો (Anterior end)",
+        count: "૨ (સમાન જોડી)",
+        speechText: "કશા. ક્લેમીડોમોનાસના અગ્ર છેડે બે સમાન લંબાઈની કશાઓ હોય છે, જે તેને પાણીમાં તરવામાં મદદ કરે છે."
+      },
+      eyespot: {
+        category: "સંવેદના અંગ (Sensory)",
+        titleGu: "દ્રષ્ટિ બિંદુ / ચક્ષુબિંદુ (Eye Spot / Stigma)",
+        titleEn: "Photoreceptive Stigma",
+        descGu: "આ એક લાલ-નારંગી રંગનું બિંદુ છે જે પ્રકાશની દિશા અને તીવ્રતા ઓળખે છે. તે સૂર્યપ્રકાશ તરફ ગતિ કરવા માટે દિશાસૂચક તરીકે કામ કરે છે.",
+        fact: "તેમાં કેરોટીનોઇડ રંજકદ્રવ્યો અને રોડોપ્સિન જેવા પ્રોટીન હોય છે. જેનાથી લીલ યોગ્ય પ્રકાશસંશ્લેષણ માટે યોગ્ય પ્રકાશમાં પહોંચી શકે છે.",
+        location: "અગ્ર-પાર્શ્વ ભાગ (Anterior-lateral)",
+        count: "૧ (એક)",
+        speechText: "દ્રષ્ટિ બિંદુ અથવા ચક્ષુબિંદુ. આ લાલ રંગનું અંગ પ્રકાશની દિશા પારખે છે અને સૂર્યપ્રકાશ તરફ તરવામાં માર્ગદર્શન આપે છે."
+      },
+      chloroplast: {
+        category: "પ્રકાશસંશ્લેષણ અંગ (Plastid)",
+        titleGu: "પ્યાલા આકારનું હરિતકણ (Cup-shaped Chloroplast)",
+        titleEn: "Large Cup-shaped Chloroplast",
+        descGu: "ક્લેમીડોમોનાસમાં એક જ મોટું, વિશિષ્ટ પ્યાલા (Cup) આકારનું હરિતકણ હોય છે જે કોષના મોટાભાગના વિસ્તારને ઘેરી લે છે. તે સૂર્યપ્રકાશની મદદથી પ્રકાશસંશ્લેષણ કરે છે.",
+        fact: "તેમાં ક્લોરોફિલ-a અને ક્લોરોફિલ-b રહેલા છે, જેથી લીલ પોતાનો ખોરાક જાતે બનાવે છે.",
+        location: "કોષના પશ્ચ ભાગથી મધ્ય સુધી",
+        count: "૧ (વિશાળ પ્યાલા આકાર)",
+        speechText: "પ્યાલા આકારનું હરિતકણ. ક્લેમીડોમોનાસમાં એક મોટું પ્યાલા જેવું હરિતકણ હોય છે જે પ્રકાશસંશ્લેષણ દ્વારા ખોરાક બનાવે છે."
+      },
+      nucleus: {
+        category: "નિયમન અંગ (Genetic Center)",
+        titleGu: "કોષકેન્દ્ર (Nucleus)",
+        titleEn: "Centrally placed Nucleus",
+        descGu: "હરિતકણના પ્યાલા જેવા ખાડામાં મધ્યમાં ગોળાકાર કોષકેન્દ્ર સ્થિત હોય છે. તે કોષની તમામ જૈવિક ક્રિયાઓ અને પ્રજનનનું નિયંત્રણ કરે છે.",
+        fact: "તે સુકોષકેન્દ્રી (Eukaryotic) સજીવ છે, જેથી કોષકેન્દ્ર પટલ અને કોષકેન્દ્રિકા (Nucleolus) ધરાવે છે.",
+        location: "હરિતકણના પોલાણમાં મધ્યે",
+        count: "૧ (એક)",
+        speechText: "કોષકેન્દ્ર. તે હરિતકણના પોલાણમાં મધ્યમાં હોય છે અને કોષની તમામ પ્રવૃત્તિઓ તથા જનીનનું નિયમન કરે છે."
+      },
+      pyrenoid: {
+        category: "ખોરાક સંગ્રહ (Food Storage)",
+        titleGu: "પાયરેનોઇડ (Pyrenoid)",
+        titleEn: "Protein core with Starch Plates",
+        descGu: "હરિતકણના પશ્ચ છેડે ગોળાકાર રચના હોય છે. તેના કેન્દ્રમાં પ્રોટીન (RuBisCO) હોય છે અને તેની આજુબાજુ સ્ટાર્ચના કણો ઢંકાયેલા હોય છે.",
+        fact: "તે કાર્બન ડાયોક્સાઇડના ફિક્સેશન અને સ્ટાર્ચ નિર્માણનું મુખ્ય કેન્દ્ર છે.",
+        location: "હરિતકણના તળિયે (પશ્ચ ભાગ)",
+        count: "૧ કે ૨",
+        speechText: "પાયરેનોઇડ. તે હરિતકણમાં આવેલું છે. તેના કેન્દ્રમાં પ્રોટીન અને ફરતે સ્ટાર્ચના કણોનો સંગ્રહ થાય છે."
+      },
+      vacuole: {
+        category: "આસૃતિ નિયમન (Osmoregulation)",
+        titleGu: "સંકોચનશીલ રસધાની (Contractile Vacuoles)",
+        titleEn: "Pulsating Vacuoles",
+        descGu: "કશાના તળિયે બે નાની પારદર્શક રસધાનીઓ આવેલી હોય છે. તે વારાફરતી ફૂલે છે અને સંકોચાય છે જેથી કોષમાં વધારે પાણી ભરાઈને કોષ ફાટી ન જાય.",
+        fact: "મીઠા પાણીમાં રહેતા સજીવો માટે આસૃતિ સંતુલન (Osmoregulation) જાળવવું ખૂબ જરૂરી હોય છે.",
+        location: "કશાના આધાર પાસે (અગ્ર ભાગ)",
+        count: "૨ (જોડીમાં)",
+        speechText: "સંકોચનશીલ રસધાની. આ રસધાનીઓ વધારાનું પાણી બહાર ફેંકીને કોષનું સંતુલન જાળવી રાખે છે."
+      },
+      cellwall: {
+        category: "રક્ષણાત્મક આવરણ (Envelope)",
+        titleGu: "કોષદીવાલ અને પેપિલા (Cell Wall)",
+        titleEn: "Glycoproteinaceous Cell Wall",
+        descGu: "કોષની બહાર પાતળું, સ્થિતિસ્થાપક આવરણ હોય છે. વનસ્પતિઓની જેમ તે શુદ્ધ સેલ્યુલોઝની જગ્યાએ ગ્લાયકોપ્રોટીનની બનેલી હોય છે.",
+        fact: "તે કોષને નાસપતી જેવો આકાર અને યાંત્રિક રક્ષણ આપે છે.",
+        location: "સૌથી બહારનું આવરણ",
+        count: "૧ સ્તર",
+        speechText: "કોષદીવાલ. તે ગ્લાયકોપ્રોટીનની બનેલી હોય છે અને કોષને ચોક્કસ નાસપતી જેવો આકાર તથા રક્ષણ આપે છે."
+      },
+      cytoplasm: {
+        category: "આંતરિક દ્રવ્ય (Cell Matrix)",
+        titleGu: "કોષરસ (Cytoplasm)",
+        titleEn: "Inner Ground Substance",
+        descGu: "કોષદીવાલની અંદર આવેલું જેલી જેવું પારદર્શક પ્રવાહી જેમાં બધા અંગીકાઓ અને રાસાયણિક પ્રક્રિયાઓ સક્રિય રહે છે.",
+        fact: "તેમાં રિબોઝોમ્સ, એન્ઝાઇમ્સ અને પોષક તત્વો તરતા રહે છે.",
+        location: "કોષદીવાલની અંદર",
+        count: "સમગ્ર કોષમાં",
+        speechText: "કોષરસ. કોષમાં આવેલું જેલી જેવું પ્રવાહી જેમાં બધા જ અંગો સુરક્ષિત રહે છે."
+      }
+    };
+
+    function playBeep(freq = 440, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {
+        console.log("Audio not supported or restricted");
+      }
+    }
+
+    // Text to Speech Function (Gujarati prioritized)
+    function speakText(text) {
+      if (!audioEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.92;
+      utterance.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      // Try to find Gujarati voice, fallback to Hindi or Indian English, or default
+      const gujVoice = voices.find(v => v.lang.includes('gu') || v.lang.includes('GU'));
+      const hiVoice = voices.find(v => v.lang.includes('hi') || v.lang.includes('HI'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function selectOrgan(key) {
+      const data = organelleData[key];
+      if (!data) return;
+      currentPartKey = key;
+
+      // Audio feedback
+      playBeep(520, 'triangle', 0.12);
+
+      // Highlight in SVG
+      document.querySelectorAll('.organ-part').forEach(el => el.classList.remove('active-part'));
+      
+      if (key === 'flagella') {
+        const fl = document.getElementById('part-flagella-left');
+        const fr = document.getElementById('part-flagella-right');
+        if (fl) fl.classList.add('active-part');
+        if (fr) fr.classList.add('active-part');
+      } else {
+        const el = document.getElementById('part-' + key);
+        if (el) el.classList.add('active-part');
+      }
+
+      // Update Card
+      document.getElementById('organCategory').innerText = data.category;
+      document.getElementById('organTitleGu').innerText = data.titleGu;
+      document.getElementById('organTitleEn').innerText = data.titleEn;
+      document.getElementById('organDescGu').innerText = data.descGu;
+      document.getElementById('organKeyFact').innerText = data.fact;
+      document.getElementById('organLocation').innerText = data.location;
+      document.getElementById('organCount').innerText = data.count;
+
+      // Speak narration
+      speakText(data.speechText);
+    }
+
+    function resetAnatomySelection() {
+      document.querySelectorAll('.organ-part').forEach(el => el.classList.remove('active-part'));
+      selectOrgan('flagella');
+    }
+
+    function speakCurrentPart() {
+      const data = organelleData[currentPartKey];
+      if (data) {
+        speakText(data.speechText);
+      }
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! ક્લેમીડોમોનાસ એ એકકોષી લીલ છે. તેના બે કશા વડે તે પાણીમાં તરે છે અને પ્યાલા આકારના હરિતકણથી ખોરાક બનાવે છે.");
+    }
+
+    function speakSimHelp() {
+      speakText("આ સિમ્યુલેશનમાં તમે સૂર્યપ્રકાશને ગમે ત્યાં ખસેડી શકો છો. ક્લેમીડોમોનાસ પ્રકાશ જોઈને તેની તરફ આગળ વધશે.");
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchTab(tabId) {
+      playBeep(480, 'sine', 0.08);
+      const views = ['anatomy', 'swimming', 'info', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-emerald-600 text-white shadow-lg shadow-emerald-700/40";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300";
+        }
+      });
+
+      if (tabId === 'swimming') {
+        initSimulation();
+      }
+    }
+
+    let simInitialized = false;
+    let targetX = 0, targetY = 0;
+    let currX = 120, currY = 250;
+    let swimmerAngle = 0;
+    let simAnimId = null;
+    let isDraggingLight = false;
+
+    function initSimulation() {
+      const pond = document.getElementById('pondContainer');
+      const light = document.getElementById('lightSource');
+      if (!pond || !light) return;
+
+      const rect = pond.getBoundingClientRect();
+      targetX = rect.width * 0.75;
+      targetY = rect.height * 0.3;
+      currX = rect.width * 0.25;
+      currY = rect.height * 0.7;
+
+      light.style.left = targetX + 'px';
+      light.style.top = targetY + 'px';
+
+      if (!simInitialized) {
+        // Dragging & clicking light
+        const handleMove = (e) => {
+          const pRect = pond.getBoundingClientRect();
+          let clientX = e.clientX;
+          let clientY = e.clientY;
+          if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+          }
+          if (clientX && clientY) {
+            targetX = Math.max(30, Math.min(pRect.width - 30, clientX - pRect.left));
+            targetY = Math.max(30, Math.min(pRect.height - 30, clientY - pRect.top));
+            light.style.left = targetX + 'px';
+            light.style.top = targetY + 'px';
+          }
+        };
+
+        pond.addEventListener('mousedown', (e) => {
+          isDraggingLight = true;
+          handleMove(e);
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (isDraggingLight) handleMove(e);
+        });
+        window.addEventListener('mouseup', () => {
+          isDraggingLight = false;
+        });
+
+        // Touch support
+        pond.addEventListener('touchstart', (e) => {
+          isDraggingLight = true;
+          handleMove(e);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (isDraggingLight) handleMove(e);
+        }, { passive: true });
+        window.addEventListener('touchend', () => {
+          isDraggingLight = false;
+        });
+
+        simInitialized = true;
+      }
+
+      cancelAnimationFrame(simAnimId);
+      animateSwimmer();
+    }
+
+    function animateSwimmer() {
+      const swimmer = document.getElementById('swimmerAgent');
+      const pond = document.getElementById('pondContainer');
+      if (!swimmer || !pond) return;
+
+      const dx = targetX - currX;
+      const dy = targetY - currY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      document.getElementById('lightDistance').innerText = Math.round(dist) + ' px';
+
+      // Speed & Smooth Movement
+      const speed = Math.min(1.8, Math.max(0.6, dist * 0.012));
+      
+      if (dist > 35) {
+        // Compute direction angle (pointing flagella at light)
+        const angleRad = Math.atan2(dy, dx) + Math.PI / 2;
+        swimmerAngle = angleRad * (180 / Math.PI);
+
+        currX += (dx / dist) * speed;
+        currY += (dy / dist) * speed;
+
+        document.getElementById('swimSpeed').innerText = "પ્રકાશ તરફ તરી રહ્યું છે ⚡";
+        document.getElementById('swimSpeed').className = "text-yellow-400 font-bold";
+      } else {
+        document.getElementById('swimSpeed').innerText = "પ્રકાશ પાસે પહોંચી ગયું! ✨";
+        document.getElementById('swimSpeed').className = "text-emerald-400 font-bold";
+      }
+
+      swimmer.style.left = currX + 'px';
+      swimmer.style.top = currY + 'px';
+      swimmer.style.transform = `translate(-50%, -50%) rotate(${swimmerAngle}deg)`;
+
+      simAnimId = requestAnimationFrame(animateSwimmer);
+    }
+
+    function resetSim() {
+      const pond = document.getElementById('pondContainer');
+      const light = document.getElementById('lightSource');
+      if (!pond || !light) return;
+      const rect = pond.getBoundingClientRect();
+      targetX = rect.width * 0.8;
+      targetY = 60;
+      currX = 60;
+      currY = rect.height - 60;
+      light.style.left = targetX + 'px';
+      light.style.top = targetY + 'px';
+      playBeep(450, 'sine', 0.1);
+    }
+
+    function checkAnswer(btn, isCorrect, questionId) {
+      if (answeredQuestions.has(questionId)) return; // prevent multiple clicks
+      answeredQuestions.add(questionId);
+
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll('.quiz-opt');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-700');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-emerald-600', 'text-white', 'font-bold', 'ring-2', 'ring-emerald-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખૂબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        // Highlight correct one
+        buttons.forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-emerald-800', 'text-emerald-200', 'border-emerald-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે 4 માંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે 4 માંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયાસ કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      const buttons = document.querySelectorAll('.quiz-opt');
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Auto-select initial organ when loaded
+    window.addEventListener('DOMContentLoaded', () => {
+      selectOrgan('flagella');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>પ્રાથમિક શાળા વાવડી - ATM FOR EDUCATION WITH VIRTUAL LAB</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* હેડર સ્ટાઈલ */
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 20px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.2);
+      width: 100%;
+      max-width: 1100px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    /* લોગો સ્ટાઈલ */
+    .header-logo {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .header-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 26px;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    header h2 {
+      font-size: 18px;
+      color: #f59e0b;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* કન્ટેનર */
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    /* સેક્શન ટાઈટલ */
+    .section-title {
+      font-size: 18px;
+      color: #f1f5f9;
+      border-left: 4px solid #38bdf8;
+      padding-left: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ગ્રીડ લેઆઉટ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 15px;
+    }
+
+    /* બટન સ્ટાઈલ */
+    .lab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-btn:hover {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.4);
+    }
+
+    .lab-btn .badge {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #e2e8f0;
+    }
+
+    /* વર્ચ્યુઅલ લેબ સ્પેસિફિક બટન્સ (ધોરણ 6, 7, 8) */
+    .std-grid {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .std-btn {
+      background: linear-gradient(135deg, #0369a1 0%, #0f766e 100%);
+      border: 1px solid #38bdf8;
+      font-size: 16px;
+      padding: 18px;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .std-btn:hover {
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+    }
+
+    /* અવાજ બટન */
+    .voice-btn {
+      margin-top: 10px;
+      background: #334155;
+      border: 1px solid #475569;
+      color: #38bdf8;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .voice-btn:hover {
+      background: #475569;
+      color: #ffffff;
+    }
+
+    /* મોબાઈલ સ્ક્રીન માટે સેટિંગ્સ */
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+      }
+      .header-logo {
+        width: 70px;
+        height: 70px;
+      }
+    }
+
+    /* ફૂટર */
+    footer {
+      margin-top: 40px;
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- મુખ્ય હેડર -->
+  <header>
+    <!-- ડાબી બાજુનો લોગો (.jpg ફાઇલ નામ સાથે) -->
+    <img src="output-onlinepngtools.jpg" alt="શાળા લોગો" class="header-logo">
+
+    <div class="header-content">
+      <h1>🏫 પ્રાથમિક શાળા વાવડી</h1>
+      <h2>🔬 ATM FOR EDUCATION WITH VIRTUAL LAB</h2>
+      <button class="voice-btn" onclick="speakWelcomeMessage()">🔊 અવાજ ફરીથી સાંભળો</button>
+    </div>
+
+    <!-- જમણી બાજુનો લોગો (.jpg ફાઇલ નામ સાથે) -->
+    <img src="output-onlinepngtools.jpg" alt="શાળા લોગો" class="header-logo">
+  </header>
+
+  <div class="container">
+
+    <!-- સેક્શન ૧: ધોરણ મુજબ વર્ચ્યુઅલ લેબ -->
+    <div>
+      <div class="section-title">🏫 ધોરણ વાઇઝ વર્ચ્યુઅલ લેબ</div>
+      <div class="grid std-grid">
+        <a href="18.html" class="lab-btn std-btn">
+          <span>📘 ધોરણ 6 વર્ચ્યુઅલ લેબ</span>
+        </a>
+        <a href="19.html" class="lab-btn std-btn">
+          <span>📗 ધોરણ 7 વર્ચ્યુઅલ લેબ</span>
+        </a>
+        <a href="20.html" class="lab-btn std-btn">
+          <span>📙 ધોરણ 8 વર્ચ્યુઅલ લેબ</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- સેક્શન ૨: વિજ્ઞાનના તમામ પ્રયોગો અને સિમ્યુલેશન્સ -->
+    <div>
+      <div class="section-title">🧪 વિજ્ઞાન સિમ્યુલેશન્સ અને પ્રયોગો</div>
+      <div class="grid">
+        <a href="1.html" class="lab-btn">
+          <span>🦠 ક્લેમિડોમોનાસ</span>
+          <span class="badge">1.html</span>
+        </a>
+
+        <a href="2.html" class="lab-btn">
+          <span>🦠 પેરામિશિયમ</span>
+          <span class="badge">2.html</span>
+        </a>
+
+        <a href="3.html" class="lab-btn">
+          <span>🧫 અમીબા</span>
+          <span class="badge">3.html</span>
+        </a>
+
+        <a href="4.html" class="lab-btn">
+          <span>🍄 ફૂગ</span>
+          <span class="badge">4.html</span>
+        </a>
+
+        <a href="5.html" class="lab-btn">
+          <span>🦠 વાયરસ</span>
+          <span class="badge">5.html</span>
+        </a>
+
+        <a href="6.html" class="lab-btn">
+          <span>🌱 પ્રકાશ સંશ્લેષણ</span>
+          <span class="badge">6.html</span>
+        </a>
+
+        <a href="7.html" class="lab-btn">
+          <span>☀️ સોલાર ફેમિલી (સૂર્યમંડળ)</span>
+          <span class="badge">7.html</span>
+        </a>
+
+        <a href="8.html" class="lab-btn">
+          <span>🍔 મનુષ્યનું પાચન તંત્ર</span>
+          <span class="badge">8.html</span>
+        </a>
+
+        <a href="9.html" class="lab-btn">
+          <span>🐄 પ્રાણીઓમાં પાચન</span>
+          <span class="badge">9.html</span>
+        </a>
+
+        <a href="10.html" class="lab-btn">
+          <span>🌿 વનસ્પતિમાં પોષણ</span>
+          <span class="badge">10.html</span>
+        </a>
+
+        <a href="11.html" class="lab-btn">
+          <span>🫁 મનુષ્યમાં શ્વસન</span>
+          <span class="badge">11.html</span>
+        </a>
+
+        <a href="12.html" class="lab-btn">
+          <span>🐟 માછલીમાં શ્વસન</span>
+          <span class="badge">12.html</span>
+        </a>
+
+        <a href="13.html" class="lab-btn">
+          <span>🩸 રુધિરવાહિનીઓ</span>
+          <span class="badge">13.html</span>
+        </a>
+
+        <a href="14.html" class="lab-btn">
+          <span>❤️ હૃદય</span>
+          <span class="badge">14.html</span>
+        </a>
+
+        <a href="15.html" class="lab-btn">
+          <span>🧫 કલિકાસર્જન (યીસ્ટ)</span>
+          <span class="badge">15.html</span>
+        </a>
+
+        <a href="16.html" class="lab-btn">
+          <span>🏃 ગતિના પ્રકાર</span>
+          <span class="badge">16.html</span>
+        </a>
+
+        <a href="17.html" class="lab-btn">
+          <span>🌈 સાત રંગોનું વિભાજન</span>
+          <span class="badge">17.html</span>
+        </a>
+
+        <a href="21.html" class="lab-btn">
+          <span>🧲 ચુંબક</span>
+          <span class="badge">21.html</span>
+        </a>
+
+        <a href="22.html" class="lab-btn">
+          <span>🌸 પરાગનયન</span>
+          <span class="badge">22.html</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>© પ્રાથમિક શાળા વાવડી - ATM FOR EDUCATION WITH VIRTUAL LAB</p>
+  </footer>
+
+  <!-- વોઇસ એનાઉન્સમેન્ટ માટે JavaScript -->
+  <script>
+    function speakWelcomeMessage() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); // અગાઉનો ચાલુ અવાજ રોકવો
+
+        const messageText = "ATM FOR EDUCATION WITH VIRTUAL LAB DEVELOPED BY PRIMARY SCHOOL VAVDI";
+        
+        const speech = new SpeechSynthesisUtterance();
+        speech.text = messageText;
+        speech.lang = 'en-US';
+        speech.rate = 0.9;
+        speech.pitch = 1.0;
+
+        window.speechSynthesis.speak(speech);
+      }
+    }
+
+    // પેજ ઓપન થતાં ઓટોમેટીક બોલવા માટે
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        speakWelcomeMessage();
+      }, 400);
+    });
+
+    // બ્રાઉઝર ઓટોપ્લે લિમિટના કારણે જો અવાજ અટકે, તો સ્ક્રીન પર પ્રથમ ક્લિક કે ટચ થતાં જ ચાલુ થશે
+    document.addEventListener('click', function startSpeechOnInteraction() {
+      speakWelcomeMessage();
+      document.removeEventListener('click', startSpeechOnInteraction);
+    }, { once: true });
+  </script>
+
+</body>
+</html>

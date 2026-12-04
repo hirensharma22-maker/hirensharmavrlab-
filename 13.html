@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>મનુષ્યમાં રુધિરવાહિનીઓ - Blood Vessels in Humans</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for crisp Gujarati typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Vadodara', sans-serif;
+            background-color: #f8fafc;
+        }
+        .pulse-animation {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.02); }
+        }
+        .active-tab {
+            background-color: #dc2626;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.3);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="bg-white/20 p-3 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-heart-pulse text-3xl text-red-100 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">મનુષ્યમાં રુધિરવાહિનીઓ</h1>
+                    <p class="text-red-100 text-sm sm:text-base font-light">Human Blood Vessels - ધમની, શિરા અને રુધિરકેશિકાઓ</p>
+                </div>
+            </div>
+            
+            <!-- Global Voice / Audio Control Bar -->
+            <div class="flex items-center space-x-2 space-x-reverse bg-red-800/60 p-2 rounded-xl backdrop-blur-sm border border-red-400/30">
+                <button id="tts-play-btn" onclick="speakCurrentTab()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition text-sm font-medium shadow">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>સાંભળો (Audio)</span>
+                </button>
+                <button id="tts-stop-btn" onclick="stopSpeech()" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg flex items-center space-x-1 transition text-sm font-medium shadow">
+                    <i class="fa-solid fa-square"></i>
+                    <span>બંધ કરો</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex-grow w-full">
+        
+        <!-- NAVIGATION TABS -->
+        <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-wrap justify-center gap-2">
+            <button onclick="switchTab('artery')" id="tab-artery" class="tab-btn active-tab px-5 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-300"></i> ધમની (Artery)
+            </button>
+            <button onclick="switchTab('vein')" id="tab-vein" class="tab-btn text-slate-700 hover:bg-slate-100 px-5 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-filter text-blue-500"></i> શિરા (Vein)
+            </button>
+            <button onclick="switchTab('capillary')" id="tab-capillary" class="tab-btn text-slate-700 hover:bg-slate-100 px-5 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-network-wired text-purple-500"></i> રુધિરકેશિકાઓ (Capillaries)
+            </button>
+            <button onclick="switchTab('system')" id="tab-system" class="tab-btn text-slate-700 hover:bg-slate-100 px-5 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-arrows-spin text-emerald-500"></i> સંપૂર્ણ પરિભ્રમણ (Circulation Loop)
+            </button>
+            <button onclick="switchTab('compare')" id="tab-compare" class="tab-btn text-slate-700 hover:bg-slate-100 px-5 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-table text-indigo-500"></i> સરખામણી કોષ્ટક (Comparison)
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn text-slate-700 hover:bg-slate-100 px-5 py-2.5 rounded-xl text-base font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-orange-500"></i> ક્વિઝ (Quiz)
+            </button>
+        </div>
+
+        <!-- SIMULATION CANVAS & EXPLANATION DISPLAY -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Side: Interactive Canvas Visualizer -->
+            <div class="lg:col-span-7 bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-800 flex flex-col justify-between min-h-[420px] relative overflow-hidden">
+                <div class="flex justify-between items-center mb-3 text-white z-10">
+                    <h2 id="sim-title" class="text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-play text-red-500"></i>
+                        <span>એનિમેશન સિમ્યુલેશન</span>
+                    </h2>
+                    <div class="flex items-center gap-2 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700 text-xs text-slate-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        લાઈવ વહન
+                    </div>
+                </div>
+
+                <!-- HTML5 Canvas for Blood Vessel Simulation -->
+                <div class="relative w-full h-[320px] sm:h-[360px] bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                    <canvas id="vesselCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                </div>
+
+                <!-- Simulation Controls & Info Bar -->
+                <div class="mt-4 flex flex-wrap items-center justify-between text-slate-300 text-xs sm:text-sm bg-slate-800/60 p-3 rounded-xl border border-slate-700 gap-2 z-10">
+                    <div id="sim-status" class="font-medium text-emerald-400">
+                        <i class="fa-solid fa-gauge-high"></i> રુધિરનું દબાણ: ઊંચું (High Pressure)
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleSpeed()" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded-lg transition text-xs flex items-center gap-1">
+                            <i class="fa-solid fa-tachograph-digital"></i> ઝડપ બદલો
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Educational Text Description -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-lg border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                        <span id="vessel-badge" class="bg-red-100 text-red-700 font-semibold px-3 py-1 rounded-full text-xs">
+                            મુખ્ય ધમની
+                        </span>
+                        <button onclick="speakCurrentTab()" class="text-red-600 hover:text-red-700 flex items-center gap-1 text-sm font-semibold">
+                            <i class="fa-solid fa-volume-low"></i> સાંભળો
+                        </button>
+                    </div>
+
+                    <h3 id="info-heading" class="text-2xl font-bold text-slate-800 mb-3">
+                        ધમની (Artery)
+                    </h3>
+
+                    <div id="info-body" class="space-y-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+                        <!-- Content dynamically injected here -->
+                    </div>
+                </div>
+
+                <!-- Highlight Box -->
+                <div id="info-highlight" class="mt-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+                    <h4 class="font-bold mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i> મહત્વની નોંધ
+                    </h4>
+                    <p id="highlight-text">ધમનીઓ સામાન્ય રીતે ઓક્સિજનયુક્ત રુધિર વહન કરે છે, પરંતુ ફુપ્ફુસીય ધમની (Pulmonary Artery) અપવાદ છે જે અશુદ્ધ લોહી ફેફસાં તરફ લઈ જાય છે.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARISON TABLE SECTION (Hidden by default, switched via tab) -->
+        <div id="comparison-section" class="hidden mt-8 bg-white rounded-3xl p-6 shadow-lg border border-slate-200">
+            <h3 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-code-compare text-red-600"></i>
+                રુધિરવાહિનીઓની સરખામણી (Comparison of Blood Vessels)
+            </h3>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                            <th class="p-3.5 rounded-tl-xl font-bold">લક્ષણ (Feature)</th>
+                            <th class="p-3.5 font-bold text-red-600"><i class="fa-solid fa-heart"></i> ધમની (Artery)</th>
+                            <th class="p-3.5 font-bold text-blue-600"><i class="fa-solid fa-hand-holding-heart"></i> શિરા (Vein)</th>
+                            <th class="p-3.5 rounded-tr-xl font-bold text-purple-600"><i class="fa-solid fa-network-wired"></i> રુધિરકેશિકાઓ (Capillaries)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm sm:text-base">
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-semibold text-slate-800">લોહીનો પ્રકાર</td>
+                            <td class="p-3.5 text-red-700 font-medium">ઓક્સિજનયુક્ત (O2 યુક્ત) [અપવાદ: ફુપ્ફુસીય ધમની]</td>
+                            <td class="p-3.5 text-blue-700 font-medium">કાર્બન ડાયોક્સાઇડયુક્ત (CO2 યુક્ત) [અપવાદ: ફુપ્ફુસીય શિરા]</td>
+                            <td class="p-3.5 text-purple-700 font-medium">મિશ્ર (ઓક્સિજન અને પોષક દ્રવ્યોની આપ-લે)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-semibold text-slate-800">વહનની દિશા</td>
+                            <td class="p-3.5">હૃદયથી શરીરના અંગો તરફ</td>
+                            <td class="p-3.5">અંગોથી હૃદય તરફ</td>
+                            <td class="p-3.5">ધમનીને શિરા સાથે જોડે છે</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-semibold text-slate-800">દીવાલની રચના</td>
+                            <td class="p-3.5">જાડી, સ્નાયુમય અને સ્થિતિસ્થાપક</td>
+                            <td class="p-3.5">પાતળી અને ઓછી સ્થિતિસ્થાપક</td>
+                            <td class="p-3.5">અતિશય પાતળી (એકકોષીય સ્તર)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-semibold text-slate-800">રુધિરનું દબાણ</td>
+                            <td class="p-3.5 font-semibold text-rose-600">અતિશય ઊંચું દબાણ (High Pressure)</td>
+                            <td class="p-3.5 text-blue-600">ઓછું અને ધીમું દબાણ (Low Pressure)</td>
+                            <td class="p-3.5 text-slate-600">અત્યંત ધીમું વહન (ધીમી આપ-લે માટે)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-semibold text-slate-800">વાલ્વ (Valves)</td>
+                            <td class="p-3.5 text-rose-600">ગેરહાજર (વાલ્વ હોતા નથી)</td>
+                            <td class="p-3.5 font-bold text-emerald-600">હાજર (એકતરફી વાલ્વ હોય છે)</td>
+                            <td class="p-3.5 text-rose-600">ગેરહાજર</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3.5 font-semibold text-slate-800">પોલાણ (Lumen)</td>
+                            <td class="p-3.5">સાંકડું પોલાણ</td>
+                            <td class="p-3.5">પહોળું પોલાણ</td>
+                            <td class="p-3.5">અત્યંત સૂક્ષ્મ (માત્ર એક રક્તકણ પસાર થઈ શકે)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- QUIZ SECTION (Hidden by default) -->
+        <div id="quiz-section" class="hidden mt-8 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-slate-200">
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-orange-500"></i>
+                        મનોરંજક ક્વિઝ - તમારી સમજ ચકાસો
+                    </h3>
+                    <p class="text-slate-500 text-sm mt-1">પ્રશ્નોના સાચા જવાબ આપીને તમારા જ્ઞાનની ચકાસણી કરો</p>
+                </div>
+                <div class="flex items-center gap-4 bg-orange-50 px-4 py-2 rounded-2xl border border-orange-200">
+                    <span class="text-sm font-semibold text-orange-800">સ્કોર:</span>
+                    <span id="quiz-score" class="text-2xl font-extrabold text-orange-600">0 / 5</span>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-6">
+                <!-- Quiz question dynamically inserted -->
+            </div>
+
+            <div id="quiz-navigation" class="mt-8 flex justify-between items-center pt-4 border-t border-slate-100">
+                <button id="prev-q-btn" onclick="prevQuestion()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium transition disabled:opacity-50">
+                    <i class="fa-solid fa-arrow-left"></i> અગાઉનો પ્રશ્ન
+                </button>
+                <button id="next-q-btn" onclick="nextQuestion()" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold transition shadow">
+                    આગળનો પ્રશ્ન <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm space-y-2">
+            <p class="font-medium text-slate-300">મનુષ્યમાં રુધિરવાહિનીઓ - શૈક્ષણિક એનિમેશન અને સિમ્યુલેટર</p>
+            <p class="text-xs text-slate-500">વિજ્ઞાન શિક્ષણ હેતુ માટે નિર્મિત | interactive Gujarati Science Learning Tool</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT ANIMATION & INTERACTION LOGIC -->
+    <script>
+        // State Variables
+        let currentTab = 'artery';
+        let animSpeed = 1;
+        let animationFrameId = null;
+        let particles = [];
+        let canvas, ctx;
+
+        // Quiz State
+        let currentQuestionIdx = 0;
+        let userAnswers = {};
+        let score = 0;
+
+        const quizData = [
+            {
+                question: "1. હૃદયમાંથી ઓક્સિજનયુક્ત લોહીને શરીરના વિવિધ અંગો સુધી કોણ પહોંચાડે છે?",
+                options: ["શિરા (Vein)", "ધમની (Artery)", "રુધિરકેશિકા (Capillary)", "વાલ્વ (Valve)"],
+                correct: 1,
+                explanation: "ધમનીઓ હૃદયમાંથી ઓક્સિજનયુક્ત શુદ્ધ લોહીને શરીરના તમામ અંગો તરફ ઊંચા દબાણે લઈ જાય છે."
+            },
+            {
+                question: "2. કઈ રુધિરવાહિનીમાં લોહીનું ઉલટું વહન રોકવા માટે 'એકતરફી વાલ્વ' (One-way valves) આવેલા હોય છે?",
+                options: ["ધમની", "શિરા", "મહાધમની", "કોઈપણ નહીં"],
+                correct: 1,
+                explanation: "શિરામાં રુધિરનું દબાણ ઓછું હોવાથી લોહી પાછું ન વહી જાય તે માટે અંદર વાલ્વ આવેલા હોય છે."
+            },
+            {
+                question: "3. ઓક્સિજન, પોષક દ્રવ્યો અને કાર્બન ડાયોક્સાઇડની કોષો સાથે આપ-લે ક્યાં થાય છે?",
+                options: ["હૃદયમાં", "ધમનીમાં", "રુધિરકેશિકાઓમાં", "શિરામાં"],
+                correct: 2,
+                explanation: "રુધિરકેશિકાઓની દીવાલ માત્ર એકકોષીય પાતળી હોવાથી ત્યાં વાયુઓ અને પોષક દ્રવ્યોની સરળતાથી આપ-લે થાય છે."
+            },
+            {
+                question: "4. નીચેનામાંથી કઈ ધમની અપવાદરૂપે અશુદ્ધ (CO2 યુક્ત) લોહી વહન કરે છે?",
+                options: ["મહાધમની", "બ્રૅકિયલ ધમની", "ફુપ્ફુસીય ધમની (Pulmonary Artery)", "રેડિયલ ધમની"],
+                correct: 2,
+                explanation: "ફુપ્ફુસીય ધમની એકમાત્ર ધમની છે જે હૃદયમાંથી CO2 યુક્ત લોહી ફેફસાંમાં શુદ્ધિકરણ માટે લઈ જાય છે."
+            },
+            {
+                question: "5. ધમનીની દીવાલ શિરા કરતાં જાડી અને વધુ સ્થિતિસ્થાપક શા માટે હોય છે?",
+                options: ["કારણ કે તેમાં લોહી ખૂબ જ ઊંચા દબાણે વહે છે", "કારણ કે તેમાં વાલ્વ હોય છે", "કારણ કે તે ધીમે વહે છે", "કારણ કે તેમાં ઓક્સિજન હોતો નથી"],
+                correct: 0,
+                explanation: "હૃદય દ્વારા પમ્પ થતું લોહી ધમનીઓમાં અતિશય ઊંચા દબાણે ધકેલાય છે, જેથી ફાટી ન જાય તે માટે દીવાલ જાડી અને સ્થિતિસ્થાપક હોય છે."
+            }
+        ];
+
+        // Content Descriptions for Gujarati Speech & UI Display
+        const descriptions = {
+            artery: {
+                badge: "મુખ્ય રુધિરવાહિની",
+                heading: "ધમની (Artery)",
+                body: `
+                    <p class="font-medium text-slate-700"><i class="fa-solid fa-check-circle text-red-500"></i> <b>મુખ્ય કાર્ય:</b> હૃદયમાંથી ઓક્સિજનયુક્ત (શુદ્ધ) રુધિરને શરીરના વિવિધ અંગો સુધી પહોંચાડે છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-red-500"></i> <b>દીવાલની રચના:</b> ધમનીની દીવાલ જાડી, સ્નાયુમય અને વધુ સ્થિતિસ્થાપક હોય છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-red-500"></i> <b>દબાણ અને વહન:</b> હૃદય દ્વારા રુધિર પમ્પ થતું હોવાથી તેમાં લોહી ખૂબ જ ઊંચા દબાણે અને ઝાટકા સાથે ધબકતું વહે છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-red-500"></i> <b>વાલ્વ:</b> ધમનીઓમાં વાલ્વની જરૂરિયાત હોતી નથી કારણ કે ઊંચા દબાણને કારણે રુધિર પાછું આવવાની શક્યતા નથી.</p>
+                `,
+                highlight: "અપવાદ: ફુપ્ફુસીય ધમની (Pulmonary Artery) સિવાયની તમામ ધમનીઓ ઓક્સિજનયુક્ત રુધિર વહન કરે છે. ફુપ્ફુસીય ધમની હૃદયમાંથી ફેફસાં તરફ અશુદ્ધ લોહી લઈ જાય છે.",
+                speech: "ધમની. ધમનીઓ હૃદયમાંથી ઓક્સિજનયુક્ત શુદ્ધ રુધિરને શરીરના તમામ અંગો સુધી પહોંચાડે છે. હૃદયના ધબકારાને કારણે લોહી ઊંચા દબાણે વહેતું હોવાથી ધમનીની દીવાલ જાડી, સ્નાયુમય અને સ્થિતિસ્થાપક હોય છે. ધમનીમાં વાલ્વ હોતા નથી."
+            },
+            vein: {
+                badge: "પરિભ્રમણ વાહિની",
+                heading: "શિરા (Vein)",
+                body: `
+                    <p class="font-medium text-slate-700"><i class="fa-solid fa-check-circle text-blue-500"></i> <b>મુખ્ય કાર્ય:</b> શરીરના વિવિધ અંગોમાંથી કાર્બન ડાયોક્સાઇડયુક્ત (અશુદ્ધ) રુધિર એકઠું કરીને હૃદય તરફ પાછું લાવે છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-blue-500"></i> <b>દીવાલની રચના:</b> શિરાની દીવાલ ધમનીની સરખામણીમાં પાતળી અને ઓછી સ્થિતિસ્થાપક હોય છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-blue-500"></i> <b>દબાણ:</b> શિરામાં રુધિરનું દબાણ ખૂબ ઓછું અને વહન ધીમું હોય છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-blue-500"></i> <b>વાલ્વ (Valves):</b> લોહીનું વિરુદ્ધ દિશામાં ઉલટું વહન અટકાવવા માટે શિરામાં અંદર એકતરફી અર્ધચંદ્રાકાર વાલ્વ આવેલા હોય છે.</p>
+                `,
+                highlight: "અપવાદ: ફુપ્ફુસીય શિરા (Pulmonary Vein) ફેફસાંમાંથી ઓક્સિજનયુક્ત શુદ્ધ રુધિર હૃદયમાં લાવે છે.",
+                speech: "શિરા. શિરાઓ શરીરના વિવિધ અંગોમાંથી કાર્બન ડાયોક્સાઇડયુક્ત રુધિર હૃદય તરફ લાવે છે. શિરામાં રુધિરનું દબાણ ઓછું હોય છે અને તેની દીવાલ પાતળી હોય છે. લોહીને પાછું જતું અટકાવવા શિરામાં વાલ્વ આવેલા હોય છે."
+            },
+            capillary: {
+                badge: "સૂક્ષ્મ જાલિકા",
+                heading: "રુધિરકેશિકાઓ (Capillaries)",
+                body: `
+                    <p class="font-medium text-slate-700"><i class="fa-solid fa-check-circle text-purple-500"></i> <b>મુખ્ય કાર્ય:</b> ધમની અને શિરાને જોડતી અત્યંત સૂક્ષ્મ વાહિનીઓનું જાળું છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-purple-500"></i> <b>દીવાલની રચના:</b> તેની દીવાલ અત્યંત પાતળી માત્ર એક કોષીય સ્તરની (Single cell layer) બનેલી હોય છે.</p>
+                    <p><i class="fa-solid fa-check-circle text-purple-500"></i> <b>દ્રવ્યોની આપ-લે:</b> રુધિર અને શરીરના કોષો/પેશીઓ વચ્ચે ઓક્સિજન, ગ્લુકોઝ, પોષક તત્વો અને ઉત્સર્ગ દ્રવ્યોની આપ-લે આ પાતળી દીવાલ મારફતે પ્રસરણ દ્વારા થાય છે.</p>
+                `,
+                highlight: "વિશેષતા: રુધિરકેશિકાઓનું પોલાણ એટલું સાંકડું હોય છે કે તેમાં રક્તકણો (RBCs) એક પછી એક એક જ લાઈનમાં પસાર થઈ શકે છે.",
+                speech: "રુધિરકેશિકાઓ. રુધિરકેશિકાઓ ધમની અને શિરાને જોડતી અત્યંત સૂક્ષ્મ વાહિનીઓ છે. તેની દીવાલ ખૂબ પાતળી એકકોષીય હોય છે. રુધિર અને શરીરના કોષો વચ્ચે ઓક્સિજન, પોષક દ્રવ્યો અને કચરાની આપ-લે રુધિરકેશિકાઓ દ્વારા જ થાય છે."
+            },
+            system: {
+                badge: "સંપૂર્ણ તંત્ર",
+                heading: "સંપૂર્ણ રુધિરાભિસરણ તંત્ર (Circulation Loop)",
+                body: `
+                    <p class="font-medium text-slate-700"><i class="fa-solid fa-rotate text-emerald-500"></i> <b>ચક્ર પ્રક્રિયા:</b> 
+                    1. હૃદયમાંથી ઓક્સિજનયુક્ત લોહી ધમની દ્વારા અંગો તરફ જાય છે.<br>
+                    2. અંગો પાસે રુધિરકેશિકાઓમાં ઓક્સિજન કોષોને મળે છે અને CO2 લોહીમાં ભળે છે.<br>
+                    3. રુધિરકેશિકાઓ ભેગી મળી શિરા બનાવે છે જે CO2 વાળું લોહી હૃદયમાં પરત લાવે છે.</p>
+                    <p><i class="fa-solid fa-heart-pulse text-red-500"></i> આ સળંગ બંધ ચક્ર દ્વારા શરીરમાં નિરંતર દ્રવ્યોનું પરિભ્રમણ થાય છે.</p>
+                `,
+                highlight: "મનુષ્યમાં બેવડું રુધિરાભિસરણ (Double Circulation) જોવા મળે છે જેમાં લોહી હૃદયમાંથી બે વાર પસાર થાય છે.",
+                speech: "સંપૂર્ણ રુધિરાભિસરણ તંત્ર. હૃદયમાંથી ધમની દ્વારા ઓક્સિજનયુક્ત લોહી અંગો તરફ જાય છે. રુધિરકેશિકાઓમાં વાયુઓની આપ-લે થાય છે અને ત્યારબાદ શિરા દ્વારા કાર્બન ડાયોક્સાઇડયુક્ત લોહી હૃદયમાં પરત આવે છે."
+            }
+        };
+
+        window.onload = function() {
+            canvas = document.getElementById('vesselCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Initialize Particles
+            initParticles();
+
+            // Start Animation Frame Loop
+            animate();
+
+            // Render default Tab Text
+            updateTabUI('artery');
+        };
+
+        function resizeCanvas() {
+            if(!canvas) return;
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = currentTab === 'capillary' ? 25 : 35;
+            for(let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * (canvas.height - 100) + 50,
+                    size: Math.random() * 4 + 8,
+                    speed: (Math.random() * 1.5 + 1.5),
+                    pulse: Math.random() * Math.PI,
+                    color: currentTab === 'vein' ? '#3b82f6' : '#ef4444'
+                });
+            }
+        }
+
+        function toggleSpeed() {
+            animSpeed = animSpeed === 1 ? 2 : (animSpeed === 2 ? 0.5 : 1);
+            const statusEl = document.getElementById('sim-status');
+            if (animSpeed === 2) {
+                statusEl.innerHTML = `<i class="fa-solid fa-gauge-high text-rose-400"></i> ઝડપ: ઝડપી (Fast Flow)`;
+            } else if (animSpeed === 0.5) {
+                statusEl.innerHTML = `<i class="fa-solid fa-gauge-simple text-blue-400"></i> ઝડપ: ધીમી (Slow Flow)`;
+            } else {
+                statusEl.innerHTML = `<i class="fa-solid fa-gauge text-emerald-400"></i> ઝડપ: સામાન્ય (Normal)`;
+            }
+        }
+
+        // Main Animation Loop
+        let frameCount = 0;
+        function animate() {
+            frameCount++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (currentTab === 'artery') {
+                drawArtery();
+            } else if (currentTab === 'vein') {
+                drawVein();
+            } else if (currentTab === 'capillary') {
+                drawCapillary();
+            } else if (currentTab === 'system') {
+                drawSystemicLoop();
+            }
+
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        // 1. ARTERY ANIMATION (Thick pulsating walls, high pressure red blood)
+        function drawArtery() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const pulse = Math.sin(frameCount * 0.08 * animSpeed) * 6;
+            const topY = h * 0.25 - pulse / 2;
+            const bottomY = h * 0.75 + pulse / 2;
+
+            // Thick Outer Elastic Wall
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(0, topY - 30, w, 30);
+            ctx.fillRect(0, bottomY, w, 30);
+
+            // Muscular Middle Wall
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(0, topY - 12, w, 12);
+            ctx.fillRect(0, bottomY, w, 12);
+
+            // Inner Lumen (Narrow space)
+            ctx.fillStyle = '#450a0a';
+            ctx.fillRect(0, topY, w, bottomY - topY);
+
+            // High pressure Pulsating Blood Flow Particles
+            particles.forEach(p => {
+                p.x += p.speed * 2.5 * animSpeed;
+                if (p.x > w + 20) p.x = -20;
+                
+                // Keep particles inside lumen bounds
+                const py = topY + 15 + (p.y % (bottomY - topY - 30));
+
+                // Red Blood Cell (RBC) shape
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(p.x, py, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = '#f87171';
+                ctx.fill();
+                ctx.strokeStyle = '#b91c1c';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Inner dimple effect
+                ctx.beginPath();
+                ctx.arc(p.x, py, p.size * 0.4, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Label on Canvas
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = 'bold 14px "Hind Vadodara", sans-serif';
+            ctx.fillText('જાડી સ્થિતિસ્થાપક દીવાલ (Thick Elastic Wall)', 20, topY - 35);
+            ctx.fillText('સાંકડું પોલાણ (Narrow Lumen) & ઊંચું દબાણ', 20, topY + 25);
+        }
+
+        // 2. VEIN ANIMATION (Thinner walls, Valve opening and closing)
+        function drawVein() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const topY = h * 0.25;
+            const bottomY = h * 0.75;
+
+            // Thinner Wall
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(0, topY - 14, w, 14);
+            ctx.fillRect(0, bottomY, w, 14);
+
+            // Wider Lumen
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, topY, w, bottomY - topY);
+
+            // Valve Animation State
+            const valveCycle = (frameCount * 0.04 * animSpeed) % Math.PI;
+            const valveAngle = Math.sin(valveCycle) * 0.6; // Open and close angle
+
+            const valveX = w * 0.5;
+
+            // Particles (Slower flow)
+            particles.forEach(p => {
+                p.x += p.speed * 1.2 * animSpeed;
+                if (p.x > w + 20) p.x = -20;
+
+                const py = topY + 15 + (p.y % (bottomY - topY - 30));
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(p.x, py, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = '#60a5fa'; // Darker/Blueish blood (Deoxygenated)
+                ctx.fill();
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Draw One-Way Valve flaps in center
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+
+            // Top Valve Flap
+            ctx.beginPath();
+            ctx.moveTo(valveX, topY);
+            ctx.lineTo(valveX + Math.cos(valveAngle) * 45, topY + Math.sin(valveAngle) * 45 + 30);
+            ctx.stroke();
+
+            // Bottom Valve Flap
+            ctx.beginPath();
+            ctx.moveTo(valveX, bottomY);
+            ctx.lineTo(valveX + Math.cos(valveAngle) * 45, bottomY - Math.sin(valveAngle) * 45 - 30);
+            ctx.stroke();
+
+            // Text overlay
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = 'bold 14px "Hind Vadodara", sans-serif';
+            ctx.fillText('પાતળી દીવાલ (Thin Wall)', 20, topY - 20);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillText('એકતરફી વાલ્વ (One-Way Valve - કાર્યરત)', valveX - 60, topY + 25);
+        }
+
+        // 3. CAPILLARY ANIMATION (Single Cell layer, Gas Exchange O2/CO2)
+        function drawCapillary() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const centerY = h * 0.5;
+
+            // Microscopic capillary tube
+            ctx.fillStyle = '#312e81';
+            ctx.fillRect(0, centerY - 25, w, 50);
+
+            // Single Cell Layer Wall Dots/Nuclei
+            ctx.fillStyle = '#a855f7';
+            for (let x = 10; x < w; x += 40) {
+                ctx.beginPath();
+                ctx.arc(x, centerY - 28, 5, 0, Math.PI * 2);
+                ctx.arc(x, centerY + 28, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // RBCs squeezed single file through capillary
+            particles.forEach((p, idx) => {
+                p.x += 0.8 * animSpeed;
+                if (p.x > w + 20) p.x = -20;
+
+                const progress = p.x / w; // 0 (Artery side) to 1 (Vein side)
+                
+                // Color transition from Red (Oxygenated) to Blue (Deoxygenated)
+                const r = Math.floor(239 * (1 - progress) + 59 * progress);
+                const b = Math.floor(68 * (1 - progress) + 246 * progress);
+                
+                ctx.save();
+                ctx.beginPath();
+                // Oval squeezed shape in single file
+                ctx.ellipse(p.x, centerY, p.size * 1.1, p.size * 0.7, 0, 0, Math.PI * 2);
+                ctx.fillStyle = `rgb(${r}, 80, ${b})`;
+                ctx.fill();
+                ctx.restore();
+
+                // Gas Exchange Bubbles (O2 diffusing out, CO2 diffusing in)
+                if (frameCount % 20 === 0 && p.x > 50 && p.x < w - 50) {
+                    ctx.fillStyle = '#fde047'; // O2 oxygen nutrient
+                    ctx.font = '10px sans-serif';
+                    ctx.fillText('O₂', p.x, centerY - 35);
+
+                    ctx.fillStyle = '#38bdf8'; // CO2 waste
+                    ctx.fillText('CO₂', p.x, centerY + 40);
+                }
+            });
+
+            ctx.fillStyle = '#e9d5ff';
+            ctx.font = 'bold 14px "Hind Vadodara", sans-serif';
+            ctx.fillText('એકકોષીય પાતળી દીવાલ (Single-Cell Wall)', 20, centerY - 40);
+            ctx.fillText('વાયુઓ (O₂ & CO₂) અને પોષક દ્રવ્યોની આપ-લે', 20, centerY + 55);
+        }
+
+        // 4. FULL SYSTEMIC CIRCULATION LOOP
+        function drawSystemicLoop() {
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Heart Icon Box in Center
+            const hx = w * 0.5;
+            const hy = h * 0.3;
+
+            // Artery Loop (Red) - Left to Tissue
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.moveTo(hx, hy);
+            ctx.bezierCurveTo(w * 0.1, hy, w * 0.1, h * 0.85, hx - 40, h * 0.85);
+            ctx.stroke();
+
+            // Vein Loop (Blue) - Right back to Heart
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.moveTo(hx + 40, h * 0.85);
+            ctx.bezierCurveTo(w * 0.9, h * 0.85, w * 0.9, hy, hx, hy);
+            ctx.stroke();
+
+            // Capillaries Mesh at Bottom (Purple bridge)
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(hx - 50, h * 0.85);
+            ctx.lineTo(hx + 50, h * 0.85);
+            ctx.stroke();
+
+            // Heart Graphic
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(hx, hy, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px "Hind Vadodara", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('હૃદય', hx, hy + 5);
+
+            // Tissue/Organ Graphic at Bottom
+            ctx.fillStyle = '#059669';
+            ctx.fillRect(hx - 60, h * 0.8, 120, 28);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '12px "Hind Vadodara", sans-serif';
+            ctx.fillText('શરીરના અંગો / કોષો', hx, h * 0.85 + 4);
+            ctx.textAlign = 'left'; // reset
+
+            // Particles moving through complete cycle
+            particles.forEach((p, i) => {
+                const t = ((frameCount * 0.008 * animSpeed) + (i / particles.length)) % 1;
+                let px, py, color;
+
+                if (t < 0.45) { // Artery leg
+                    const localT = t / 0.45;
+                    px = (1 - localT) * hx + localT * (w * 0.1);
+                    py = (1 - localT) * hy + localT * (h * 0.85);
+                    color = '#ef4444';
+                } else if (t < 0.55) { // Capillary exchange
+                    const localT = (t - 0.45) / 0.1;
+                    px = (hx - 40) + localT * 80;
+                    py = h * 0.85;
+                    color = '#a855f7';
+                } else { // Vein leg
+                    const localT = (t - 0.55) / 0.45;
+                    px = (1 - localT) * (w * 0.9) + localT * hx;
+                    py = (1 - localT) * (h * 0.85) + localT * hy;
+                    color = '#3b82f6';
+                }
+
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            });
+        }
+
+        function switchTab(tabKey) {
+            currentTab = tabKey;
+
+            // Reset Tab Styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+            });
+
+            // Active Tab Style
+            const activeBtn = document.getElementById(`tab-${tabKey}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active-tab');
+                activeBtn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+            }
+
+            // Hide/Show Sections based on tab
+            const comparisonSec = document.getElementById('comparison-section');
+            const quizSec = document.getElementById('quiz-section');
+
+            if (tabKey === 'compare') {
+                comparisonSec.classList.remove('hidden');
+                quizSec.classList.add('hidden');
+            } else if (tabKey === 'quiz') {
+                quizSec.classList.remove('hidden');
+                comparisonSec.classList.add('hidden');
+                renderQuizQuestion();
+            } else {
+                comparisonSec.classList.add('hidden');
+                quizSec.classList.add('hidden');
+            }
+
+            // Reset Particles for Canvas
+            initParticles();
+
+            // Update Info Display
+            updateTabUI(tabKey);
+        }
+
+        function updateTabUI(key) {
+            const info = descriptions[key] || descriptions['artery'];
+            
+            document.getElementById('vessel-badge').innerText = info.badge;
+            document.getElementById('info-heading').innerText = info.heading;
+            document.getElementById('info-body').innerHTML = info.body;
+            document.getElementById('highlight-text').innerText = info.highlight;
+            document.getElementById('sim-title').querySelector('span').innerText = `${info.heading} - સિમ્યુલેશન`;
+        }
+
+        // Speech Synthesis Engine (Gujarati Text to Speech)
+        function speakCurrentTab() {
+            if (!('speechSynthesis' in window)) {
+                alert('તમારા બ્રાઉઝરમાં અવાજ સપોઝિટ નથી (Speech Synthesis not supported).');
+                return;
+            }
+
+            // Stop any ongoing speech
+            window.speechSynthesis.cancel();
+
+            let textToSpeak = "";
+            if (currentTab === 'quiz') {
+                const q = quizData[currentQuestionIdx];
+                textToSpeak = `${q.question}. વિકલ્પો: ${q.options.join(', ')}`;
+            } else {
+                const info = descriptions[currentTab] || descriptions['artery'];
+                textToSpeak = info.speech;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'gu-IN'; // Gujarati Language Code
+            utterance.rate = 0.9; // Slightly slower for clarity
+
+            // Fallback voice selection
+            const voices = window.speechSynthesis.getVoices();
+            const gujVoice = voices.find(v => v.lang.includes('gu'));
+            if (gujVoice) utterance.voice = gujVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Quiz Functions
+        function renderQuizQuestion() {
+            const container = document.getElementById('quiz-container');
+            const q = quizData[currentQuestionIdx];
+
+            document.getElementById('prev-q-btn').disabled = currentQuestionIdx === 0;
+            document.getElementById('next-q-btn').innerHTML = currentQuestionIdx === quizData.length - 1 ? 'સંપૂર્ણ કરો' : 'આગળનો પ્રશ્ન <i class="fa-solid fa-arrow-right"></i>';
+
+            let html = `
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <h4 class="text-lg font-bold text-slate-800 mb-4">${q.question}</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            `;
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIdx] === idx;
+                const isCorrect = q.correct === idx;
+                let btnClass = "bg-white text-slate-700 hover:bg-slate-100 border-slate-200";
+
+                if (userAnswers[currentQuestionIdx] !== undefined) {
+                    if (isCorrect) {
+                        btnClass = "bg-emerald-600 text-white border-emerald-600 font-semibold";
+                    } else if (isSelected) {
+                        btnClass = "bg-rose-600 text-white border-rose-600 font-semibold";
+                    }
+                }
+
+                html += `
+                    <button onclick="selectOption(${idx})" 
+                        class="p-4 rounded-xl border text-left transition text-sm sm:text-base flex items-center justify-between ${btnClass}"
+                        ${userAnswers[currentQuestionIdx] !== undefined ? 'disabled' : ''}>
+                        <span>${opt}</span>
+                        ${userAnswers[currentQuestionIdx] !== undefined && isCorrect ? '<i class="fa-solid fa-circle-check text-white"></i>' : ''}
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+
+            // If question answered, show explanation
+            if (userAnswers[currentQuestionIdx] !== undefined) {
+                html += `
+                    <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-sm">
+                        <span class="font-bold"><i class="fa-solid fa-circle-info"></i> સમજૂતી:</span> ${q.explanation}
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function selectOption(optIdx) {
+            userAnswers[currentQuestionIdx] = optIdx;
+            
+            // Calculate Score
+            if (optIdx === quizData[currentQuestionIdx].correct) {
+                score++;
+                document.getElementById('quiz-score').innerText = `${score} / ${quizData.length}`;
+            }
+
+            renderQuizQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIdx < quizData.length - 1) {
+                currentQuestionIdx++;
+                renderQuizQuestion();
+            } else {
+                alert(`ક્વિઝ પૂર્ણ થઈ! તમારો સ્કોર: ${score} / ${quizData.length}`);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                currentQuestionIdx--;
+                renderQuizQuestion();
+            }
+        }
+    </script>
+</body>
+</html>

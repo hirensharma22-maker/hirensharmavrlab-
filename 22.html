@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>પુષ્પમાં પરાગનયન (Pollination in Flowers)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --secondary: #d81b60;
+            --secondary-light: #f48fb1;
+            --accent: #ffa000;
+            --bg-color: #f1f8e9;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f8e9 0%, #fce4ec 100%);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            border-top: 6px solid var(--secondary);
+        }
+
+        h1 {
+            color: var(--secondary);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .voice-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            background: #fce4ec;
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid #f8bbd0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(216, 27, 96, 0.2);
+        }
+
+        .btn:hover {
+            background: #ad1457;
+            transform: translateY(-2px);
+        }
+
+        .btn-green {
+            background: var(--primary);
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.2);
+        }
+
+        .btn-green:hover {
+            background: var(--primary-dark);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            background: radial-gradient(circle, #ffffff 0%, #f9f9f9 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .type-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .type-btn {
+            background: #e0e0e0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .type-btn.active, .type-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .info-panel {
+            background: #fce4ec;
+            border-left: 5px solid var(--secondary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .part-card {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .part-card:hover, .part-card.active {
+            border-color: var(--secondary);
+            background: #fff0f5;
+        }
+
+        .part-card h4 {
+            color: var(--secondary);
+            margin-bottom: 4px;
+        }
+
+        .quiz-container {
+            margin-top: 20px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .quiz-option:hover {
+            background: #fce4ec;
+            border-color: var(--secondary);
+        }
+
+        .quiz-option.correct {
+            background: #c8e6c9 !important;
+            border-color: #2e7d32 !important;
+            color: #1b5e20;
+        }
+
+        .quiz-option.wrong {
+            background: #ffcdd2 !important;
+            border-color: #c62828 !important;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>પુષ્પમાં પરાગનયન (Pollination in Flowers)</h1>
+        <p class="subtitle">સ્વ-પરાગનયન અને પર-પરાગનયનની જીવંત એનિમેટેડ સમજૂતી</p>
+
+        <div class="voice-bar">
+            <span>🔊 <b>ગુજરાતી અવાજ માર્ગદર્શક:</b></span>
+            <button class="btn" onclick="speakText('પરાગનયન એટલે પુષ્પના પુંકેસરના પરાગાશયમાંથી પરાગરજનું સ્ત્રીકેસરના પરાગાસન પર સ્થાનાંતર થવાની પ્રક્રિયા.')">▶ સામાન્ય પરિચય</button>
+            <button class="btn btn-green" onclick="stopSpeech()">⏹ અવાજ બંધ કરો</button>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <!-- Left: Animation Canvas -->
+        <div class="card">
+            <div class="card-title">
+                <span>🌸 પરાગનયન સિમ્યુલેશન</span>
+                <span style="font-size: 0.85rem; background: #fce4ec; color: #d81b60; padding: 4px 10px; border-radius: 12px;">એનિમેશન</span>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="pollinationCanvas"></canvas>
+            </div>
+
+            <div class="controls-row">
+                <div class="type-btn-group">
+                    <button class="type-btn active" id="btnSelf" onclick="setPollinationType('self')">૧. સ્વ-પરાગનયન</button>
+                    <button class="type-btn" id="btnCross" onclick="setPollinationType('cross')">૨. પર-પરાગનયન</button>
+                </div>
+                <button class="btn btn-green" onclick="triggerAnimation()">▶ પરાગનયન દર્શાવો</button>
+            </div>
+        </div>
+
+        <!-- Right: Information & Details -->
+        <div class="card">
+            <div class="card-title">
+                <span id="infoTitle">સ્વ-પરાગનયન (Self-Pollination)</span>
+                <button class="btn" style="font-size: 0.8rem; padding: 4px 10px;" onclick="speakInfo()">🔊 સાંભળો</button>
+            </div>
+
+            <div class="info-panel" id="infoText">
+                જ્યારે પરાગરજ તે જ પુષ્પના પરાગાસન પર અથવા તે જ છોડના અન્ય પુષ્પના પરાગાસન પર સ્થાનાંતરિત થાય, તો તેને સ્વ-પરાગનયન કહે છે.
+            </div>
+
+            <h3 style="margin-top: 20px; color: var(--secondary); font-size: 1.2rem;">🔍 પુષ્પના મુખ્ય પ્રજનન અંગો:</h3>
+            <div class="parts-grid">
+                <div class="part-card" onclick="highlightPart('stamen')">
+                    <h4>પુંકેસર (Stamen)</h4>
+                    <p style="font-size: 0.85rem;">નર પ્રજનન અંગ. તેમાં પરાગાશય અને તંતુ હોય છે.</p>
+                </div>
+                <div class="part-card" onclick="highlightPart('pistil')">
+                    <h4>સ્ત્રીકેસર (Pistil)</h4>
+                    <p style="font-size: 0.85rem;">માદા પ્રજનન અંગ. તેમાં પરાગાસન, પરાગવાહિની અને અંડાશય હોય છે.</p>
+                </div>
+                <div class="part-card" onclick="highlightPart('anther')">
+                    <h4>પરાગાશય (Anther)</h4>
+                    <p style="font-size: 0.85rem;">પુંકેસરનો ટોચનો ભાગ જ્યાં પરાગરજ ઉત્પન્ન થાય છે.</p>
+                </div>
+                <div class="part-card" onclick="highlightPart('stigma')">
+                    <h4>પરાગાસન (Stigma)</h4>
+                    <p style="font-size: 0.85rem;">સ્ત્રીકેસરની ટોચનો ચીકણો ભાગ જ્યાં પરાગરજ ચોંટે છે.</p>
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <div class="quiz-container">
+                <h3 style="color: var(--secondary); font-size: 1.2rem; margin-bottom: 10px;">🧠 ક્વિઝ (Quiz):</h3>
+                <p style="font-weight: 600; margin-bottom: 8px;" id="quizQ">પ્રશ્ન: પતંગિયું કે કીટકો દ્વારા એક છોડના પુષ્પમાંથી બીજા છોડના પુષ્પ પર પરાગરજ જવાની પ્રક્રિયાને શું કહે છે?</p>
+                <div class="quiz-option" onclick="checkQuiz(this, false)">સ્વ-પરાગનયન</div>
+                <div class="quiz-option" onclick="checkQuiz(this, true)">પર-પરાગનયન</div>
+                <div class="quiz-option" onclick="checkQuiz(this, false)">અંકુરણ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('pollinationCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let pollinationType = 'self'; // 'self' or 'cross'
+        let animProgress = 0;
+        let isAnimating = false;
+
+        const infoData = {
+            self: {
+                title: "સ્વ-પરાગનયન (Self-Pollination)",
+                desc: "જ્યારે એક પુષ્પના પુંકેસરના પરાગાશયમાંથી પરાગરજ તે જ પુષ્પના સ્ત્રીકેસરના પરાગાસન પર અથવા તે જ છોડના અન્ય પુષ્પ પર પડે છે, ત્યારે તેને સ્વ-પરાગનયન કહે છે."
+            },
+            cross: {
+                title: "પર-પરાગનયન (Cross-Pollination)",
+                desc: "જ્યારે એક પુષ્પની પરાગરજ તે જ જાતિના બીજા છોડના પુષ્પના પરાગાસન પર પવન, પાણી અથવા કીટકો (જેમ કે પતંગિયું/મધમાખી) દ્વારા સ્થાનાંતરિત થાય છે, તેને પર-પરાગનયન કહે છે."
+            }
+        };
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawFlower(x, y, scale = 1, petalColor = '#f48fb1') {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Stem
+            ctx.beginPath();
+            ctx.moveTo(0, 50);
+            ctx.lineTo(0, 150);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#388e3c';
+            ctx.stroke();
+
+            // Leaves
+            ctx.beginPath();
+            ctx.ellipse(-25, 110, 25, 10, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#4caf50';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(25, 120, 25, 10, Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#4caf50';
+            ctx.fill();
+
+            // Petals (5 petals)
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                ctx.beginPath();
+                ctx.ellipse(Math.cos(angle) * 45, Math.sin(angle) * 45, 30, 45, angle, 0, Math.PI * 2);
+                ctx.fillStyle = petalColor;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#c2185b';
+                ctx.stroke();
+            }
+
+            // --- Pistil (Center Female Part) ---
+            // Ovary
+            ctx.beginPath();
+            ctx.arc(0, 15, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#81c784';
+            ctx.fill();
+            ctx.strokeStyle = '#2e7d32';
+            ctx.stroke();
+
+            // Style (Neck)
+            ctx.beginPath();
+            ctx.rect(-5, -35, 10, 50);
+            ctx.fillStyle = '#a5d6a7';
+            ctx.fill();
+
+            // Stigma (Top Sticky Part)
+            ctx.beginPath();
+            ctx.arc(0, -40, 12, 0, Math.PI * 2);
+            ctx.fillStyle = '#c8e6c9';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#2e7d32';
+            ctx.stroke();
+
+            // --- Stamens (Male Parts - Left & Right) ---
+            // Filament Left
+            ctx.beginPath();
+            ctx.moveTo(-15, 10);
+            ctx.quadraticCurveTo(-35, -20, -30, -50);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#fff59d';
+            ctx.stroke();
+
+            // Anther Left
+            ctx.beginPath();
+            ctx.ellipse(-30, -52, 8, 5, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffa000';
+            ctx.fill();
+
+            // Filament Right
+            ctx.beginPath();
+            ctx.moveTo(15, 10);
+            ctx.quadraticCurveTo(35, -20, 30, -50);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#fff59d';
+            ctx.stroke();
+
+            // Anther Right
+            ctx.beginPath();
+            ctx.ellipse(30, -52, 8, 5, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffa000';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawButterfly(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Wings Left
+            ctx.beginPath();
+            ctx.ellipse(-15, -10, 18, 12, Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff9800';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(-12, 8, 12, 8, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#f57c00';
+            ctx.fill();
+
+            // Wings Right
+            ctx.beginPath();
+            ctx.ellipse(15, -10, 18, 12, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff9800';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(12, 8, 12, 8, Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#f57c00';
+            ctx.fill();
+
+            // Body
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 4, 18, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#3e2723';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cy = canvas.height / 2 + 20;
+
+            if (pollinationType === 'self') {
+                // Single Flower
+                const cx = canvas.width / 2;
+                drawFlower(cx, cy, 1.2, '#f48fb1');
+
+                // Pointer Labels
+                drawLabel(cx - 36, cy - 62, cx - 110, cy - 100, "પરાગાશય (Anther)");
+                drawLabel(cx, cy - 48, cx + 110, cy - 100, "પરાગાસન (Stigma)");
+
+                // Animated Pollen Particle for Self Pollination
+                if (isAnimating) {
+                    const startX = cx - 36;
+                    const startY = cy - 62;
+                    const endX = cx;
+                    const endY = cy - 48;
+
+                    const px = startX + (endX - startX) * animProgress;
+                    const py = startY + (endY - startY) * animProgress - Math.sin(animProgress * Math.PI) * 20;
+
+                    // Pollen grain
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffd600';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#f57f17';
+                    ctx.stroke();
+                }
+
+            } else {
+                // Two Flowers for Cross Pollination
+                const f1x = canvas.width * 0.28;
+                const f2x = canvas.width * 0.72;
+
+                drawFlower(f1x, cy, 0.95, '#f48fb1'); // Flower 1
+                drawFlower(f2x, cy, 0.95, '#ce93d8'); // Flower 2
+
+                // Labels
+                drawLabel(f1x - 28, cy - 50, f1x - 80, cy - 90, "છોડ ૧ (પુંકેસર)");
+                drawLabel(f2x, cy - 38, f2x + 80, cy - 90, "છોડ ૨ (પરાગાસન)");
+
+                if (isAnimating) {
+                    const startX = f1x - 28;
+                    const startY = cy - 50;
+                    const endX = f2x;
+                    const endY = cy - 38;
+
+                    const bx = startX + (endX - startX) * animProgress;
+                    const by = startY + (endY - startY) * animProgress - Math.sin(animProgress * Math.PI) * 60;
+
+                    // Butterfly carrying pollen
+                    drawButterfly(bx, by);
+
+                    // Pollen attached
+                    ctx.beginPath();
+                    ctx.arc(bx + 5, by + 5, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffd600';
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawLabel(startX, startY, endX, endY, text) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#2c3e50';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(startX, startY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#d81b60';
+            ctx.fill();
+
+            ctx.font = '14px "Hind Vadodara"';
+            ctx.fillStyle = '#2c3e50';
+            ctx.textAlign = endX < startX ? 'right' : 'left';
+            ctx.fillText(text, endX + (endX < startX ? -8 : 8), endY + 4);
+            ctx.restore();
+        }
+
+        function setPollinationType(type) {
+            pollinationType = type;
+            isAnimating = false;
+            animProgress = 0;
+
+            document.getElementById('btnSelf').classList.toggle('active', type === 'self');
+            document.getElementById('btnCross').classList.toggle('active', type === 'cross');
+
+            const info = infoData[type];
+            document.getElementById('infoTitle').innerText = info.title;
+            document.getElementById('infoText').innerText = info.desc;
+
+            renderCanvas();
+            speakInfo();
+        }
+
+        function triggerAnimation() {
+            if (isAnimating) return;
+            isAnimating = true;
+            animProgress = 0;
+
+            const startTime = performance.now();
+            const duration = 2500; // 2.5 seconds
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                animProgress = Math.min(elapsed / duration, 1);
+
+                renderCanvas();
+
+                if (animProgress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isAnimating = false;
+                    speakText(pollinationType === 'self' ? 
+                        "પરાગરજ તે જ પુષ્પના પરાગાસન પર સ્થાનાંતરિત થઈ. આ સ્વ-પરાગનયન છે." : 
+                        "કીટક દ્વારા પરાગરજ બીજા છોડના પુષ્પ પર પહોંચી. આ પર-પરાગનયન છે.");
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function highlightPart(part) {
+            let msg = "";
+            if (part === 'stamen') msg = "પુંકેસર એ પુષ્પનું નર પ્રજનન અંગ છે.";
+            else if (part === 'pistil') msg = "સ્ત્રીકેસર એ પુષ્પનું માદા પ્રજનન અંગ છે.";
+            else if (part === 'anther') msg = "પરાગાશયમાં પરાગરજ નિર્માણ પામે છે.";
+            else if (part === 'stigma') msg = "પરાગાસન એ ચીકણો ભાગ છે જ્યાં પરાગરજ ચોંટે છે.";
+
+            speakText(msg);
+        }
+
+        function speakInfo() {
+            const info = infoData[pollinationType];
+            speakText(info.title + ". " + info.desc);
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'gu-IN';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function checkQuiz(element, isCorrect) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('correct', 'wrong'));
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                speakText("સાચો જવાબ! એક છોડમાંથી બીજા છોડ પર પરાગરજનું સ્થળાંતર એટલે પર-પરાગનયન.");
+            } else {
+                element.classList.add('wrong');
+                speakText("ખોટો જવાબ, ફરી પ્રયત્ન કરો.");
+            }
+        }
+
+        // Initial Render
+        renderCanvas();
+    </script>
+</body>
+</html>

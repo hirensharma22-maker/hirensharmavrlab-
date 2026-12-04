@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>પ્રકાશસંશ્લેષણ પ્રક્રિયા - ઇન્ટરેક્ટિવ વિજ્ઞાન મોડેલ (Photosynthesis Explorer)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Anek Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+    
+    .organ-part {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .organ-part:hover {
+      filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.9));
+      opacity: 0.95;
+    }
+    .organ-part.active-part {
+      filter: drop-shadow(0 0 16px #4ade80) brightness(1.25);
+      stroke: #facc15 !important;
+      stroke-width: 3.5px !important;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.5deg); }
+    }
+    .floating-anim {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes sunRayGlow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.08); }
+    }
+    .sun-glow {
+      transform-origin: center;
+      animation: sunRayGlow 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 border-b border-emerald-500/30 sticky top-0 z-50 shadow-xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-300/40">
+          <i class="fa-solid fa-leaf text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            પ્રકાશસંશ્લેષણ પ્રક્રિયા
+            <span class="text-xs md:text-sm font-semibold text-emerald-300 bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-500/40">Photosynthesis Explorer</span>
+          </h1>
+          <p class="text-xs text-emerald-200/90 font-medium">સૂર્યપ્રકાશ, ક્લોરોફિલ, પાણી અને કાર્બન ડાયોક્સાઇડ દ્વારા ખોરાક નિર્માણની પ્રક્રિયા</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Voice Control Bar -->
+  <section class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2 text-xs text-emerald-300">
+        <i class="fa-solid fa-bullhorn text-emerald-400"></i>
+        <span>ગુજરાતી વાચન નિયંત્રણ:</span>
+        <span id="activeVoiceLabel" class="text-slate-300 font-semibold bg-slate-950 px-2 py-0.5 rounded border border-slate-700">ઓડિયો તૈયાર</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">ઝડપ:</span>
+        <button onclick="setVoiceSpeed(0.78, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">ધીમું</button>
+        <button onclick="setVoiceSpeed(0.86, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow">સામાન્ય</button>
+        <button onclick="setVoiceSpeed(1.0, this)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">ઝડપી</button>
+        <button onclick="replayCurrentVoice()" class="ml-1 px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg text-xs font-black flex items-center gap-1">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ફરી બોલો
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-800">
+      <button id="tabBtn-anatomy" onclick="switchTab('anatomy')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-emerald-600 text-slate-950 shadow-lg shadow-emerald-600/30">
+        <i class="fa-solid fa-microscope"></i> પર્ણ અને હરિતકણ રચના
+      </button>
+      <button id="tabBtn-simulation" onclick="switchTab('simulation')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-flask"></i> લાઇવ પ્રકાશસંશ્લેષણ સિમ્યુલેશન
+      </button>
+      <button id="tabBtn-info" onclick="switchTab('info')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-book-open"></i> રાસાયણિક સમીકરણ અને તબક્કા
+      </button>
+      <button id="tabBtn-quiz" onclick="switchTab('quiz')" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-graduation-cap"></i> જ્ઞાન કસોટી (Quiz)
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-4 flex-1 w-full space-y-6">
+
+    <!-- TAB 1: LEAF & CHLOROPLAST STRUCTURE -->
+    <div id="view-anatomy" class="space-y-4">
+      
+      <!-- Model Switcher (Whole Leaf vs Chloroplast Organelle) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
+        <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group"></i> દ્રષ્ટિકોણ પસંદ કરો:
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button id="modelBtn-leaf" onclick="switchViewModel('leaf')" class="view-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 text-slate-950 shadow">
+            🍃 પર્ણ અને વાયુરંધ્ર (Leaf & Stomata)
+          </button>
+          <button id="modelBtn-chloroplast" onclick="switchViewModel('chloroplast')" class="view-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            🧪 હરિતકણ આંતરિક રચના (Chloroplast Organelle)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Interactive Diagram SVG -->
+        <div class="lg:col-span-7 bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-4 md:p-6 shadow-2xl relative flex flex-col items-center">
+          
+          <div class="w-full flex items-center justify-between pb-3 border-b border-slate-800 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="diagramTitle" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">પર્ણ રચના અને વાયુરંધ્ર</span>
+            </div>
+            <button onclick="resetAnatomySelection()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">
+              <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+            </button>
+          </div>
+
+          <!-- Viewport -->
+          <div class="relative w-full max-w-[440px] aspect-[4/5] flex items-center justify-center floating-anim">
+            
+            <!-- 1. LEAF & STOMATA SVG -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none" id="svg-leaf">
+              <defs>
+                <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#22c55e" />
+                  <stop offset="60%" stop-color="#15803d" />
+                  <stop offset="100%" stop-color="#14532d" />
+                </linearGradient>
+                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde047" />
+                  <stop offset="70%" stop-color="#eab308" />
+                  <stop offset="100%" stop-color="transparent" />
+                </radialGradient>
+              </defs>
+
+              <!-- SUNLIGHT SOURCE (સૂર્યપ્રકાશ) -->
+              <g id="part-lf-sun" class="organ-part" onclick="selectOrgan('lf_sun')">
+                <circle cx="70" cy="70" r="50" fill="url(#sunGlow)" class="sun-glow"/>
+                <circle cx="70" cy="70" r="28" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                <!-- Rays -->
+                <line x1="70" y1="25" x2="70" y2="10" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <line x1="115" y1="70" x2="130" y2="70" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <line x1="102" y1="102" x2="115" y2="115" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <line x1="70" y1="115" x2="70" y2="130" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <line x1="38" y1="102" x2="25" y2="115" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                <!-- Light ray heading towards leaf -->
+                <path d="M 95 95 L 170 170" stroke="#fef08a" stroke-width="3" stroke-dasharray="6,4"/>
+              </g>
+
+              <!-- MAIN GREEN LEAF (લીલું પર્ણ) -->
+              <g id="part-lf-blade" class="organ-part" onclick="selectOrgan('lf_blade')">
+                <path d="M 80 430 C 50 250, 160 120, 340 90 C 350 270, 240 400, 80 430 Z" 
+                      fill="url(#leafGrad)" stroke="#4ade80" stroke-width="3.5" opacity="0.95"/>
+                <!-- Central Vein / Midrib -->
+                <path d="M 80 430 Q 210 260 340 90" stroke="#86efac" stroke-width="4.5" fill="none"/>
+                <!-- Secondary Veins -->
+                <path d="M 140 350 Q 180 320 220 340" stroke="#86efac" stroke-width="2.5" fill="none"/>
+                <path d="M 190 280 Q 240 240 280 270" stroke="#86efac" stroke-width="2.5" fill="none"/>
+                <path d="M 245 210 Q 285 180 315 200" stroke="#86efac" stroke-width="2" fill="none"/>
+              </g>
+
+              <!-- WATER ABSORPTION (પાણી અને મૂળ વાહક પેશી - Xylem) -->
+              <g id="part-lf-water" class="organ-part" onclick="selectOrgan('lf_water')">
+                <path d="M 50 470 L 80 430" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="50" cy="470" r="14" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+                <text x="50" y="475" text-anchor="middle" font-size="10" font-weight="bold" fill="#ffffff">H₂O</text>
+              </g>
+
+              <!-- STOMA / વાયુરંધ્ર (Zoomed Inset on Leaf) -->
+              <g id="part-lf-stoma" class="organ-part" onclick="selectOrgan('lf_stoma')">
+                <!-- Circular Loupe Background -->
+                <circle cx="280" cy="360" r="60" fill="#064e3b" stroke="#facc15" stroke-width="3"/>
+                <!-- Guard Cells (રક્ષક કોષો - કિડની આકાર) -->
+                <path d="M 270 330 C 255 345, 255 375, 270 390 C 278 375, 278 345, 270 330 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                <path d="M 290 330 C 305 345, 305 375, 290 390 C 282 375, 282 345, 290 330 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                <!-- Stomatal Pore -->
+                <ellipse cx="280" cy="360" rx="4" ry="16" fill="#022c22"/>
+                <text x="280" y="410" text-anchor="middle" font-size="11" font-weight="bold" fill="#fef08a">વાયુરંધ્ર (Stoma)</text>
+              </g>
+
+              <!-- CARBON DIOXIDE INFLOW & OXYGEN OUTFLOW -->
+              <g id="part-lf-gases" class="organ-part" onclick="selectOrgan('lf_gases')">
+                <!-- CO2 Entering -->
+                <circle cx="210" cy="140" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                <text x="210" y="145" text-anchor="middle" font-size="11" font-weight="black" fill="#cbd5e1">CO₂</text>
+                <path d="M 180 120 L 200 135" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- O2 Released -->
+                <circle cx="340" cy="250" r="18" fill="#0369a1" stroke="#38bdf8" stroke-width="2"/>
+                <text x="340" y="255" text-anchor="middle" font-size="11" font-weight="black" fill="#e0f2fe">O₂</text>
+                <path d="M 320 235 L 335 245" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Anatomical Pointers -->
+              <g class="pointer-events-none text-xs">
+                <line x1="100" y1="65" x2="165" y2="45" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="170" y="48" fill="#fde047" font-size="12" font-weight="700">સૂર્યપ્રકાશ (ઊર્જા)</text>
+
+                <line x1="280" y1="120" x2="330" y2="90" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="335" y="93" fill="#86efac" font-size="12" font-weight="700">પર્ણપત્ર (Chlorophyll)</text>
+
+                <line x1="60" y1="450" x2="110" y2="475" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="115" y="478" fill="#7dd3fc" font-size="12" font-weight="700">પાણી શોષણ (મૂળ દ્વારા)</text>
+              </g>
+            </svg>
+
+            <!-- 2. CHLOROPLAST DETAILED ORGANELLE SVG (Hidden by default) -->
+            <svg viewBox="0 0 400 500" class="w-full h-full select-none hidden" id="svg-chloroplast">
+              <defs>
+                <radialGradient id="chloroplastGrad" cx="40%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#16a34a" />
+                  <stop offset="70%" stop-color="#15803d" />
+                  <stop offset="100%" stop-color="#052e16" />
+                </radialGradient>
+                <linearGradient id="thylakoidGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4ade80" />
+                  <stop offset="100%" stop-color="#22c55e" />
+                </linearGradient>
+              </defs>
+
+              <!-- OUTER & INNER MEMBRANE (બાહ્ય અને અંતઃ પટલ) -->
+              <g id="part-cp-membrane" class="organ-part" onclick="selectOrgan('cp_membrane')">
+                <!-- Outer Envelope -->
+                <ellipse cx="200" cy="250" rx="160" ry="110" fill="url(#chloroplastGrad)" stroke="#4ade80" stroke-width="4.5" opacity="0.95"/>
+                <!-- Inner Membrane -->
+                <ellipse cx="200" cy="250" rx="148" ry="98" fill="none" stroke="#86efac" stroke-width="2" stroke-dasharray="5,4" opacity="0.7"/>
+              </g>
+
+              <!-- STROMA / આધારક પ્રવાહી (Dark Reaction Site) -->
+              <g id="part-cp-stroma" class="organ-part" onclick="selectOrgan('cp_stroma')">
+                <ellipse cx="200" cy="250" rx="138" ry="88" fill="#064e3b" opacity="0.55"/>
+                <text x="200" y="325" text-anchor="middle" font-size="12" font-weight="bold" fill="#a7f3d0">સ્ટ્રોમા / આધારક (અંધકાર પ્રક્રિયા સ્થળ)</text>
+              </g>
+
+              <!-- THYLAKOID STACK 1: GRANUM (ગ્રાના સિક્કા જેવી થપ્પી) -->
+              <g id="part-cp-granum" class="organ-part" onclick="selectOrgan('cp_granum')">
+                <!-- Stack A -->
+                <g id="stack-a">
+                  <ellipse cx="140" cy="270" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                  <ellipse cx="140" cy="255" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                  <ellipse cx="140" cy="240" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                  <ellipse cx="140" cy="225" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                </g>
+                <!-- Stack B -->
+                <g id="stack-b">
+                  <ellipse cx="250" cy="265" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                  <ellipse cx="250" cy="250" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                  <ellipse cx="250" cy="235" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                  <ellipse cx="250" cy="220" rx="28" ry="9" fill="url(#thylakoidGrad)" stroke="#16a34a" stroke-width="1.5"/>
+                </g>
+              </g>
+
+              <!-- STROMA LAMELLAE / આંતરગ્રેનમ પટલ (Connecting Bridge) -->
+              <g id="part-cp-lamella" class="organ-part" onclick="selectOrgan('cp_lamella')">
+                <path d="M 165 240 L 225 250" stroke="#86efac" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 160 255 L 230 265" stroke="#86efac" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <!-- STARCH GRANULES & RIBOSOMES (સ્ટાર્ચ કણ) -->
+              <g id="part-cp-starch" class="organ-part" onclick="selectOrgan('cp_starch')">
+                <ellipse cx="195" cy="195" rx="14" ry="8" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                <ellipse cx="215" cy="295" rx="12" ry="7" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                <!-- Small dots for enzymes / ribosomes -->
+                <circle cx="160" cy="180" r="3" fill="#cbd5e1"/>
+                <circle cx="240" cy="185" r="3" fill="#cbd5e1"/>
+                <circle cx="170" cy="290" r="3" fill="#cbd5e1"/>
+              </g>
+
+              <!-- Anatomical Pointers -->
+              <g class="pointer-events-none text-xs">
+                <line x1="140" y1="220" x2="100" y2="170" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="35" y="165" fill="#86efac" font-size="12" font-weight="700">ગ્રાના / થાઇલેકોઇડ (પ્રકાશ પ્રક્રિયા)</text>
+
+                <line x1="200" y1="190" x2="270" y2="160" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="275" y="163" fill="#fef08a" font-size="12" font-weight="700">સ્ટાર્ચ કણ (સંગ્રહિત ખોરાક)</text>
+
+                <line x1="320" y1="210" x2="350" y2="190" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="3,3"/>
+                <text x="310" y="180" fill="#a7f3d0" font-size="12" font-weight="700">બેવડું પટલ</text>
+              </g>
+            </svg>
+
+          </div>
+
+          <p class="text-xs text-slate-400 mt-2 text-center">
+            <i class="fa-solid fa-hand-pointer text-emerald-400 animate-bounce"></i> અંગો પર ક્લિક કરો અથવા નીચે આપેલા બટન પસંદ કરો
+          </p>
+
+          <!-- Dynamic Selector Pills -->
+          <div id="partButtonContainer" class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+            <!-- Populated via JS -->
+          </div>
+
+        </div>
+
+        <!-- Detail Card & Voice Player -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <div id="detailCard" class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-emerald-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span id="organCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-500/40">ઊર્જા સ્ત્રોત</span>
+                <h2 id="organTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">સૂર્યપ્રકાશ (Sunlight)</h2>
+                <h3 id="organTitleEn" class="text-sm font-semibold text-slate-400">Solar Photon Energy</h3>
+              </div>
+              <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 transition hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+
+            <div class="mt-5 space-y-4 text-slate-200">
+              <div>
+                <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wide">મુખ્ય કાર્ય અને ભૂમિકા (Function & Role):</h4>
+                <p id="organDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                  સૂર્યપ્રકાશ પ્રકાશસંશ્લેષણ માટે અનિવાર્ય ઊર્જા પૂરી પાડે છે. ક્લોરોફિલ સૂર્યના ફોટોન કણોનું શોષણ કરી પાણીના અણુઓનું વિભાજન (Photolysis) કરવાની પ્રક્રિયા શરૂ કરે છે.
+                </p>
+              </div>
+
+              <div class="p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800">
+                <h4 class="text-xs font-bold text-yellow-300 uppercase tracking-wide flex items-center gap-1.5">
+                  <i class="fa-regular fa-lightbulb"></i> વૈજ્ઞાનિક નોંધ:
+                </h4>
+                <p id="organKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                  વનસ્પતિ મુખ્યત્વે દ્રશ્ય પ્રકાશના લાલ (Red) અને વાદળી (Blue) રંગના તરંગોનું સૌથી વધુ શોષણ કરે છે, જ્યારે લીલા રંગને પરાવર્તિત કરે છે.
+                </p>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800">
+                <span>તબક્કો: <strong id="organType" class="text-slate-200">પ્રકાશ રાસાયણિક તબક્કો</strong></span>
+                <span>સ્થાન: <strong id="organLoc" class="text-slate-200">હરિતકણનું થાઇલેકોઇડ</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Fact Card -->
+          <div class="bg-gradient-to-r from-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-seedling text-xl"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-emerald-200">પૃથ્વીનું પ્રાણવાયુ કારખાનું</h4>
+              <p class="text-xs text-emerald-300/80">આપણે શ્વાસમાં જે પ્રાણવાયુ (ઓક્સિજન) લઈએ છીએ, તે તમામ ઓક્સિજન પ્રકાશસંશ્લેષણ દરમિયાન પાણીના વિભાજનથી પેદા થાય છે!</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 2: LIVE SIMULATION -->
+    <div id="view-simulation" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-flask-vial text-emerald-400"></i> પ્રકાશસંશ્લેષણ પ્રક્રિયા લાઇવ સિમ્યુલેશન
+            </h2>
+            <p class="text-xs text-slate-300">
+              'પ્રક્રિયા શરૂ કરો' બટન દબાવો. જુઓ કેવી રીતે સૂર્યપ્રકાશ, પાણી અને કાર્બન ડાયોક્સાઇડ ભેગા થઈને ગ્લુકોઝ અને ઓક્સિજન બનાવે છે!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="startPhotosynthesisSim()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 text-xs md:text-sm font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition">
+              <i class="fa-solid fa-play"></i> પ્રક્રિયા શરૂ કરો (Start)
+            </button>
+            <button onclick="resetPhotosynthesisSim()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-semibold rounded-xl">
+              <i class="fa-solid fa-rotate mr-1"></i> રીસેટ
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Screen -->
+        <div id="simScreen" class="relative w-full h-[420px] bg-gradient-to-b from-sky-950 via-slate-900 to-emerald-950 rounded-2xl border-2 border-slate-800 overflow-hidden select-none flex flex-col justify-between p-6">
+          
+          <!-- Top Sunlight and CO2 area -->
+          <div class="flex items-center justify-between">
+            <div id="simSun" class="flex items-center gap-3 bg-amber-950/60 border border-yellow-500/40 px-3.5 py-2 rounded-2xl">
+              <i class="fa-solid fa-sun text-yellow-400 text-2xl animate-spin" style="animation-duration: 15s;"></i>
+              <div>
+                <div class="text-xs font-bold text-yellow-300">સૂર્યપ્રકાશ (ફોટોન)</div>
+                <div class="text-[10px] text-yellow-200/70">ઊર્જા શોષણ</div>
+              </div>
+            </div>
+
+            <div id="simCo2Box" class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-2xl">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span class="text-xs font-bold text-slate-200">હવામાંથી CO₂ પ્રવેશ</span>
+            </div>
+          </div>
+
+          <!-- Middle Plant Leaf Center Factory -->
+          <div class="relative w-full max-w-md mx-auto my-auto h-36 bg-gradient-to-r from-emerald-800/80 via-green-700/80 to-emerald-800/80 border-2 border-emerald-400 rounded-3xl shadow-[0_0_30px_rgba(34,197,94,0.4)] flex items-center justify-around px-6">
+            
+            <div class="text-center">
+              <div class="text-xs font-black text-emerald-200">હરિતકણ (Chloroplast)</div>
+              <div id="simEngineStatus" class="text-xs text-yellow-300 font-bold mt-1">નિષ્ક્રિય (પ્રતીક્ષામાં...)</div>
+            </div>
+
+            <!-- Reaction arrow indicator -->
+            <i id="simArrow" class="fa-solid fa-arrow-right text-emerald-300 text-2xl opacity-40"></i>
+
+            <!-- Products Output inside Leaf -->
+            <div class="text-center">
+              <div class="text-xs font-black text-amber-200">ઉત્પાદનો (Products)</div>
+              <div id="simProductStatus" class="text-xs text-slate-400 mt-1">ગ્લુકોઝ + O₂</div>
+            </div>
+          </div>
+
+          <!-- Animated Floating Molecules Container -->
+          <div id="moleculeContainer" class="absolute inset-0 pointer-events-none"></div>
+
+          <!-- Bottom Root Water Absorption -->
+          <div class="flex items-center justify-between">
+            <div id="simWaterBox" class="flex items-center gap-3 bg-sky-950/70 border border-sky-500/40 px-3.5 py-2 rounded-2xl">
+              <i class="fa-solid fa-droplet text-sky-400 text-xl"></i>
+              <div>
+                <div class="text-xs font-bold text-sky-300">જમીનમાંથી પાણી (H₂O)</div>
+                <div class="text-[10px] text-sky-200/70">મૂળ દ્વારા વાહન</div>
+              </div>
+            </div>
+
+            <div id="simO2Box" class="flex items-center gap-2 bg-cyan-950/80 border border-cyan-500/40 px-3.5 py-2 rounded-2xl opacity-40 transition-opacity">
+              <i class="fa-solid fa-wind text-cyan-300"></i>
+              <span class="text-xs font-bold text-cyan-200">વાતાવરણમાં O₂ મુક્ત</span>
+            </div>
+          </div>
+
+          <!-- Live Step Status Bar -->
+          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-slate-700 px-4 py-1.5 rounded-full text-xs font-semibold text-emerald-300 shadow">
+            તબક્કો: <span id="simPhaseText" class="text-white">તૈયાર</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: EQUATION & THEORY GUIDE -->
+    <div id="view-info" class="hidden space-y-6">
+      
+      <!-- Big Chemical Equation Banner -->
+      <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 border-2 border-emerald-500/40 rounded-3xl p-6 shadow-2xl text-center space-y-3">
+        <span class="text-xs uppercase font-black tracking-widest text-emerald-400 bg-emerald-950 px-3 py-1 rounded-full border border-emerald-500/30">
+          સંપૂર્ણ રાસાયણિક સમીકરણ (Balanced Chemical Equation)
+        </span>
+        <div class="text-xl md:text-3xl font-extrabold text-white tracking-wide py-2">
+          6CO₂ + 12H₂O 
+          <span class="inline-flex flex-col items-center align-middle mx-2 text-xs md:text-sm font-semibold text-yellow-300">
+            <span>સૂર્યપ્રકાશ</span>
+            <span class="w-16 h-0.5 bg-yellow-400 my-0.5"></span>
+            <span class="text-emerald-400">ક્લોરોફિલ</span>
+          </span>
+          C₆H₁₂O₆ + 6O₂ + 6H₂O
+        </div>
+        <p class="text-xs md:text-sm text-slate-300 max-w-2xl mx-auto">
+          ૬ કાર્બન ડાયોક્સાઇડ અણુ + ૧૨ પાણીના અણુઓ ક્લોરોફિલ અને સૂર્યપ્રકાશની મદદથી ૧ ગ્લુકોઝ શર્કરા, ૬ ઓક્સિજન અણુ અને ૬ પાણીના અણુ બનાવે છે.
+        </p>
+      </div>
+
+      <!-- 4 Core Ingredients Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="bg-slate-900/90 border border-yellow-500/40 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-sun"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">૧. સૂર્યપ્રકાશ (Sunlight)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            પ્રક્રિયાને સક્રિય કરવા જરૂરી ફોટોન ઊર્જા પૂરી પાડે છે, જેથી પાણીના અણુનું વિભાજન થઈ શકે.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-emerald-500/40 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-leaf"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">૨. ક્લોરોફિલ (Chlorophyll)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            હરિતકણમાં રહેલું લીલા રંગનું રંજકદ્રવ્ય, જે સૌર ઊર્જાને પકડીને રાસાયણિક ઊર્જામાં ફેરવે છે.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-slate-700/50 text-slate-300 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-cloud"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">૩. કાર્બન ડાયોક્સાઇડ (CO₂)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            હવામાંથી વાયુરંધ્રો દ્વારા પર્ણમાં પ્રવેશે છે અને કાર્બન ફિક્સેશન દ્વારા ગ્લુકોઝમાં રૂપાંતર પામે છે.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-sky-500/40 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-droplet"></i>
+          </div>
+          <h3 class="font-bold text-base text-white">૪. પાણી (H₂O)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            મૂળ દ્વારા જમીનમાંથી શોષાય છે અને જલવાહક પેશી (Xylem) મારફતે પાંદડા સુધી પહોંચે છે.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Two Phase Comparison Table (Light vs Dark Reaction) -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl overflow-x-auto">
+        <h3 class="text-lg font-bold text-emerald-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-code-compare"></i> પ્રકાશ પ્રક્રિયા અને અંધકાર પ્રક્રિયા વચ્ચેનો તફાવત
+        </h3>
+        <table class="w-full text-left text-xs md:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-emerald-400 font-bold">
+              <th class="py-3 px-4">લક્ષણ (Feature)</th>
+              <th class="py-3 px-4">પ્રકાશ પ્રક્રિયા (Light Reaction)</th>
+              <th class="py-3 px-4">અંધકાર પ્રક્રિયા (Dark Reaction / Calvin Cycle)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-200">
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">સ્થાન (Site)</td>
+              <td class="py-3 px-4 text-emerald-300">ગ્રાના / થાઇલેકોઇડ પટલ (Thylakoid)</td>
+              <td class="py-3 px-4 text-amber-300">સ્ટ્રોમા / આધારક પ્રવાહી (Stroma)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">પ્રકાશની જરૂરિયાત</td>
+              <td class="py-3 px-4">સૂર્યપ્રકાશ સીધો જરૂરી છે ✔️</td>
+              <td class="py-3 px-4">પ્રકાશ પર સીધો નિર્ભર નથી (રાસાયણિક ઊર્જા વાપરે)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">મુખ્ય ઘટના</td>
+              <td class="py-3 px-4">પાણીનું વિઘટન અને ATP/NADPH નું નિર્માણ</td>
+              <td class="py-3 px-4">CO₂ નું રિડક્શન થઈને ગ્લુકોઝ (ખોરાક) બનવો</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-300">અંતિમ પેદાશ</td>
+              <td class="py-3 px-4 font-bold text-cyan-300">ઓક્સિજન (O₂) મુક્ત થાય છે</td>
+              <td class="py-3 px-4 font-bold text-yellow-300">ગ્લુકોઝ શર્કરા (C₆H₁₂O₆)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-emerald-400"></i> પ્રકાશસંશ્લેષણ જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">સાચા જવાબો પસંદ કરો અને વિજ્ઞાન સમજ ચકાસો!</p>
+          </div>
+          <div class="px-4 py-2 bg-emerald-950/80 border border-emerald-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-emerald-300">0 / 4</div>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-6">
+          <!-- Question 1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૧</span>
+              પ્રકાશસંશ્લેષણ દરમિયાન મુક્ત થતો ઓક્સિજન (O₂) વાયુ શેમાંથી ઉત્પન્ન થાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. પાણીના અણુઓનું વિભાજન થવાથી (H₂O)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. કાર્બન ડાયોક્સાઇડમાંથી (CO₂)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. ગ્લુકોઝમાંથી</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. જમીનના ખનીજ ક્ષારોમાંથી</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૨</span>
+              વનસ્પતિના પર્ણ પર વાયુઓની આપ-લે કરવા માટે કયા સૂક્ષ્મ છિદ્રો આવેલા હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. હરિતકણ (Chloroplast)</button>
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. વાયુરંધ્ર (Stomata)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. જલવાહક પેશી (Xylem)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. પાયરેનોઇડ</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૩</span>
+              પ્રકાશસંશ્લેષણની અંધકાર પ્રક્રિયા (Calvin Cycle) હરિતકણના કયા ભાગમાં થાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. ગ્રાના / થાઇલેકોઇડ</button>
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. સ્ટ્રોમા / આધારક પ્રવાહી</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. બાહ્ય પટલ પર</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. મૂળમાં</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-950 border border-slate-800">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-xs flex items-center justify-center shrink-0 mt-0.5 text-slate-950 font-black">૪</span>
+              પ્રકાશસંશ્લેષણમાં કઈ ઊર્જાનું કઈ ઊર્જામાં રૂપાંતરણ થાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">A. રાસાયણિક ઊર્જાનું પ્રકાશ ઊર્જામાં</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">B. પ્રકાશ (સૌર) ઊર્જાનું રાસાયણિક ઊર્જામાં</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">C. વિદ્યુત ઊર્જાનું યાંત્રિક ઊર્જામાં</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">D. ગરમીનું પવન ઊર્જામાં</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ટેસ્ટ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-900 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🌿 પ્રકાશસંશ્લેષણ પ્રક્રિયા (Photosynthesis Interactive Learning)</p>
+      <p class="text-emerald-400">ઇન્ટરેક્ટિવ બાયોલોજી લર્નિંગ મોડેલ</p>
+    </div>
+  </footer>
+
+  <script>
+    // State
+    let audioEnabled = true;
+    let currentModel = 'leaf';
+    let currentPartKey = 'lf_sun';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let speechRate = 0.86;
+    let availableVoices = [];
+    let lastSpokenText = "";
+
+    // Biological Data Definitions
+    const photosynthesisData = {
+      // Leaf Level Parts
+      lf_sun: {
+        model: "leaf",
+        category: "ઊર્જા સ્ત્રોત",
+        titleGu: "સૂર્યપ્રકાશ (Sunlight Energy)",
+        titleEn: "Solar Photon Inflow",
+        descGu: "સૂર્યપ્રકાશ પ્રકાશસંશ્લેષણ માટે જરૂરી ઊર્જા પૂરી પાડે છે. તે ક્લોરોફિલના અણુઓને ઉત્તેજિત કરીને પાણીના અણુઓને તોડવાનું કામ કરે છે.",
+        fact: "વનસ્પતિ મુખ્યત્વે વાદળી અને લાલ રંગના તરંગોનું શોષણ કરે છે જ્યારે લીલો રંગ પરાવર્તિત કરે છે.",
+        type: "પ્રકાશ ઊર્જા",
+        loc: "આકાશી સ્ત્રોત",
+        speechText: "સૂર્યપ્રકાશ. સૂર્યમાંથી આવતી પ્રકાશ ઊર્જાને પર્ણમાં રહેલું ક્લોરોફિલ શોષી લે છે અને ખોરાક બનાવવાની પ્રક્રિયા શરૂ કરે છે."
+      },
+      lf_blade: {
+        model: "leaf",
+        category: "ખોરાકનું કારખાનું",
+        titleGu: "પર્ણ અને ક્લોરોફિલ (Leaf Blade & Chlorophyll)",
+        titleEn: "Photosynthetic Tissue",
+        descGu: "લીલા પાંદડામાં મધ્યપર્ણ પેશી (Mesophyll cells) આવેલી હોય છે, જેમાં લાખો હરિતકણ હોય છે. ક્લોરોફિલ સૂર્યપ્રકાશનું શોષણ કરી રાસાયણિક ઊર્જા બનાવે છે.",
+        fact: "પર્ણનો ચપટો આકાર વધુમાં વધુ સૂર્યપ્રકાશ મેળવવા માટે અનુકૂળ થયેલો હોય છે.",
+        type: "વાનસ્પતિક અંગ",
+        loc: "પર્ણ ફલક",
+        speechText: "પર્ણ અને ક્લોરોફિલ. પાંદડું એ વનસ્પતિનું રસોડું છે. તેમાં રહેલું હરિતદ્રવ્ય સૂર્યપ્રકાશને પકડીને ખોરાકનું ઉત્પાદન કરે છે."
+      },
+      lf_water: {
+        model: "leaf",
+        category: "કાચો માલ (પ્રક્રિયક)",
+        titleGu: "પાણીનું શોષણ (Water - H₂O)",
+        titleEn: "Root Absorption via Xylem",
+        descGu: "વનસ્પતિ મૂળ દ્વારા જમીનમાંથી પાણી અને ખનીજ ક્ષારો શોષે છે. જલવાહક પેશી આ પાણીને છેક પાંદડાના હરિતકણ સુધી પહોંચાડે છે.",
+        fact: "પાણીના અણુઓનું વિભાજન થવાથી જ વાતાવરણમાં ઓક્સિજન વાયુ મુક્ત થાય છે.",
+        type: "અકાર્બનિક દ્રાવક",
+        loc: "મૂળથી પર્ણ સુધી",
+        speechText: "પાણી. મૂળ દ્વારા શોષાયેલું પાણી પાંદડા સુધી પહોંચે છે. પ્રકાશસંશ્લેષણમાં આ પાણી તૂટવાથી જ ઓક્સિજન વાયુ બને છે."
+      },
+      lf_stoma: {
+        model: "leaf",
+        category: "વાયુ વિનિમય છિદ્ર",
+        titleGu: "વાયુરંધ્ર (Stoma / Guard Cells)",
+        titleEn: "Microscopic Pores",
+        descGu: "પર્ણની સપાટી પર આવેલા સૂક્ષ્મ છિદ્રો જે બે રક્ષક કોષો (Guard cells) થી ઘેરાયેલા હોય છે. તે કાર્બન ડાયોક્સાઇડ લેવા અને ઓક્સિજન બહાર કાઢવા ખુલે છે અને બંધ થાય છે.",
+        fact: "બાષ્પોત્સર્જન દ્વારા વધારાનું પાણી પણ વાયુરંધ્રો દ્વારા જ બાષ્પ સ્વરૂપે બહાર નીકળે છે.",
+        type: "નિયમનકારી છિદ્ર",
+        loc: "પર્ણની નીચલી સપાટી",
+        speechText: "વાયુરંધ્ર. પર્ણની સપાટી પર આવેલા નાના છિદ્રો છે જે કાર્બન ડાયોક્સાઇડ અંદર લેવા અને ઓક્સિજન બહાર કાઢવા માટે ખુલે છે."
+      },
+      lf_gases: {
+        model: "leaf",
+        category: "વાયુ વિનિમય",
+        titleGu: "CO₂ પ્રવેશ અને O₂ મુક્તિ",
+        titleEn: "Gas Exchange (CO₂ in, O₂ out)",
+        descGu: "વાતાવરણમાંથી CO₂ શોષાય છે અને ગ્લુકોઝ બનાવવામાં વપરાય છે, જ્યારે પ્રાણવાયુ ઓક્સિજન આડપેદાશ તરીકે મુક્ત થઈને વાતાવરણને શુદ્ધ રાખે છે.",
+        fact: "લીલી વનસ્પતિ પૃથ્વી પર કાર્બન અને ઓક્સિજનનું સંતુલન જાળવી રાખે છે.",
+        type: "વાયુ પરિવહન",
+        loc: "વાતાવરણ અને પર્ણ વચ્ચે",
+        speechText: "વાયુઓની આપ-લે. વનસ્પતિ ઝેરી કાર્બન ડાયોક્સાઇડ શોષી લે છે અને બદલામાં આપણને જીવન આપતો પ્રાણવાયુ ઓક્સિજન આપે છે."
+      },
+
+      // Chloroplast Level Parts
+      cp_granum: {
+        model: "chloroplast",
+        category: "પ્રકાશ પ્રક્રિયા કેન્દ્ર",
+        titleGu: "ગ્રાના અને થાઇલેકોઇડ (Grana / Thylakoid)",
+        titleEn: "Light Reaction Membrane",
+        descGu: "સિક્કાઓની થપ્પી જેવી ગોઠવાયેલી રચનાને ગ્રાના કહે છે. તેના પટલ (થાઇલેકોઇડ) પર ક્લોરોફિલ આવેલું હોય છે જ્યાં પ્રકાશ પ્રક્રિયા થાય છે.",
+        fact: "અહીં સૌર ઊર્જા વડે ATP અને NADPH નામના રાસાયણિક ઊર્જા સિક્કા બને છે.",
+        type: "પટલમય થપ્પી",
+        loc: "હરિતકણની અંદર",
+        speechText: "ગ્રાના અને થાઇલેકોઇડ. સિક્કા જેવી આ થપ્પીઓમાં ક્લોરોફિલ હોય છે, જ્યાં સૂર્યપ્રકાશની હાજરીમાં પ્રકાશ રાસાયણિક પ્રક્રિયા થાય છે."
+      },
+      cp_stroma: {
+        model: "chloroplast",
+        category: "અંધકાર પ્રક્રિયા કેન્દ્ર",
+        titleGu: "સ્ટ્રોમા / આધારક (Stroma Matrix)",
+        titleEn: "Dark Reaction / Calvin Cycle",
+        descGu: "હરિતકણની અંદર ભરેલું જેલી જેવું રંગહીન પ્રવાહી. તેમાં RuBisCO જેવા ઉત્સેચકો હોય છે જે કાર્બન ડાયોક્સાઇડમાંથી ગ્લુકોઝ (ખોરાક) બનાવે છે.",
+        fact: "આ પ્રક્રિયાને કેલ્વિન ચક્ર (Calvin Cycle) પણ કહે છે, જેને સીધા પ્રકાશની જરૂર હોતી નથી.",
+        type: "ઉત્સેચકીય પ્રવાહી",
+        loc: "હરિતકણનું આંતરિક પોલાણ",
+        speechText: "સ્ટ્રોમા અથવા આધારક. હરિતકણના આ પ્રવાહીમાં કાર્બન ડાયોક્સાઇડમાંથી ગ્લુકોઝ એટલે કે વનસ્પતિનો ખોરાક તૈયાર થાય છે."
+      },
+      cp_membrane: {
+        model: "chloroplast",
+        category: "બેવડું રક્ષણાત્મક આવરણ",
+        titleGu: "બાહ્ય અને અંતઃ પટલ (Double Membrane Envelope)",
+        titleEn: "Inner & Outer Membranes",
+        descGu: "હરિતકણ બેવડા પટલથી ઘેરાયેલી અંગીકા છે. તે દ્રવ્યોના આવાગમનનું નિયમન કરે છે અને આંતરિક ઉત્સેચકોને સુરક્ષિત રાખે છે.",
+        fact: "હરિતકણ પોતાનું અલગ DNA અને રિબોઝોમ પણ ધરાવે છે.",
+        type: "પટલ આવરણ",
+        loc: "સૌથી બહારનું સ્તર",
+        speechText: "બેવડું પટલ. હરિતકણની બહાર બે સ્તરનું રક્ષણાત્મક પડ હોય છે, જે આંતરિક પ્રક્રિયાઓનું નિયમન કરે છે."
+      },
+      cp_lamella: {
+        model: "chloroplast",
+        category: "જોડાણ પટલ",
+        titleGu: "સ્ટ્રોમા લેમેલા (Stroma Lamellae)",
+        titleEn: "Thylakoid Interconnecting Frets",
+        descGu: "જુદી જુદી ગ્રાના થપ્પીઓને પરસ્પર જોડતી નળીઓ જેવી પટલમય રચના, જે સમગ્ર હરિતકણમાં ઊર્જા વહન કાર્યક્ષમ બનાવે છે.",
+        fact: "તે થાઇલેકોઇડ વચ્ચે યોગ્ય અંતર જાળવી રાખે છે.",
+        type: "જોડાણ નલિકા",
+        loc: "ગ્રાના થપ્પીઓ વચ્ચે",
+        speechText: "સ્ટ્રોમા લેમેલા. આ પટલમય નળીઓ ગ્રાનાની જુદી જુદી થપ્પીઓને પરસ્પર જોડી રાખવાનું કામ કરે છે."
+      },
+      cp_starch: {
+        model: "chloroplast",
+        category: "સંગ્રહિત ખોરાક",
+        titleGu: "સ્ટાર્ચ કણ (Starch Granules)",
+        titleEn: "Stored Carbohydrate",
+        descGu: "પ્રકાશસંશ્લેષણથી બનેલો વધારાનો ગ્લુકોઝ સ્ટાર્ચમાં રૂપાંતર પામીને હરિતકણમાં કણો સ્વરૂપે સંગ્રહાય છે, જે રાત્રે વપરાય છે.",
+        fact: "આયોડિન કસોટી કરવાથી આ સ્ટાર્ચ ઘેરા ભૂરા-કાળા રંગમાં ફેરવાય છે.",
+        type: "કાર્બોહાઇડ્રેટ સંગ્રહ",
+        loc: "સ્ટ્રોમા પ્રવાહીમાં",
+        speechText: "સ્ટાર્ચ કણ. પ્રકાશસંશ્લેષણથી બનેલો ગ્લુકોઝ સ્ટાર્ચ સ્વરૂપે સંગ્રહાય છે, જેથી વનસ્પતિ રાત્રિના સમયે પણ પોષણ મેળવી શકે."
+      }
+    };
+
+    // System Voices Loading
+    function initVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceLabel();
+        window.speechSynthesis.onvoiceschanged = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+          updateVoiceLabel();
+        };
+      }
+    }
+
+    function updateVoiceLabel() {
+      const label = document.getElementById('activeVoiceLabel');
+      if (!label) return;
+      const guVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      if (guVoice) {
+        label.innerText = `ગુજરાતી અવાજ (${guVoice.name.split(' ')[0]})`;
+        label.className = "text-emerald-300 font-semibold bg-emerald-950 px-2 py-0.5 rounded border border-emerald-600/50";
+      } else if (hiVoice) {
+        label.innerText = `ભારતીય વાણી (${hiVoice.name.split(' ')[0]})`;
+        label.className = "text-sky-300 font-semibold bg-sky-950 px-2 py-0.5 rounded border border-sky-600/50";
+      } else {
+        label.innerText = "પ્રમાણિત ઓડિયો સિસ્ટમ";
+      }
+    }
+
+    function playBeep(freq = 440, type = 'sine', duration = 0.12) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!audioEnabled || !('speechSynthesis' in window)) return;
+
+      lastSpokenText = text;
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/[\(\)\[\]\/\\_]/g, ' ').replace(/\s+/g, ' ').trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      const gujVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      const inVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else if (inVoice) {
+        utterance.voice = inVoice;
+        utterance.lang = inVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceSpeed(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200";
+      });
+      btn.className = "speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow";
+      playBeep(520, 'sine', 0.08);
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    function replayCurrentVoice() {
+      if (lastSpokenText) speakText(lastSpokenText);
+      else speakCurrentPart();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchViewModel(model) {
+      currentModel = model;
+      playBeep(480, 'sine', 0.08);
+
+      document.querySelectorAll('.view-select-btn').forEach(b => {
+        b.className = "view-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+      const activeBtn = document.getElementById('modelBtn-' + model);
+      if (activeBtn) {
+        activeBtn.className = "view-select-btn px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-600 text-slate-950 shadow";
+      }
+
+      document.getElementById('svg-leaf').classList.add('hidden');
+      document.getElementById('svg-chloroplast').classList.add('hidden');
+
+      const titleEl = document.getElementById('diagramTitle');
+      let defaultPart = '';
+
+      if (model === 'leaf') {
+        document.getElementById('svg-leaf').classList.remove('hidden');
+        titleEl.innerText = "પર્ણ રચના અને વાયુરંધ્ર (Leaf & Stomata)";
+        defaultPart = 'lf_sun';
+      } else {
+        document.getElementById('svg-chloroplast').classList.remove('hidden');
+        titleEl.innerText = "હરિતકણ આંતરિક રચના (Chloroplast Organelle)";
+        defaultPart = 'cp_granum';
+      }
+
+      populatePartButtons(model);
+      selectOrgan(defaultPart);
+    }
+
+    function populatePartButtons(model) {
+      const container = document.getElementById('partButtonContainer');
+      container.innerHTML = '';
+
+      const parts = Object.keys(photosynthesisData).filter(k => photosynthesisData[k].model === model);
+      parts.forEach(pKey => {
+        const item = photosynthesisData[pKey];
+        const btn = document.createElement('button');
+        btn.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+        btn.innerText = item.titleGu.split(' ')[0];
+        btn.onclick = () => selectOrgan(pKey);
+        btn.id = 'pill-' + pKey;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOrgan(key) {
+      const data = photosynthesisData[key];
+      if (!data) return;
+      currentPartKey = key;
+
+      playBeep(520, 'triangle', 0.1);
+
+      document.querySelectorAll('.organ-part').forEach(el => el.classList.remove('active-part'));
+      const activeSvgPart = document.getElementById('part-' + key.replace('_', '-'));
+      if (activeSvgPart) activeSvgPart.classList.add('active-part');
+
+      document.querySelectorAll('.btn-part').forEach(b => {
+        b.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition";
+      });
+      const activePill = document.getElementById('pill-' + key);
+      if (activePill) {
+        activePill.className = "btn-part px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-slate-950 border border-emerald-400 shadow";
+      }
+
+      document.getElementById('organCategory').innerText = data.category;
+      document.getElementById('organTitleGu').innerText = data.titleGu;
+      document.getElementById('organTitleEn').innerText = data.titleEn;
+      document.getElementById('organDescGu').innerText = data.descGu;
+      document.getElementById('organKeyFact').innerText = data.fact;
+      document.getElementById('organType').innerText = data.type;
+      document.getElementById('organLoc').innerText = data.loc;
+
+      speakText(data.speechText);
+    }
+
+    function resetAnatomySelection() {
+      if (currentModel === 'leaf') selectOrgan('lf_sun');
+      else selectOrgan('cp_granum');
+    }
+
+    function speakCurrentPart() {
+      const data = photosynthesisData[currentPartKey];
+      if (data) speakText(data.speechText);
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! પ્રકાશસંશ્લેષણ એ લીલી વનસ્પતિ દ્વારા સૂર્યપ્રકાશ, ક્લોરોફિલ, પાણી અને કાર્બન ડાયોક્સાઇડની મદદથી પોતાનો ખોરાક જાતે બનાવવાની પ્રક્રિયા છે. આ પ્રક્રિયાથી સમગ્ર પૃથ્વીને પ્રાણવાયુ ઓક્સિજન મળે છે.");
+    }
+
+    function switchTab(tabId) {
+      playBeep(450, 'sine', 0.08);
+      const views = ['anatomy', 'simulation', 'info', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-emerald-600 text-slate-950 shadow-lg shadow-emerald-600/30";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
+      });
+    }
+
+    // SIMULATION LOGIC
+    let simTimer = null;
+    function startPhotosynthesisSim() {
+      resetPhotosynthesisSim();
+      playBeep(350, 'sine', 0.2);
+
+      const status = document.getElementById('simEngineStatus');
+      const arrow = document.getElementById('simArrow');
+      const phase = document.getElementById('simPhaseText');
+      const prodStatus = document.getElementById('simProductStatus');
+      const o2Box = document.getElementById('simO2Box');
+      const container = document.getElementById('moleculeContainer');
+
+      status.innerText = "૧. સૂર્યપ્રકાશ અને પાણીનું શોષણ ⚡";
+      status.className = "text-xs text-yellow-300 font-bold mt-1";
+      phase.innerText = "પ્રકાશ પ્રક્રિયા: પાણીનું વિભાજન (Photolysis)";
+      arrow.classList.remove('opacity-40');
+      arrow.classList.add('text-yellow-300', 'animate-pulse');
+
+      // 1. Photons falling and Water Rising
+      for (let i = 0; i < 6; i++) {
+        const photon = document.createElement('div');
+        photon.className = "absolute w-3 h-3 rounded-full bg-yellow-300 shadow-[0_0_8px_#fde047] transition-all duration-1000";
+        photon.style.left = (60 + Math.random() * 80) + 'px';
+        photon.style.top = '40px';
+        container.appendChild(photon);
+
+        setTimeout(() => {
+          photon.style.left = '45%';
+          photon.style.top = '45%';
+        }, 50 + i * 100);
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const water = document.createElement('div');
+        water.className = "absolute w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] transition-all duration-1000";
+        water.style.left = (60 + Math.random() * 80) + 'px';
+        water.style.bottom = '40px';
+        container.appendChild(water);
+
+        setTimeout(() => {
+          water.style.left = '45%';
+          water.style.bottom = '45%';
+        }, 50 + i * 100);
+      }
+
+      speakText("પ્રકાશ પ્રક્રિયા શરૂ થઈ. પાણીના અણુઓનું વિભાજન થઈ રહ્યું છે.");
+
+      // 2. CO2 Inflow & Dark Reaction (After 2 seconds)
+      simTimer = setTimeout(() => {
+        status.innerText = "૨. કેલ્વિન ચક્ર (CO₂ ફિક્સેશન) 🧪";
+        status.className = "text-xs text-emerald-300 font-bold mt-1";
+        phase.innerText = "અંધકાર પ્રક્રિયા: CO₂ માંથી શર્કરા નિર્માણ";
+
+        for (let i = 0; i < 6; i++) {
+          const co2 = document.createElement('div');
+          co2.className = "absolute w-3 h-3 rounded-full bg-slate-300 shadow-[0_0_8px_#ffffff] transition-all duration-1000";
+          co2.style.right = (40 + Math.random() * 80) + 'px';
+          co2.style.top = '40px';
+          container.appendChild(co2);
+
+          setTimeout(() => {
+            co2.style.right = '45%';
+            co2.style.top = '45%';
+          }, 50 + i * 100);
+        }
+
+        // 3. Oxygen Release and Glucose Formation (After 3.8 seconds)
+        setTimeout(() => {
+          container.innerHTML = '';
+          status.innerText = "પ્રક્રિયા પૂર્ણ! ગ્લુકોઝ તૈયાર ✨";
+          status.className = "text-xs text-green-300 font-black mt-1";
+          prodStatus.innerText = "C₆H₁₂O₆ (ખોરાક) + 6O₂";
+          prodStatus.className = "text-xs text-yellow-300 font-black mt-1";
+          phase.innerText = "ગ્લુકોઝ ખોરાક બન્યો અને ઓક્સિજન મુક્ત થયો!";
+          o2Box.classList.remove('opacity-40');
+          o2Box.classList.add('ring-2', 'ring-cyan-400');
+
+          playBeep(650, 'sine', 0.25);
+          triggerConfetti();
+          speakText("પ્રકાશસંશ્લેષણ સફળતાપૂર્વક પૂર્ણ થયું! ગ્લુકોઝ ખોરાક તૈયાર થયો અને વાતાવરણમાં શુદ્ધ ઓક્સિજન મુક્ત થયો.");
+        }, 1800);
+
+      }, 1800);
+    }
+
+    function resetPhotosynthesisSim() {
+      clearTimeout(simTimer);
+      document.getElementById('moleculeContainer').innerHTML = '';
+      document.getElementById('simEngineStatus').innerText = "નિષ્ક્રિય (પ્રતીક્ષામાં...)";
+      document.getElementById('simEngineStatus').className = "text-xs text-yellow-300 font-bold mt-1";
+      document.getElementById('simProductStatus').innerText = "ગ્લુકોઝ + O₂";
+      document.getElementById('simProductStatus').className = "text-xs text-slate-400 mt-1";
+      document.getElementById('simPhaseText').innerText = "તૈયાર";
+      document.getElementById('simArrow').className = "fa-solid fa-arrow-right text-emerald-300 text-2xl opacity-40";
+      document.getElementById('simO2Box').className = "flex items-center gap-2 bg-cyan-950/80 border border-cyan-500/40 px-3.5 py-2 rounded-2xl opacity-40 transition-opacity";
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // QUIZ LOGIC
+    function checkAnswer(btn, isCorrect, qId) {
+      if (answeredQuestions.has(qId)) return;
+      answeredQuestions.add(qId);
+
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-800');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-900');
+        btn.classList.add('bg-emerald-600', 'text-slate-950', 'font-bold', 'ring-2', 'ring-emerald-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખૂબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-900');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        parent.querySelectorAll('.quiz-opt').forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-emerald-900', 'text-emerald-200', 'border-emerald-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયત્ન કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      switchViewModel('leaf');
+    });
+  </script>
+</body>
+</html>

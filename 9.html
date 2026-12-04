@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>વાગોળનાર પ્રાણીઓનું પાચનતંત્ર (Ruminant Digestive System)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Gujarati -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+        
+        .tab-btn.active {
+            border-bottom: 3px solid #16a34a;
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .organ-path {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .organ-path:hover {
+            filter: brightness(1.15) drop-shadow(0 0 6px rgba(0,0,0,0.3));
+        }
+
+        .organ-selected {
+            filter: brightness(1.2) drop-shadow(0 0 8px rgba(22, 163, 74, 0.8));
+            stroke: #15803d !important;
+            stroke-width: 3px !important;
+        }
+
+        /* Animation Keyframes for pulse */
+        @keyframes pulse-organ {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .pulsing {
+            animation: pulse-organ 1.5s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #16a34a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-700 to-green-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-2">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid font-bold fa-cow text-3xl text-amber-300"></i>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold leading-tight">વાગોળનાર પ્રાણીઓનું પાચનતંત્ર</h1>
+                    <p class="text-xs md:text-sm text-green-100">ગાય-ભેંસ જેવા વાગોળનાર પ્રાણીઓમાં ખોરાકની પાચનક્રિયાનું વર્કિંગ મોડેલ</p>
+                </div>
+            </div>
+            <!-- Navigation Tabs -->
+            <div class="flex bg-white/10 rounded-lg p-1 text-sm font-medium">
+                <button onclick="switchTab('simulation')" id="tab-simulation" class="px-4 py-2 rounded-md transition-all bg-white text-green-800 shadow">
+                    <i class="fa-solid fa-play-circle mr-1"></i> સિમ્યુલેશન / એનિમેશન
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="px-4 py-2 rounded-md transition-all text-white hover:bg-white/10">
+                    <i class="fa-solid fa-graduation-cap mr-1"></i> ટૂંકી પ્રશ્નોત્તરી (ક્વિઝ)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-2 md:px-4 py-4 flex-grow w-full">
+        
+        <!-- ================= SIMULATION TAB ================= -->
+        <div id="simulation-sec" class="space-y-4">
+            
+            <!-- Top Controls & Stage Selector -->
+            <div class="bg-white p-4 rounded-xl shadow-md border border-emerald-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-700 font-semibold"><i class="fa-solid fa-sliders text-green-600"></i> તબક્કાઓ (Stages):</span>
+                    <button onclick="setStage(1)" id="btn-stage-1" class="px-3 py-1.5 rounded-lg text-sm font-medium transition bg-green-600 text-white shadow">
+                        ૧. ઘાસ ખાવાનું અને રૂમેનમાં મોકલવું
+                    </button>
+                    <button onclick="setStage(2)" id="btn-stage-2" class="px-3 py-1.5 rounded-lg text-sm font-medium transition bg-gray-200 text-gray-700 hover:bg-gray-300">
+                        ૨. વાગોળવું (મોંમાં પાછું લાવી ચાવવું)
+                    </button>
+                    <button onclick="setStage(3)" id="btn-stage-3" class="px-3 py-1.5 rounded-lg text-sm font-medium transition bg-gray-200 text-gray-700 hover:bg-gray-300">
+                        ૩. પુનઃ ગળવું અને સંપૂર્ણ પાચન
+                    </button>
+                </div>
+
+                <!-- Play/Pause & Speed -->
+                <div class="flex items-center space-x-3">
+                    <button id="play-btn" onclick="togglePlayPause()" class="flex items-center bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg font-medium transition shadow">
+                        <i id="play-icon" class="fa-solid fa-pause mr-2"></i> <span id="play-text">અટકાવો (Pause)</span>
+                    </button>
+                    <div class="flex items-center space-x-1 bg-gray-100 p-1 rounded-lg">
+                        <span class="text-xs font-semibold px-2 text-gray-600">ઝડપ:</span>
+                        <button onclick="setSpeed(0.5)" id="spd-0.5" class="px-2 py-0.5 text-xs rounded font-bold text-gray-600">0.5x</button>
+                        <button onclick="setSpeed(1)" id="spd-1" class="px-2 py-0.5 text-xs rounded font-bold bg-white shadow text-green-700">1x</button>
+                        <button onclick="setSpeed(2)" id="spd-2" class="px-2 py-0.5 text-xs rounded font-bold text-gray-600">2x</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                
+                <!-- Left/Center Graphic Canvas Container (8 Cols) -->
+                <div class="lg:col-span-8 bg-white rounded-xl shadow-md border border-emerald-100 p-3 flex flex-col items-center justify-between relative overflow-hidden">
+                    
+                    <!-- Title Bar overlay -->
+                    <div class="w-full flex justify-between items-center border-b pb-2 mb-2">
+                        <div class="text-sm font-semibold text-emerald-800 flex items-center">
+                            <i class="fa-solid fa-eye mr-2"></i> વાગોળનાર પ્રાણી (ગાય) ના જઠરના ૪ ભાગ અને અન્નનળી
+                        </div>
+                        <span id="current-stage-badge" class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold border border-amber-300">
+                            તબક્કો ૧: પ્રાથમિક ખોરાક ગ્રહણ
+                        </span>
+                    </div>
+
+                    <!-- SVG Container for Cow Interactive Diagram -->
+                    <div class="w-full relative min-h-[350px] md:min-h-[420px] flex items-center justify-center bg-gradient-to-b from-sky-50/50 to-emerald-50/30 rounded-lg p-2 border">
+                        <svg id="cow-svg" viewBox="0 0 900 550" class="w-full h-auto max-h-[480px]">
+                            <defs>
+                                <!-- Gradients for organs -->
+                                <linearGradient id="gradRumen" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#fef08a;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#fde047;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="gradReticulum" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#fed7aa;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#fb923c;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="gradOmasum" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#e9d5ff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#c084fc;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="gradAbomasum" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#fbcfe8;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="gradIntestines" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#bae6fd;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#38bdf8;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Outer Cow Silhouette Background (Light outline for context) -->
+                            <path d="M 60,250 C 60,200 120,150 180,150 C 230,130 300,100 420,100 C 500,100 650,90 700,120 C 750,150 820,130 850,170 C 870,200 860,240 820,260 C 800,270 780,260 760,280 C 740,300 730,380 720,440 C 700,440 670,440 660,380 C 620,380 500,390 450,400 C 440,440 420,440 400,440 C 390,380 340,380 300,370 C 280,410 260,440 240,440 C 220,440 200,400 190,350 C 140,350 100,320 80,280 Z" 
+                                  fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="6,6"/>
+
+                            <!-- Cow Head Details for context -->
+                            <path d="M 60,250 C 40,240 20,230 15,250 C 10,270 30,290 60,285" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                            <!-- Eye -->
+                            <circle cx="65" cy="225" r="4" fill="#475569" />
+                            <!-- Mouth region -->
+                            <circle cx="25" cy="265" r="12" fill="#fca5a5" opacity="0.5"/>
+
+                            <!-- ORGAN 1: Mouth (મોં / મુખ) -->
+                            <g id="organ-mouth" class="organ-path" onclick="selectOrgan('mouth')">
+                                <circle cx="35" cy="265" r="18" fill="#ef4444" opacity="0.8" stroke="#dc2626" stroke-width="2"/>
+                                <text x="35" y="270" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="12">મુખ</text>
+                            </g>
+
+                            <!-- ORGAN 2: Esophagus (અન્નનળી) -->
+                            <g id="organ-esophagus" class="organ-path" onclick="selectOrgan('esophagus')">
+                                <path id="path-esophagus" d="M 45,265 C 100,250 200,230 310,245" fill="none" stroke="#f97316" stroke-width="12" stroke-linecap="round"/>
+                                <text x="170" y="235" fill="#c2410c" font-weight="bold" font-size="14">અન્નનળી</text>
+                            </g>
+
+                            <!-- ORGAN 3: Rumen (રૂમેન - આમાશય) -->
+                            <g id="organ-rumen" class="organ-path" onclick="selectOrgan('rumen')">
+                                <path d="M 310,210 C 370,140 550,140 630,210 C 680,260 660,360 580,380 C 480,400 340,360 300,300 C 280,260 280,230 310,210 Z" 
+                                      fill="url(#gradRumen)" stroke="#eab308" stroke-width="3"/>
+                                <text x="470" y="240" text-anchor="middle" fill="#854d0e" font-weight="bold" font-size="22">૧. રૂમેન (આમાશય)</text>
+                                <text x="470" y="265" text-anchor="middle" fill="#a16207" font-size="13">(મોટામાં મોટો કોઠો - ૧૫૦ લિટર)</text>
+                            </g>
+
+                            <!-- ORGAN 4: Reticulum (રેટીક્યુલમ - જાળીદાર જઠર) -->
+                            <g id="organ-reticulum" class="organ-path" onclick="selectOrgan('reticulum')">
+                                <path d="M 310,250 C 330,240 370,250 380,290 C 390,330 350,360 310,350 C 280,340 270,290 310,250 Z" 
+                                      fill="url(#gradReticulum)" stroke="#ea580c" stroke-width="3"/>
+                                <!-- Honeycomb Pattern lines for Reticulum -->
+                                <path d="M 300,280 L 360,280 M 310,300 L 370,300 M 320,320 L 360,320 M 320,260 L 320,340 M 340,260 L 340,340" stroke="#c2410c" stroke-width="1.5" opacity="0.4"/>
+                                <text x="330" y="305" text-anchor="middle" fill="#9a3412" font-weight="bold" font-size="15">૨. રેટીક્યુલમ</text>
+                            </g>
+
+                            <!-- ORGAN 5: Omasum (ઓમેસમ - પટલમય જઠર) -->
+                            <g id="organ-omasum" class="organ-path" onclick="selectOrgan('omasum')">
+                                <circle cx="410" cy="330" r="32" fill="url(#gradOmasum)" stroke="#9333ea" stroke-width="3"/>
+                                <path d="M 390,310 Q 410,330 390,350 M 410,300 Q 425,330 410,360 M 425,310 Q 435,330 425,350" stroke="#7e22ce" stroke-width="2" opacity="0.5"/>
+                                <text x="410" y="335" text-anchor="middle" fill="#6b21a8" font-weight="bold" font-size="13">૩. ઓમેસમ</text>
+                            </g>
+
+                            <!-- ORGAN 6: Abomasum (એબોમેસમ - સાચું જઠર) -->
+                            <g id="organ-abomasum" class="organ-path" onclick="selectOrgan('abomasum')">
+                                <path d="M 435,345 C 470,360 520,370 540,340 C 560,310 520,290 470,310 Z" 
+                                      fill="url(#gradAbomasum)" stroke="#db2777" stroke-width="3"/>
+                                <text x="490" y="340" text-anchor="middle" fill="#9d174d" font-weight="bold" font-size="14">૪. એબોમેસમ</text>
+                                <text x="490" y="355" text-anchor="middle" fill="#be185d" font-size="11">(સાચું જઠર)</text>
+                            </g>
+
+                            <!-- ORGAN 7: Small & Large Intestine (આંતરડાં) -->
+                            <g id="organ-intestine" class="organ-path" onclick="selectOrgan('intestine')">
+                                <path d="M 540,330 Q 580,310 620,330 T 670,340 T 710,310 C 730,280 750,330 780,330" 
+                                      fill="none" stroke="url(#gradIntestines)" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M 540,330 Q 580,310 620,330 T 670,340 T 710,310 C 730,280 750,330 780,330" 
+                                      fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,4"/>
+                                <text x="650" y="300" text-anchor="middle" fill="#0369a1" font-weight="bold" font-size="15">નાનું અને મોટું આંતરડું</text>
+                            </g>
+
+                            <!-- ANIMATED FOOD PARTICLE (MOVING BALL) -->
+                            <g id="food-particle">
+                                <!-- Outer Glow -->
+                                <circle id="particle-glow" cx="35" cy="265" r="12" fill="#22c55e" opacity="0.4" />
+                                <!-- Main Particle -->
+                                <circle id="particle-main" cx="35" cy="265" r="8" fill="#15803d" stroke="#ffffff" stroke-width="2" />
+                                <!-- Icon inside particle -->
+                                <text id="particle-label" x="35" y="269" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">🌿</text>
+                            </g>
+
+                            <!-- Flow Arrows / Path Helpers (Dotted) -->
+                            <path id="anim-path-1" d="M 35,265 L 310,245 L 420,230" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,5" opacity="0.5"/>
+                        </svg>
+                    </div>
+
+                    <!-- Process Description Card below Graphic -->
+                    <div class="w-full bg-emerald-50 rounded-lg p-3 border border-emerald-200 mt-2">
+                        <div class="flex items-start space-x-3">
+                            <span class="bg-emerald-600 text-white p-2 rounded-lg text-lg">
+                                <i id="stage-icon" class="fa-solid fa-leaf"></i>
+                            </span>
+                            <div>
+                                <h4 id="stage-title" class="font-bold text-emerald-900 text-base">તબક્કો ૧: ઘાસ ઝડપથી ગળવું</h4>
+                                <p id="stage-desc" class="text-sm text-emerald-800 leading-relaxed">
+                                    પ્રાણી ઘાસ કે ચારો ચાવ્યા વગર ઝડપથી ગળી જાય છે. આ અડધો ચાવેલો ખોરાક અન્નનળી મારફતે **રૂમેન (Rumen)** માં એકઠો થાય છે. અહીં બેક્ટેરિયા દ્વારા સેલ્યુલોઝનું આથો (Fermentation) થાય છે.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Side: Organ Detail Card (4 Cols) -->
+                <div class="lg:col-span-4 bg-white rounded-xl shadow-md border border-emerald-100 p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="border-b pb-2 mb-3 flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                                <i class="fa-solid fa-circle-info text-emerald-600 mr-2"></i> અંગોની વિગતવાર માહિતી
+                            </h3>
+                            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">ચિત્ર પર પણ ક્લિક કરો</span>
+                        </div>
+
+                        <!-- Organ Select Buttons List -->
+                        <div class="grid grid-cols-2 gap-1.5 mb-4 text-xs font-semibold">
+                            <button onclick="selectOrgan('rumen')" id="btn-org-rumen" class="p-2 text-left rounded-lg bg-yellow-100 text-yellow-900 hover:bg-yellow-200 transition flex items-center border border-yellow-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 mr-1.5"></span> ૧. રૂમેન
+                            </button>
+                            <button onclick="selectOrgan('reticulum')" id="btn-org-reticulum" class="p-2 text-left rounded-lg bg-orange-100 text-orange-900 hover:bg-orange-200 transition flex items-center border border-orange-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-orange-500 mr-1.5"></span> ૨. રેટીક્યુલમ
+                            </button>
+                            <button onclick="selectOrgan('omasum')" id="btn-org-omasum" class="p-2 text-left rounded-lg bg-purple-100 text-purple-900 hover:bg-purple-200 transition flex items-center border border-purple-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500 mr-1.5"></span> ૩. ઓમેસમ
+                            </button>
+                            <button onclick="selectOrgan('abomasum')" id="btn-org-abomasum" class="p-2 text-left rounded-lg bg-pink-100 text-pink-900 hover:bg-pink-200 transition flex items-center border border-pink-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-pink-500 mr-1.5"></span> ૪. એબોમેસમ
+                            </button>
+                            <button onclick="selectOrgan('mouth')" id="btn-org-mouth" class="p-2 text-left rounded-lg bg-red-100 text-red-900 hover:bg-red-200 transition flex items-center border border-red-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500 mr-1.5"></span> મુખ (મોં)
+                            </button>
+                            <button onclick="selectOrgan('intestine')" id="btn-org-intestine" class="p-2 text-left rounded-lg bg-sky-100 text-sky-900 hover:bg-sky-200 transition flex items-center border border-sky-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 mr-1.5"></span> આંતરડાં
+                            </button>
+                        </div>
+
+                        <!-- Display Panel for Selected Organ Details -->
+                        <div id="organ-info-card" class="bg-gradient-to-br from-amber-50 to-orange-50/50 p-4 rounded-xl border border-amber-200 shadow-sm transition-all">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <span id="info-badge" class="bg-yellow-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">૧. પ્રથમ કોઠો</span>
+                                <h4 id="info-title" class="text-xl font-bold text-gray-800">રૂમેન (Rumen - આમાશય)</h4>
+                            </div>
+                            <p id="info-desc" class="text-sm text-gray-700 leading-relaxed mb-3">
+                                આ જઠરનો સૌથી મોટો ભાગ છે (લગભગ ૧૫૦ લિટર ક્ષમતા). પ્રાણી દ્વારા ઉતાવળે ગળાયેલું ઘાસ અહીં સંગ્રહિત થાય છે. તેમાં કરોડો સુક્ષ્મ જીવાણુઓ (બેક્ટેરિયા અને પ્રોટોઝોઆ) હોય છે જે ઘાસમાં રહેલા સેલ્યુલોઝનું પાચન કરે છે.
+                            </p>
+                            <div class="border-t border-amber-200/60 pt-2 text-xs text-amber-900 space-y-1">
+                                <div id="info-key1" class="flex items-center"><i class="fa-solid fa-check text-green-600 mr-2"></i> **મુખ્ય કાર્ય:** સેલ્યુલોઝનું પાચન અને આથો લાવવો.</div>
+                                <div id="info-key2" class="flex items-center"><i class="fa-solid fa-check text-green-600 mr-2"></i> **વિશેષતા:** ખોરાકનો પ્રાથમિક સંગ્રહાલય.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Fact Footer inside Card -->
+                    <div class="mt-4 bg-emerald-700 text-white p-3 rounded-lg text-xs leading-relaxed flex items-center space-x-2 shadow">
+                        <i class="fa-solid fa-lightbulb text-yellow-300 text-2xl flex-shrink-0"></i>
+                        <div>
+                            <strong>શું તમે જાણો છો?</strong> વાગોળનાર પ્રાણીઓના જઠરમાં ૪ ખાનાઓ હોય છે. આથી તેઓ ઘાસ જેવા કઠણ સેલ્યુલોઝયુક્ત ખોરાકને સરળતાથી પચાવી શકે છે.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= QUIZ TAB ================= -->
+        <div id="quiz-sec" class="hidden space-y-4">
+            <div class="bg-white p-6 rounded-xl shadow-md border border-emerald-100 max-w-3xl mx-auto">
+                <div class="flex justify-between items-center border-b pb-4 mb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-800">પાચનતંત્ર જ્ઞાન ચકાસણી (ક્વિઝ)</h2>
+                        <p class="text-sm text-gray-600">વાગોળનાર પ્રાણીઓના પાચનતંત્ર વિશે તમારા જ્ઞાનની ચકાસણી કરો</p>
+                    </div>
+                    <span id="quiz-score" class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-sm">
+                        સ્કોર: ૦ / ૫
+                    </span>
+                </div>
+
+                <!-- Quiz Question Container -->
+                <div id="quiz-box" class="space-y-4">
+                    <!-- Dynamic Question content inserted by JS -->
+                </div>
+
+                <!-- Quiz Navigation / Controls -->
+                <div class="flex justify-between items-center pt-4 border-t mt-6">
+                    <button id="prev-q-btn" onclick="prevQuestion()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium disabled:opacity-50" disabled>
+                        <i class="fa-solid fa-arrow-left mr-1"></i> પાછળ
+                    </button>
+                    <span id="quiz-progress" class="text-xs font-semibold text-gray-500">પ્રશ્ન ૧/૫</span>
+                    <button id="next-q-btn" onclick="nextQuestion()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">
+                        આગળ <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-300 text-center text-xs py-3 mt-6 border-t border-slate-700">
+        <p>ગુજરાતી શિક્ષણિક મોડેલ - વાગોળનાર પ્રાણીઓનું પાચનતંત્ર (Ruminant Digestive System Animation)</p>
+    </footer>
+
+    <script>
+        // Data for Organs Information
+        const organData = {
+            rumen: {
+                title: "૧. રૂમેન (Rumen - આમાશય)",
+                badge: "પ્રથમ કોઠો",
+                badgeBg: "bg-yellow-500",
+                desc: "આ જઠરનો સૌથી મોટો ભાગ છે (લગભગ ૧૫૦ લિટર ક્ષમતા). પ્રાણી દ્વારા ઉતાવળે ગળાયેલું ઘાસ અહીં સંગ્રહિત થાય છે. તેમાં કરોડો સુક્ષ્મ જીવાણુઓ (બેક્ટેરિયા અને પ્રોટોઝોઆ) હોય છે જે ઘાસમાં રહેલા સેલ્યુલોઝનું પાચન કરે છે.",
+                key1: "સેલ્યુલોઝનું બેક્ટેરિયા દ્વારા આથો અને પ્રારંભિક પાચન.",
+                key2: "અર્ધ-પચેલા ખોરાક (Cud) નો મોટો સંગ્રહાલય."
+            },
+            reticulum: {
+                title: "૨. રેટીક્યુલમ (Reticulum - જાળીદાર જઠર)",
+                badge: "બીજો કોઠો",
+                badgeBg: "bg-orange-500",
+                desc: "આ ભાગની અંદરની દીવાલ મધપૂડા જેવી જાળીદાર રચના ધરાવે છે. તે અર્ધ-પચેલા ખોરાકને નાની-નાની ગોળીઓ (Cud) માં ફેરવે છે, જેથી પ્રાણી જ્યારે આરામથી બેઠું હોય ત્યારે આ ગોળીઓ પાછી મોંમાં મોકલીને વાગોળી (ચાવી) શકે.",
+                key1: "વાગોળવા માટે ખોરાકની ગોળીઓ (Cud) બનાવવી.",
+                key2: "અણગમતી કે અયોગ્ય વસ્તુઓ (જેમ કે વાયર કે પથ્થર) ને રોકવી."
+            },
+            omasum: {
+                title: "૩. ઓમેસમ (Omasum - પટલમય જઠર)",
+                badge: "ત્રીજો કોઠો",
+                badgeBg: "bg-purple-500",
+                desc: "આ ભાગની અંદર પુસ્તકના પાના જેવી ગડીઓ કે પટલો આવેલા છે. જ્યારે વાગોળેલું ખોરાક ફરી ગળવામાં આવે છે, ત્યારે તે ઓમેસમમાં આવે છે. અહીં ખોરાકમાંથી વધારાનું પાણી અને ખનિજ ક્ષારોનું શોષણ થાય છે.",
+                key1: "ખોરાકમાંથી પાણી અને પોષક તત્ત્વોનું શોષણ.",
+                key2: "ખોરાકને વધુ બારીક અને ઘટ્ટ બનાવવો."
+            },
+            abomasum: {
+                title: "૪. એબોમેસમ (Abomasum - સાચું જઠર)",
+                badge: "ચોથો કોઠો (સાચું જઠર)",
+                badgeBg: "bg-pink-500",
+                desc: "એબોમેસમ એ જઠરનો ચોથો ભાગ છે, જેને પ્રાણીનું 'સાચું જઠર' (True Stomach) કહે છે. અહીં પાચક રસો, હાઇડ્રોક્લોરિક એસિડ (HCl) અને એન્ઝાઇમ્સ (ઉત્સેચકો) નો સ્ત્રાવ થાય છે, જે પ્રોટીન અને ખોરાકનું સંપૂર્ણ રસાત્મક પાચન કરે છે.",
+                key1: "એસિડ અને ઉત્સેચકો વડે પ્રોટીનનું પાચન.",
+                key2: "મનુષ્યના જઠર જેવી સમાન પાચન ક્રિયા."
+            },
+            mouth: {
+                title: "મુખ / મોં (Mouth)",
+                badge: "મુખ્ય અંગ",
+                badgeBg: "bg-red-500",
+                desc: "પ્રાણી મોં દ્વારા ઘાસ જીભ વડે ખેંચીને દાંત વડે કાપે છે. વાગોળવાના તબક્કે, રેટીક્યુલમમાંથી પાછો આવેલો ખોરાક મોંમાં લાળરસ સાથે ખૂબ બારીક ચાવવામાં આવે છે.",
+                key1: "ખોરાક ગ્રહણ કરવો અને લાળરસ ભેળવવો.",
+                key2: "વાગોળવાની (Cud chewing) મુખ્ય જગ્યા."
+            },
+            esophagus: {
+                title: "અન્નનળી (Esophagus)",
+                badge: "વહન નળી",
+                badgeBg: "bg-amber-600",
+                desc: "અન્નનળી મોં અને રૂમેનને જોડતી લાંબી નળી છે. આ નળી દ્વિમાર્ગી (Two-way) કાર્ય કરે છે. તે પ્રથમ તબક્કે ખોરાકને નીચે રૂમેનમાં લઈ જાય છે અને બીજા તબક્કે વાગોળવા માટે ખોરાકને ઉપર મોં તરફ લાવે છે.",
+                key1: "દ્વિમાર્ગી વહન (મોં થી રૂમેન અને રૂમેન થી મોં).",
+                key2: "સ્નાયુબદ્ધ સંકોચન દ્વારા ખોરાકને આગળ ધપાવવો."
+            },
+            intestine: {
+                title: "નાનું અને મોટું આંતરડું (Intestines)",
+                badge: "અંતિમ પાચન",
+                badgeBg: "bg-sky-500",
+                desc: "એબોમેસમમાંથી પાચિત ખોરાક નાના આંતરડામાં આવે છે, જ્યાં પોષક તત્વોનું લોહીમાં શોષણ થાય છે. ત્યારબાદ મોટા આંતરડામાં બાકી રહેલા પાણીનું શોષણ થાય છે અને અપાચિત કચરો મળ સ્વરૂપે બહાર નીકળે છે.",
+                key1: "પોષક દ્રવ્યોનું લોહીમાં શોષણ.",
+                key2: "અપાચિત કચરાનો શરીર બહાર નિકાલ."
+            }
+        };
+
+        // Define Bezier/Point Animation Paths for 3 Stages
+        const animationStages = {
+            1: {
+                title: "તબક્કો ૧: ઘાસ ખાવાનું અને રૂમેનમાં મોકલવું",
+                icon: "fa-leaf",
+                desc: "પ્રાણી ઘાસ કે ચારો ચાવ્યા વગર ઝડપથી ગળી જાય છે. આ ખોરાક અન્નનળી મારફતે **રૂમેન (Rumen)** માં એકઠો થાય છે. અહીં બેક્ટેરિયા દ્વારા સેલ્યુલોઝનું આથો (Fermentation) થાય છે.",
+                badge: "તબક્કો ૧: પ્રાથમિક ખોરાક ગ્રહણ",
+                particleColor: "#15803d",
+                particleEmoji: "🌿",
+                // Coordinates along path: Mouth -> Esophagus -> Rumen
+                points: [
+                    {x: 35, y: 265},
+                    {x: 100, y: 250},
+                    {x: 200, y: 235},
+                    {x: 310, y: 245},
+                    {x: 380, y: 220},
+                    {x: 450, y: 240},
+                    {x: 520, y: 260},
+                    {x: 420, y: 300}
+                ]
+            },
+            2: {
+                title: "તબક્કો ૨: વાગોળવું (Cud Chewing / Regurgitation)",
+                icon: "fa-[#15803d] fa-arrows-rotate",
+                desc: "રેટીક્યુલમમાંથી અર્ધપચેલો ખોરાક (Cud) અન્નનળી મારફતે પાછો **મોં માં** આવે છે. પ્રાણી નવરાશના સમયે તેને નિરાંતે ચાવે છે (વાગોળે છે) અને તેમાં લાળરસ ભેળવે છે.",
+                badge: "તબક્કો ૨: પાછું મોંમાં લાવી ચાવવું",
+                particleColor: "#ea580c",
+                particleEmoji: "🔄",
+                // Path: Rumen/Reticulum -> Esophagus Back to Mouth -> Chewing loop
+                points: [
+                    {x: 330, y: 300},
+                    {x: 300, y: 250},
+                    {x: 200, y: 235},
+                    {x: 100, y: 250},
+                    {x: 35, y: 265},
+                    // Chewing loop at mouth
+                    {x: 38, y: 260},
+                    {x: 32, y: 270},
+                    {x: 35, y: 265}
+                ]
+            },
+            3: {
+                title: "તબક્કો ૩: પુનઃ ગળવું અને સંપૂર્ણ પાચન",
+                icon: "fa-vial",
+                desc: "બરાબર ચાવેલો ખોરાક ફરી ગળવામાં આવે છે. આ વખતે તે રૂમેનને બદલે બાયપાસ થઈને **ઓમેસમ (Omasum)** માં જાય છે (પાણી શોષાય છે), પછી **એબોમેસમ (Abomasum)** માં (એસિડિક પાચન) અને છેલ્લે **આંતરડામાં** પૂર્ણ શોષણ થાય છે.",
+                badge: "તબક્કો ૩: ઓમેસમ, એબોમેસમ અને આંતરડાં",
+                particleColor: "#7e22ce",
+                particleEmoji: "✨",
+                // Path: Mouth -> Esophagus -> Omasum -> Abomasum -> Intestines
+                points: [
+                    {x: 35, y: 265},
+                    {x: 170, y: 240},
+                    {x: 310, y: 270},
+                    {x: 410, y: 330}, // Omasum
+                    {x: 480, y: 340}, // Abomasum
+                    {x: 550, y: 330}, // Intestine Start
+                    {x: 640, y: 330},
+                    {x: 720, y: 310},
+                    {x: 780, y: 330}  // Intestine End
+                ]
+            }
+        };
+
+        // Animation State Variables
+        let currentStage = 1;
+        let isPlaying = true;
+        let speedMultiplier = 1;
+        let animProgress = 0; // 0 to 1
+        let animationFrameId = null;
+
+        // UI Elements
+        const particleMain = document.getElementById('particle-main');
+        const particleGlow = document.getElementById('particle-glow');
+        const particleLabel = document.getElementById('particle-label');
+
+        function animateParticle() {
+            if (isPlaying) {
+                // Increment progress based on speed
+                animProgress += 0.005 * speedMultiplier;
+                if (animProgress > 1) {
+                    animProgress = 0; // Loop animation
+                }
+
+                const points = animationStages[currentStage].points;
+                const pos = getInterpolatedPoint(points, animProgress);
+
+                // Update Particle Position in SVG
+                particleMain.setAttribute('cx', pos.x);
+                particleMain.setAttribute('cy', pos.y);
+                particleGlow.setAttribute('cx', pos.x);
+                particleGlow.setAttribute('cy', pos.y);
+                particleLabel.setAttribute('x', pos.x);
+                particleLabel.setAttribute('y', pos.y + 4);
+            }
+
+            animationFrameId = requestAnimationFrame(animateParticle);
+        }
+
+        // Helper to interpolate smoothly along an array of points
+        function getInterpolatedPoint(points, progress) {
+            if (points.length === 1) return points[0];
+            const totalSegments = points.length - 1;
+            const scaledProgress = progress * totalSegments;
+            const index = Math.floor(scaledProgress);
+            const segmentProgress = scaledProgress - index;
+
+            if (index >= totalSegments) return points[points.length - 1];
+
+            const p1 = points[index];
+            const p2 = points[index + 1];
+
+            return {
+                x: p1.x + (p2.x - p1.x) * segmentProgress,
+                y: p1.y + (p2.y - p1.y) * segmentProgress
+            };
+        }
+
+        // Stage Switcher
+        function setStage(stageNum) {
+            currentStage = stageNum;
+            animProgress = 0;
+
+            // Highlight Active Stage Button
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById(`btn-stage-${i}`);
+                if (i === stageNum) {
+                    btn.className = "px-3 py-1.5 rounded-lg text-sm font-medium transition bg-green-600 text-white shadow";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg text-sm font-medium transition bg-gray-200 text-gray-700 hover:bg-gray-300";
+                }
+            });
+
+            // Update Stage Text and Badges
+            const stageInfo = animationStages[stageNum];
+            document.getElementById('stage-title').innerText = stageInfo.title;
+            document.getElementById('stage-desc').innerHTML = stageInfo.desc;
+            document.getElementById('current-stage-badge').innerText = stageInfo.badge;
+
+            // Update Particle Style
+            particleMain.setAttribute('fill', stageInfo.particleColor);
+            particleLabel.textContent = stageInfo.particleEmoji;
+
+            // Auto-select organ corresponding to stage
+            if (stageNum === 1) selectOrgan('rumen');
+            else if (stageNum === 2) selectOrgan('reticulum');
+            else if (stageNum === 3) selectOrgan('abomasum');
+        }
+
+        // Controls: Play / Pause
+        function togglePlayPause() {
+            isPlaying = !isPlaying;
+            const playText = document.getElementById('play-text');
+            const playIcon = document.getElementById('play-icon');
+
+            if (isPlaying) {
+                playText.innerText = "અટકાવો (Pause)";
+                playIcon.className = "fa-solid fa-pause mr-2";
+            } else {
+                playText.innerText = "શરૂ કરો (Play)";
+                playIcon.className = "fa-solid fa-play mr-2";
+            }
+        }
+
+        // Controls: Speed Adjustment
+        function setSpeed(spd) {
+            speedMultiplier = spd;
+            [0.5, 1, 2].forEach(s => {
+                const btn = document.getElementById(`spd-${s}`);
+                if (s === spd) {
+                    btn.className = "px-2 py-0.5 text-xs rounded font-bold bg-white shadow text-green-700";
+                } else {
+                    btn.className = "px-2 py-0.5 text-xs rounded font-bold text-gray-600";
+                }
+            });
+        }
+
+        function selectOrgan(organKey) {
+            const data = organData[organKey];
+            if (!data) return;
+
+            // Update Info Card
+            document.getElementById('info-title').innerText = data.title;
+            document.getElementById('info-badge').innerText = data.badge;
+            document.getElementById('info-badge').className = `text-white text-xs font-bold px-2.5 py-1 rounded-full ${data.badgeBg}`;
+            document.getElementById('info-desc').innerText = data.desc;
+            document.getElementById('info-key1').innerHTML = `<i class="fa-solid fa-check text-green-600 mr-2"></i> ${data.key1}`;
+            document.getElementById('info-key2').innerHTML = `<i class="fa-solid fa-check text-green-600 mr-2"></i> ${data.key2}`;
+
+            // Reset SVG Highlights
+            document.querySelectorAll('.organ-path').forEach(el => {
+                el.classList.remove('organ-selected', 'pulsing');
+            });
+
+            // Highlight SVG Organ
+            const targetSvg = document.getElementById(`organ-${organKey}`);
+            if (targetSvg) {
+                targetSvg.classList.add('organ-selected', 'pulsing');
+            }
+        }
+
+        // Tab Switching Logic (Simulation vs Quiz)
+        function switchTab(tabName) {
+            const simSec = document.getElementById('simulation-sec');
+            const quizSec = document.getElementById('quiz-sec');
+            const tabSimBtn = document.getElementById('tab-simulation');
+            const tabQuizBtn = document.getElementById('tab-quiz');
+
+            if (tabName === 'simulation') {
+                simSec.classList.remove('hidden');
+                quizSec.classList.add('hidden');
+                tabSimBtn.className = "px-4 py-2 rounded-md transition-all bg-white text-green-800 shadow";
+                tabQuizBtn.className = "px-4 py-2 rounded-md transition-all text-white hover:bg-white/10";
+            } else {
+                simSec.classList.add('hidden');
+                quizSec.classList.remove('hidden');
+                tabQuizBtn.className = "px-4 py-2 rounded-md transition-all bg-white text-green-800 shadow";
+                tabSimBtn.className = "px-4 py-2 rounded-md transition-all text-white hover:bg-white/10";
+                loadQuestion();
+            }
+        }
+
+        // Quiz Data in Gujarati
+        const quizQuestions = [
+            {
+                question: "૧. ગાય/ભેંસ જેવા વાગોળનાર પ્રાણીઓના જઠરમાં કુલ કેટલા ખાના (કોઠા) હોય છે?",
+                options: ["બે (૨)", "ત્રણ (૩)", "ચાર (૪)", "પાંચ (૫)"],
+                correct: 2,
+                explanation: "વાગોળનાર પ્રાણીઓમાં જઠરના ૪ ભાગ હોય છે: ૧. રૂમેન, ૨. રેટીક્યુલમ, ૩. ઓમેસમ, ૪. એબોમેસમ."
+            },
+            {
+                question: "૨. વાગોળનાર પ્રાણીઓમાં પ્રથમ ગળાયેલો અડધો ચાવેલો ખોરાક ક્યાં એકઠો થાય છે?",
+                options: ["રેટીક્યુલમ", "રૂમેન (આમાશય)", "એબોમેસમ", "મોટું આંતરડું"],
+                correct: 1,
+                explanation: "રૂમેન સૌથી મોટો ભાગ છે જ્યાં પ્રથમ ગળાયેલો ખોરાક એકઠો થાય છે અને બેક્ટેરિયા વડે સેલ્યુલોઝનું પાચન શરૂ થાય છે."
+            },
+            {
+                question: "૩. વાગોળનાર પ્રાણીનું 'સાચું જઠર' (True Stomach) કયા ખાનાને કહેવામાં આવે છે?",
+                options: ["રૂમેન", "ઓમેસમ", "રેટીક્યુલમ", "એબોમેસમ"],
+                correct: 3,
+                explanation: "એબોમેસમને 'સાચું જઠર' કહે છે કારણ કે અહીં એસિડ અને પાચક ઉત્સેચકો (Enzymes) વડે ખોરાકનું રસાત્મક પાચન થાય છે."
+            },
+            {
+                question: "૪. મધપૂડા જેવી અંદરની જાળીદાર રચના જઠરના કયા ભાગમાં જોવા મળે છે?",
+                options: ["રેટીક્યુલમ", "ઓમેસમ", "અન્નનળી", "રૂમેન"],
+                correct: 0,
+                explanation: "રેટીક્યુલમની અંદરની દીવાલ જાળીદાર (Honeycomb structure) હોય છે, જે અર્ધપચેલા ખોરાકની ગોળીઓ બનાવી મોંમાં પાછી મોકલે છે."
+            },
+            {
+                question: "૫. ખોરાકમાંથી વધારાનું પાણી અને ક્ષારો શોષવાનું મુખ્ય કાર્ય જઠરનો કયો ભાગ કરે છે?",
+                options: ["રૂમેન", "ઓમેસમ", "એબોમેસમ", "મુખ"],
+                correct: 1,
+                explanation: "ઓમેસમની અંદર પુસ્તકના પાના જેવી ગડીઓ હોય છે જે ખોરાકમાંથી પાણીનું શોષણ કરે છે."
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let userAnswers = Array(quizQuestions.length).fill(null);
+
+        function loadQuestion() {
+            const qData = quizQuestions[currentQuestionIdx];
+            const quizBox = document.getElementById('quiz-box');
+            
+            document.getElementById('quiz-progress').innerText = `પ્રશ્ન ${currentQuestionIdx + 1}/${quizQuestions.length}`;
+            document.getElementById('prev-q-btn').disabled = currentQuestionIdx === 0;
+            document.getElementById('next-q-btn').innerText = currentQuestionIdx === quizQuestions.length - 1 ? "સંપૂર્ણ પરિણામ જુઓ" : "આગળ →";
+
+            let optionsHtml = '';
+            qData.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[currentQuestionIdx] === idx;
+                let btnStyle = "bg-gray-50 border-gray-200 text-gray-800 hover:bg-emerald-50 hover:border-emerald-300";
+                
+                if (isSelected) {
+                    btnStyle = "bg-emerald-100 border-emerald-600 text-emerald-900 font-bold shadow-sm";
+                }
+
+                optionsHtml += `
+                    <button onclick="selectAnswer(${idx})" class="w-full text-left p-3.5 rounded-xl border text-sm transition-all flex items-center justify-between ${btnStyle}">
+                        <span>${opt}</span>
+                        ${isSelected ? '<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>' : '<i class="fa-regular fa-circle text-gray-400"></i>'}
+                    </button>
+                `;
+            });
+
+            let explanationHtml = '';
+            if (userAnswers[currentQuestionIdx] !== null) {
+                const isCorrect = userAnswers[currentQuestionIdx] === qData.correct;
+                explanationHtml = `
+                    <div class="mt-4 p-3 rounded-lg text-xs leading-relaxed ${isCorrect ? 'bg-green-100 text-green-900 border border-green-300' : 'bg-red-100 text-red-900 border border-red-300'}">
+                        <strong>${isCorrect ? '✔ સાચો જવાબ!' : '✖ ખોટો જવાબ!'}</strong> ${qData.explanation}
+                    </div>
+                `;
+            }
+
+            quizBox.innerHTML = `
+                <div class="space-y-3">
+                    <h3 class="text-base font-bold text-gray-800 leading-snug">${qData.question}</h3>
+                    <div class="space-y-2 mt-3">
+                        ${optionsHtml}
+                    </div>
+                    ${explanationHtml}
+                </div>
+            `;
+
+            updateScoreBadge();
+        }
+
+        function selectAnswer(optIdx) {
+            userAnswers[currentQuestionIdx] = optIdx;
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIdx < quizQuestions.length - 1) {
+                currentQuestionIdx++;
+                loadQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                currentQuestionIdx--;
+                loadQuestion();
+            }
+        }
+
+        function updateScoreBadge() {
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizQuestions[idx].correct) score++;
+            });
+            document.getElementById('quiz-score').innerText = `સ્કોર: ${score} / ${quizQuestions.length}`;
+        }
+
+        function showQuizResult() {
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizQuestions[idx].correct) score++;
+            });
+
+            const quizBox = document.getElementById('quiz-box');
+            quizBox.innerHTML = `
+                <div class="text-center py-6 space-y-4">
+                    <div class="text-5xl text-amber-500">🏆</div>
+                    <h3 class="text-2xl font-bold text-gray-800">અભિનંદન! ક્વિઝ પૂર્ણ થઈ.</h3>
+                    <p class="text-lg font-semibold text-emerald-700">તમારો કુલ સ્કોર: ${score} / ${quizQuestions.length}</p>
+                    <p class="text-sm text-gray-600">${score >= 4 ? 'વાહ! તમારું વાગોળનાર પ્રાણીઓના પાચનતંત્રનું જ્ઞાન ખૂબ ઉત્તમ છે.' : 'સરસ પ્રયાસ! વધુ સમજવા માટે એનિમેશન મોડેલ ફરીથી જુઓ.'}</p>
+                    <button onclick="restartQuiz()" class="mt-4 px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 shadow">
+                        ફરીથી ક્વિઝ આપો
+                    </button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestionIdx = 0;
+            userAnswers = Array(quizQuestions.length).fill(null);
+            loadQuestion();
+        }
+
+        // Initialize Animation Loop & Default State on Window Load
+        window.onload = function() {
+            setStage(1);
+            selectOrgan('rumen');
+            animateParticle();
+        };
+    </script>
+</body>
+</html>

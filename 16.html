@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ગતિના પ્રકારો - ઇન્ટરેક્ટિવ વિજ્ઞાન માર્ગદર્શિકા (Types of Motion Explorer)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+    .motion-card {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .motion-card:hover {
+      filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.8));
+    }
+  </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 border-b border-blue-600/30 sticky top-0 z-50 shadow-xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30 ring-2 ring-blue-300/40">
+          <i class="fa-solid fa-gauge-high text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            ગતિના પ્રકારો 
+            <span class="text-xs md:text-sm font-semibold text-blue-300 bg-blue-950/60 px-2 py-0.5 rounded-full border border-blue-500/40">Physics Motion Explorer</span>
+          </h1>
+          <p class="text-xs text-blue-200/90 font-medium">સુરેખ ગતિ, દોલિત ગતિ અને વર્તુળાકાર ગતિ - સચિત્ર માર્ગદર્શિકા</p>
+        </div>
+      </div>
+
+      <!-- Audio & Voice Control Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3 py-2 bg-blue-700/60 hover:bg-blue-600 border border-blue-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-600/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+
+    <!-- Mode Selector Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-800/80 p-2 rounded-2xl border border-slate-700">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('visualizer')" id="tabBtn-visualizer" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-blue-600 text-white shadow-lg shadow-blue-700/40">
+          <i class="fa-solid fa-person-running"></i> લાઇવ ગતિ સિમ્યુલેશન (Live Motion Sim)
+        </button>
+        <button onclick="switchTab('info')" id="tabBtn-info" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300">
+          <i class="fa-solid fa-book-open"></i> મુખ્ય સિદ્ધાંતો અને વિગતો (Guide)
+        </button>
+        <button onclick="switchTab('quiz')" id="tabBtn-quiz" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300">
+          <i class="fa-solid fa-circle-question"></i> પ્રશ્નોત્તરી (Quiz)
+        </button>
+      </div>
+      <div class="text-xs text-blue-400/90 font-medium px-2 py-1 bg-blue-950/40 rounded-lg border border-blue-800 hidden lg:block">
+        💡 કોઈપણ ગતિ પસંદ કરી તેનાં કંટ્રોલ્સ સાથે પ્રયોગ કરો!
+      </div>
+    </div>
+
+    <!-- TAB 1: MOTION VISUALIZER & SIMULATION -->
+    <div id="view-visualizer" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Interactive Animation Area Column -->
+      <div class="lg:col-span-7 bg-gradient-to-b from-slate-800/90 to-slate-900 border border-slate-700 rounded-3xl p-4 md:p-6 shadow-2xl relative overflow-hidden flex flex-col items-center">
+        
+        <!-- Top Motion Selection Bar -->
+        <div class="w-full flex flex-wrap items-center justify-between pb-3 border-b border-slate-700/60 mb-4 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-blue-500 animate-ping"></span>
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">ગતિ પસંદ કરો:</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectMotion('linear')" id="btn-m-linear" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow">૧. સુરેખ ગતિ</button>
+            <button onclick="selectMotion('oscillatory')" id="btn-m-oscillatory" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200">૨. દોલિત ગતિ</button>
+            <button onclick="selectMotion('circular')" id="btn-m-circular" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200">૩. વર્તુળાકાર ગતિ</button>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="relative w-full h-[380px] bg-slate-950 rounded-2xl border-2 border-slate-700 flex items-center justify-center overflow-hidden shadow-inner">
+          <canvas id="motionCanvas" width="550" height="360" class="w-full h-full select-none"></canvas>
+        </div>
+
+        <!-- Dynamic Controls for Simulation -->
+        <div class="w-full mt-4 p-4 bg-slate-900/80 rounded-2xl border border-slate-700 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-300">સિમ્યુલેશન કંટ્રોલર (Controls):</span>
+            <button onclick="togglePauseSim()" id="pauseBtn" class="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-bold rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-pause"></i> અટકાવો (Pause)
+            </button>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block text-slate-300 mb-1 font-semibold flex justify-between">
+                <span>ઝડપ (Speed):</span>
+                <span id="speedVal" class="text-blue-400 font-bold">5</span>
+              </label>
+              <input type="range" id="speedSlider" min="1" max="15" value="5" oninput="updateParams()" class="w-full accent-blue-500 cursor-pointer">
+            </div>
+            
+            <div id="secondaryParamBox">
+              <label id="secondaryLabel" class="block text-slate-300 mb-1 font-semibold flex justify-between">
+                <span>કંપવિસ્તાર / ત્રિજ્યા (Size):</span>
+                <span id="secondaryVal" class="text-emerald-400 font-bold">100</span>
+              </label>
+              <input type="range" id="secondarySlider" min="30" max="150" value="100" oninput="updateParams()" class="w-full accent-emerald-500 cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Detail Card Column -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <div id="detailCard" class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-blue-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span id="motionCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-blue-950 text-blue-300 border border-blue-500/40">ગતિનો પ્રકાર ૧</span>
+              <h2 id="motionTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">સુરેખ ગતિ (Linear Motion)</h2>
+              <h3 id="motionTitleEn" class="text-sm font-semibold text-slate-400">Rectilinear / Straight Line Motion</h3>
+            </div>
+            <button id="speakDetailBtn" onclick="speakCurrentMotion()" class="w-12 h-12 rounded-2xl bg-blue-500 hover:bg-blue-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-blue-500/40 transition hover:scale-105 active:scale-95 shrink-0">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+
+          <div class="mt-5 space-y-4 text-slate-200">
+            <div>
+              <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wide">વ્યાખ્યા અને સમજૂતી (Definition):</h4>
+              <p id="motionDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                જ્યારે કોઈ પદાર્થ એક સીધી રેખામાં (સીધા માર્ગ પર) ગતિ કરે છે, ત્યારે તે ગતિને સુરેખ ગતિ કહેવામાં આવે છે.
+              </p>
+            </div>
+
+            <div class="p-3.5 bg-slate-900/80 rounded-2xl border border-slate-700/60">
+              <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-regular fa-lightbulb"></i> વ્યવહારુ ઉદાહરણો (Examples):
+              </h4>
+              <p id="motionExamples" class="mt-1 text-xs md:text-sm text-slate-300">
+                • સીધા રોડ પર દોડતી કાર<br>
+                • પાટા પર ચાલી રહેલી ટ્રેન<br>
+                • ઉપરથી નીચે સીધું પડતું સફરજન (ગુરુત્વાકર્ષણ)
+              </p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-700/60">
+              <span>દિશા: <strong id="motionDirection" class="text-slate-200">અચળ (સીધી એક જ દિશા)</strong></span>
+              <span>મુખ્ય પરિબળ: <strong id="motionKeyFactor" class="text-slate-200">અંતર અને સમય</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Pill -->
+        <div class="bg-gradient-to-r from-purple-950/60 to-indigo-950/60 border border-purple-700/40 rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-atom text-xl"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-purple-200">ભૌતિક વિજ્ઞાનનો પાયો</h4>
+            <p class="text-xs text-purple-300/80">બ્રહ્માંડમાં તમામ પદાર્થોની ગતિને આ મૂળભૂત પ્રકારોમાં વિભાજિત કરી શકાય છે.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: BIOLOGICAL & PHYSICAL GUIDE -->
+    <div id="view-info" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Card 1 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-road text-xl"></i>
+          </div>
+          <h3 class="font-bold text-lg text-white">૧. સુરેખ ગતિ (Linear Motion)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            જ્યારે પદાર્થ સમયની સાથે એક સીધી રેખામાં આગળ વધે છે. તેમાં પદાર્થની દિશા બદલાતી નથી. જો ઝડપ અચળ હોય, તો તેને નિયમિત સુરેખ ગતિ કહે છે.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+          </div>
+          <h3 class="font-bold text-lg text-white">૨. દોલિત ગતિ (Oscillating Motion)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            જ્યારે પદાર્થ પોતાના મધ્યમાન (નિશ્ચિત) સ્થાનની આજુબાજુ કે આગળ-પાછળ પુનરાવર્તિત ગતિ કરે છે. તેને આંદોલિત કે આવર્ત ગતિ પણ કહેવાય છે.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-arrows-spin text-xl"></i>
+          </div>
+          <h3 class="font-bold text-lg text-white">૩. વર્તુળાકાર ગતિ (Circular Motion)</h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+            જ્યારે કોઈ પદાર્થ કોઈ નિશ્ચિત બિંદુને કેન્દ્ર ગણીને તેની ચારેય તરફ વર્તુળાકાર માર્ગે ફરે છે. આમાં દરેક ક્ષણે ગતિની દિશા બદલાય છે.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-xl overflow-x-auto">
+        <h3 class="text-lg font-bold text-blue-300 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-table-list"></i> તુલનાત્મક અભ્યાસ કોષ્ટક (Comparison Table)
+        </h3>
+        <table class="w-full text-left text-xs md:text-sm">
+          <thead>
+            <tr class="border-b border-slate-700 text-blue-400 font-bold">
+              <th class="py-3 px-4">ગતિનો પ્રકાર</th>
+              <th class="py-3 px-4">ગતિનો માર્ગ (Path)</th>
+              <th class="py-3 px-4">દિશામાં પરિવર્તન</th>
+              <th class="py-3 px-4">મુખ્ય ઉદાહરણો</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60 text-slate-200">
+            <tr>
+              <td class="py-3 px-4 font-bold text-blue-300">સુરેખ ગતિ</td>
+              <td class="py-3 px-4">એકસરખી સીધી રેખા</td>
+              <td class="py-3 px-4">દિશા બદલાતી નથી</td>
+              <td class="py-3 px-4">બંદૂકની ગોળી, મુક્ત રીતે નીચે પડતો પદાર્થ</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-emerald-300">દોલિત ગતિ</td>
+              <td class="py-3 px-4">મધ્ય સ્થાનથી આગળ-પાછળ (ચાપ માર્ગ)</td>
+              <td class="py-3 px-4">ચોક્કસ સમયે દિશા ઉલટાય છે</td>
+              <td class="py-3 px-4">ઘડિયાળનું હિંચકો/લોલક, હિંચકાની ગતિ, ગિટારનો તાર</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-purple-300">વર્તુળાકાર ગતિ</td>
+              <td class="py-3 px-4">વર્તુળાકાર બંધ માર્ગ</td>
+              <td class="py-3 px-4">દરેક બિંદુએ દિશા સતત બદલાય છે</td>
+              <td class="py-3 px-4">પંખાના પાંખિયાં, પૃથ્વીનું સૂર્ય ફરતે પરિભ્રમણ, ચકરડી</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TAB 3: INTERACTIVE QUIZ -->
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-blue-400"></i> ગતિ વિજ્ઞાન ક્વિઝ
+            </h2>
+            <p class="text-xs text-slate-300">તમારા જ્ઞાનની ચકાસણી કરો અને સ્કોર મેળવો!</p>
+          </div>
+          <div class="px-4 py-2 bg-blue-950/80 border border-blue-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-blue-300">0 / 4</div>
+          </div>
+        </div>
+
+        <!-- Quiz Questions -->
+        <div id="quizContainer" class="space-y-6">
+          <!-- Question 1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૧</span>
+              ઘડિયાળના બંદોબસ્ત વાળા લોલક (Pendulum) ની ગતિ કયા પ્રકારની ગતિ છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. સુરેખ ગતિ</button>
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. દોલિત ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. વર્તુળાકાર ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. એકપણ નહીં</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૨</span>
+              ચાલી રહેલા છતના પંખા (Ceiling Fan) ના પાંખિયાની ગતિ કઈ ગતિનું ઉદાહરણ છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. સુરેખ ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. દોલિત ગતિ</button>
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. વર્તુળાકાર ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. અનિયમિત ગતિ</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૩</span>
+              બંદૂકમાંથી છૂટેલી ગોળીની ગતિ સામાન્ય રીતે કયા પ્રકારની હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. સુરેખ ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. વર્તુળાકાર ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. દોલિત ગતિ</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. કંપન ગતિ</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="quiz-card p-5 rounded-2xl bg-slate-900/60 border border-slate-700/80">
+            <h4 class="font-bold text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૪</span>
+              વર્તુળાકાર ગતિમાં પદાર્થની કઈ બાબત સતત બદલાય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. દ્રવ્યમાન (Mass)</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. ગતિની દિશા (Direction of Motion)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. કેન્દ્રનું સ્થાન</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. આકાર</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ક્વિઝ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-950 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🚀 ગતિના પ્રકારો (Types of Motion) - ઇન્ટરેક્ટિવ સાયન્સ લર્નિંગ</p>
+      <p class="text-blue-400">વિજ્ઞાન અને શિક્ષણ માટે ઉપયોગી ડિજિટલ સાધન</p>
+    </div>
+  </footer>
+
+  <script>
+    // State Variables
+    let audioEnabled = true;
+    let currentMotionKey = 'linear';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let isPaused = false;
+
+    // Simulation Variables
+    let speed = 5;
+    let secondaryParam = 100; // Amplitude or Radius
+    let animFrameId = null;
+    let time = 0;
+
+    // Motion Data
+    const motionData = {
+      linear: {
+        category: "ગતિનો પ્રકાર ૧",
+        titleGu: "સુરેખ ગતિ (Linear Motion)",
+        titleEn: "Straight Line Motion",
+        descGu: "જ્યારે કોઈ પદાર્થ એક સીધી રેખામાં (સીધા માર્ગ પર) ગતિ કરે છે, ત્યારે તે ગતિને સુરેખ ગતિ કહેવામાં આવે છે. આમાં દિશા બદલાતી નથી.",
+        examples: "• સીધા રોડ પર ચાલતી ગાડી<br>• મુક્ત પતન કરતો પદાર્થ<br>• પરેડ કરતા સૈનિકોની ગતિ",
+        direction: "સીધી એક જ દિશા",
+        keyFactor: "અંતર અને સમય",
+        speechText: "સુરેખ ગતિ. જ્યારે પદાર્થ સીધી રેખામાં ગતિ કરે છે ત્યારે તેને સુરેખ ગતિ કહેવાય છે. જેમ કે સીધા માર્ગ પર દોડતી કાર."
+      },
+      oscillatory: {
+        category: "ગતિનો પ્રકાર ૨",
+        titleGu: "દોલિત ગતિ (Oscillating Motion)",
+        titleEn: "Periodic Vibrational Motion",
+        descGu: "જ્યારે પદાર્થ તેના મધ્યમાન સ્થાનની આજુબાજુ કે આગળ-પાછળ પુનરાવર્તિત ગતિ કરે છે, ત્યારે તેને દોલિત અથવા આંદોલિત ગતિ કહે છે.",
+        examples: "• હિંચકાની ગતિ<br>• ઘડિયાળનું લોલક (Pendulum)<br>• વાયોલિન કે ગિટારના ખેંચાયેલા તારનું કંપન",
+        direction: "મધ્ય સ્થાનની બંને બાજુ ઉલટાતી દિશા",
+        keyFactor: "કંપવિસ્તાર અને આવર્તકાળ",
+        speechText: "દોલિત ગતિ. પદાર્થ જ્યારે તેના મધ્ય બિંદુની આગળ પાછળ કે ઉપર નીચે ગતિ કરે તેને દોલિત ગતિ કહેવાય. જેમ કે હિંચકો કે લોલક."
+      },
+      circular: {
+        category: "ગતિનો પ્રકાર ૩",
+        titleGu: "વર્તુળાકાર ગતિ (Circular Motion)",
+        titleEn: "Rotational / Circular Motion",
+        descGu: "જ્યારે પદાર્થ કોઈ નિશ્ચિત કેન્દ્રની ચારે તરફ વર્તુળાકાર માર્ગ પર ગતિ કરે છે, ત્યારે તેને વર્તુળાકાર ગતિ કહે છે. આમાં દરેક બિંદુએ દિશા બદલાય છે.",
+        examples: "• ઘડિયાળના કાંટાની ગતિ<br>• પંખાના પાંખિયાંની ગતિ<br>• સૂર્યની આસપાસ પૃથ્વીનું ભ્રમણ",
+        direction: "સતત બદલાતી (વર્તુળાકાર માર્ગે)",
+        keyFactor: "કેન્દ્રગામી બળ અને ત્રિજ્યા",
+        speechText: "વર્તુળાકાર ગતિ. કોઈ કેન્દ્રની ચારેય તરફ ગોળ ગોળ ફરતી ગતિને વર્તુળાકાર ગતિ કહેવાય છે. જેમ કે પંખાના પાંખિયા કે ચક્ર."
+      }
+    };
+
+    function playBeep(freq = 440, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!audioEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.92;
+      utterance.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      const gujVoice = voices.find(v => v.lang.includes('gu') || v.lang.includes('GU'));
+      const hiVoice = voices.find(v => v.lang.includes('hi') || v.lang.includes('HI'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function selectMotion(key) {
+      const data = motionData[key];
+      if (!data) return;
+      currentMotionKey = key;
+
+      playBeep(520, 'triangle', 0.12);
+
+      // Highlight Buttons
+      ['linear', 'oscillatory', 'circular'].forEach(m => {
+        const btn = document.getElementById('btn-m-' + m);
+        if (m === key) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow ring-2 ring-blue-300";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200";
+        }
+      });
+
+      // Update Card
+      document.getElementById('motionCategory').innerText = data.category;
+      document.getElementById('motionTitleGu').innerText = data.titleGu;
+      document.getElementById('motionTitleEn').innerText = data.titleEn;
+      document.getElementById('motionDescGu').innerText = data.descGu;
+      document.getElementById('motionExamples').innerHTML = data.examples;
+      document.getElementById('motionDirection').innerText = data.direction;
+      document.getElementById('motionKeyFactor').innerText = data.keyFactor;
+
+      // Update Slider Labels based on motion
+      const secLabel = document.getElementById('secondaryLabel');
+      if (key === 'linear') {
+        secLabel.firstElementChild.innerText = "માર્ગ ની લંબાઈ:";
+      } else if (key === 'oscillatory') {
+        secLabel.firstElementChild.innerText = "કંપવિસ્તાર (Amplitude):";
+      } else {
+        secLabel.firstElementChild.innerText = "ત્રિજ્યા (Radius):";
+      }
+
+      time = 0; // reset anim
+      speakText(data.speechText);
+    }
+
+    function speakCurrentMotion() {
+      const data = motionData[currentMotionKey];
+      if (data) speakText(data.speechText);
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! આ મોડ્યુલમાં આપણે ભૌતિક વિજ્ઞાનના ત્રણ મુખ્ય ગતિના પ્રકારો: સુરેખ ગતિ, દોલિત ગતિ અને વર્તુળાકાર ગતિ વિશે શીખીશું.");
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchTab(tabId) {
+      playBeep(480, 'sine', 0.08);
+      const views = ['visualizer', 'info', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-blue-600 text-white shadow-lg shadow-blue-700/40";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition bg-slate-700/70 hover:bg-slate-700 text-slate-300";
+        }
+      });
+    }
+
+    function updateParams() {
+      speed = parseFloat(document.getElementById('speedSlider').value);
+      secondaryParam = parseFloat(document.getElementById('secondarySlider').value);
+      document.getElementById('speedVal').innerText = speed;
+      document.getElementById('secondaryVal').innerText = secondaryParam;
+    }
+
+    function togglePauseSim() {
+      isPaused = !isPaused;
+      const btn = document.getElementById('pauseBtn');
+      if (isPaused) {
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> શરુ કરો (Play)`;
+        btn.className = "px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-1";
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-pause"></i> અટકાવો (Pause)`;
+        btn.className = "px-3 py-1 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-bold rounded-lg flex items-center gap-1";
+      }
+    }
+
+    // CANVAS ANIMATION LOOP
+    function startCanvasAnimation() {
+      const canvas = document.getElementById('motionCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function render() {
+        if (!isPaused) {
+          time += speed * 0.02;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        if (currentMotionKey === 'linear') {
+          // Linear Motion Animation (Car/Ball along straight road)
+          const roadY = cy + 40;
+          
+          // Draw Straight Track
+          ctx.beginPath();
+          ctx.moveTo(50, roadY);
+          ctx.lineTo(canvas.width - 50, roadY);
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          // Dotted centerline
+          ctx.beginPath();
+          ctx.setLineDash([10, 10]);
+          ctx.moveTo(50, roadY);
+          ctx.lineTo(canvas.width - 50, roadY);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Object moving in straight line
+          const startX = 60;
+          const endX = canvas.width - 60;
+          const range = endX - startX;
+          const posX = startX + ((time * 40) % range);
+
+          // Object (Red Vehicle / Ball)
+          ctx.beginPath();
+          ctx.arc(posX, roadY - 18, 16, 0, Math.PI * 2);
+          ctx.fillStyle = '#ef4444';
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Motion arrow
+          ctx.beginPath();
+          ctx.moveTo(posX + 20, roadY - 18);
+          ctx.lineTo(posX + 40, roadY - 18);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Arrow head
+          ctx.beginPath();
+          ctx.moveTo(posX + 40, roadY - 18);
+          ctx.lineTo(posX + 32, roadY - 23);
+          ctx.lineTo(posX + 32, roadY - 13);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+
+          // Text label
+          ctx.fillStyle = '#f87171';
+          ctx.font = 'bold 14px "Anek Gujarati"';
+          ctx.fillText("સીધો સુરેખ માર્ગ (Straight Path)", cx - 80, 50);
+
+        } else if (currentMotionKey === 'oscillatory') {
+          // Oscillatory Motion (Pendulum)
+          const pivotX = cx;
+          const pivotY = 40;
+          const length = 180;
+          const maxAngle = (secondaryParam / 150) * (Math.PI / 4); // Amplitude angle
+          const angle = Math.sin(time * 1.5) * maxAngle;
+
+          const bobX = pivotX + Math.sin(angle) * length;
+          const bobY = pivotY + Math.cos(angle) * length;
+
+          // Pivot base
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(pivotX - 30, pivotY - 10, 60, 10);
+
+          // Arc path tracing (Dotted)
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.arc(pivotX, pivotY, length, Math.PI / 2 - maxAngle, Math.PI / 2 + maxAngle);
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Pendulum String
+          ctx.beginPath();
+          ctx.moveTo(pivotX, pivotY);
+          ctx.lineTo(bobX, bobY);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Bob (Pendulum ball)
+          ctx.beginPath();
+          ctx.arc(bobX, bobY, 20, 0, Math.PI * 2);
+          ctx.fillStyle = '#22c55e';
+          ctx.shadowColor = '#22c55e';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Center equilibrium mark
+          ctx.beginPath();
+          ctx.setLineDash([2, 4]);
+          ctx.moveTo(pivotX, pivotY);
+          ctx.lineTo(pivotX, pivotY + length + 25);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#4ade80';
+          ctx.font = 'bold 14px "Anek Gujarati"';
+          ctx.fillText("મધ્યમાન સ્થાન (Equilibrium)", pivotX - 65, pivotY + length + 45);
+
+        } else if (currentMotionKey === 'circular') {
+          // Circular Motion Animation
+          const radius = secondaryParam;
+          const angle = time * 1.5;
+
+          const posX = cx + Math.cos(angle) * radius;
+          const posY = cy + Math.sin(angle) * radius;
+
+          // Circular Orbit Path
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Center Point
+          ctx.beginPath();
+          ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#facc15';
+          ctx.fill();
+
+          // Radius line
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(posX, posY);
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Revolving Object
+          ctx.beginPath();
+          ctx.arc(posX, posY, 16, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Velocity Tangent Arrow
+          const tangentAngle = angle + Math.PI / 2;
+          const arrowLen = 35;
+          const arrowEndX = posX + Math.cos(tangentAngle) * arrowLen;
+          const arrowEndY = posY + Math.sin(tangentAngle) * arrowLen;
+
+          ctx.beginPath();
+          ctx.moveTo(posX, posY);
+          ctx.lineTo(arrowEndX, arrowEndY);
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#c084fc';
+          ctx.font = 'bold 14px "Anek Gujarati"';
+          ctx.fillText("કેન્દ્ર (Center)", cx - 25, cy + 25);
+        }
+
+        animFrameId = requestAnimationFrame(render);
+      }
+
+      render();
+    }
+
+    function checkAnswer(btn, isCorrect, questionId) {
+      if (answeredQuestions.has(questionId)) return;
+      answeredQuestions.add(questionId);
+
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll('.quiz-opt');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-700');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-blue-600', 'text-white', 'font-bold', 'ring-2', 'ring-blue-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખુબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        buttons.forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-blue-800', 'text-blue-200', 'border-blue-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે 4 માંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે 4 માંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયાસ કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      const buttons = document.querySelectorAll('.quiz-opt');
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      selectMotion('linear');
+      startCanvasAnimation();
+    });
+  </script>
+</body>
+</html>

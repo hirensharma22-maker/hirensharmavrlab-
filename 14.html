@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>મનુષ્યનું હૃદય - વાસ્તવિક રચના અને કાર્યપદ્ધતિ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c62828;
+            --primary-dark: #8e0000;
+            --secondary: #1565c0;
+            --bg-color: #fce4ec;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --accent: #ff9800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fce4ec 0%, #e3f2fd 100%);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            border-top: 6px solid var(--primary);
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .voice-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            background: #fff3e0;
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid #ffe0b2;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(198, 40, 40, 0.2);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-blue {
+            background: var(--secondary);
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.2);
+        }
+
+        .btn-blue:hover {
+            background: #0d47a1;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        .heart-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            background: radial-gradient(circle, #ffffff 0%, #f5f5f5 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .info-panel {
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .part-btn {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .part-btn:hover, .part-btn.active {
+            background: #ffebee;
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-right: 4px solid #ccc;
+        }
+
+        .flow-step.deox {
+            border-right-color: var(--secondary);
+            background: #e3f2fd;
+        }
+
+        .flow-step.ox {
+            border-right-color: var(--primary);
+            background: #ffebee;
+        }
+
+        .step-num {
+            background: #333;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .quiz-container {
+            margin-top: 15px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .quiz-option:hover {
+            background: #e0f2fe;
+            border-color: var(--secondary);
+        }
+
+        .quiz-option.correct {
+            background: #c8e6c9 !important;
+            border-color: #2e7d32 !important;
+            color: #1b5e20;
+        }
+
+        .quiz-option.wrong {
+            background: #ffcdd2 !important;
+            border-color: #c62828 !important;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>મનુષ્યનું હૃદય - રચના અને કાર્યપદ્ધતિ</h1>
+        <p class="subtitle">3D ક્રોસ-સેક્શન વાસ્તવિક એનિમેશન અને સંવાદાત્મક માહિતી</p>
+
+        <div class="voice-bar">
+            <span>🔊 <b>ગુજરાતી અવાજ માર્ગદર્શક:</b></span>
+            <button class="btn" onclick="speakText('મનુષ્યનું હૃદય એક સ્નાયુમય અંગ છે જે શરીરમાં રુધિરનું પરિભ્રમણ કરે છે. તેમાં ચાર મુખ્ય ખંડો હોય છે.')">▶ માહિતી સાંભળો</button>
+            <button class="btn btn-blue" onclick="stopSpeech()">⏹ અવાજ બંધ કરો</button>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <!-- Left: Heart Animation -->
+        <div class="card">
+            <div class="card-title">
+                <span>🫀 વાસ્તવિક હૃદય ક્રોસ-સેક્શન</span>
+                <span style="font-size: 0.85rem; background: #ffebee; color: #c62828; padding: 4px 10px; border-radius: 12px;">લાઇવ ધબકારા</span>
+            </div>
+
+            <div class="heart-container">
+                <canvas id="heartCanvas"></canvas>
+            </div>
+
+            <div class="controls-row">
+                <div class="slider-group">
+                    <label for="bpmSlider">ધબકારા (BPM): <span id="bpmVal">72</span></label>
+                    <input type="range" id="bpmSlider" min="40" max="150" value="72" oninput="updateBPM(this.value)">
+                </div>
+                <button class="btn" id="flowToggleBtn" onclick="toggleFlow()">રુધિર પ્રવાહ દર્શાવો</button>
+            </div>
+
+            <div class="parts-grid">
+                <div class="part-btn" onclick="selectPart('ra')">જમણું એટ્રિયમ (Right Atrium)</div>
+                <div class="part-btn" onclick="selectPart('la')">ડાબું એટ્રિયમ (Left Atrium)</div>
+                <div class="part-btn" onclick="selectPart('rv')">જમણું વૅન્ટ્રિકલ (Right Ventricle)</div>
+                <div class="part-btn" onclick="selectPart('lv')">ડાબું વૅન્ટ્રિકલ (Left Ventricle)</div>
+                <div class="part-btn" onclick="selectPart('aorta')">મહાધમની (Aorta)</div>
+                <div class="part-btn" onclick="selectPart('valves')">વાલ્વ (Valves)</div>
+            </div>
+        </div>
+
+        <!-- Right: Information & Details -->
+        <div class="card">
+            <div class="card-title">
+                <span id="partTitle">અંગની વિગતવાર માહિતી</span>
+                <button class="btn btn-blue" style="font-size: 0.8rem; padding: 4px 10px;" onclick="speakCurrentPart()">🔊 વાંચો</button>
+            </div>
+
+            <div class="info-panel" id="partDetails">
+                નીચે દર્શાવેલા અંગો પર અથવા હૃદયના મોડેલ પર ક્લિક કરો જેથી તેનો કાર્ય અને વાસ્તવિક સ્થાન જાણી શકાય.
+            </div>
+
+            <h3 style="margin-top: 20px; color: var(--primary-dark); font-size: 1.2rem;">🩸 રુધિર પરિભ્રમણના તબક્કા:</h3>
+            <div style="margin-top: 10px;">
+                <div class="flow-step deox">
+                    <div class="step-num">1</div>
+                    <div><b>અશુદ્ધ રુધિરનું આગમન:</b> શરીરના ભાગોમાંથી O₂ વગરનું રુધિર મહાશિરા દ્વારા <b>જમણા એટ્રિયમ</b>માં આવે છે.</div>
+                </div>
+                <div class="flow-step deox">
+                    <div class="step-num">2</div>
+                    <div><b>ફેફસાં તરફ પ્રયાણ:</b> જમણા વૅન્ટ્રિકલમાંથી રુધિર શુદ્ધ થવા માટે ફુપ્ફુસ ધમની દ્વારા ફેફસાંમાં જાય છે.</div>
+                </div>
+                <div class="flow-step ox">
+                    <div class="step-num">3</div>
+                    <div><b>શુદ્ધ રુધિરનું આગમન:</b> ફેફસાંમાંથી O₂ યુક્ત શુદ્ધ રુધિર <b>ડાબા એટ્રિયમ</b>માં પ્રવેશ કરે છે.</div>
+                </div>
+                <div class="flow-step ox">
+                    <div class="step-num">4</div>
+                    <div><b>શરીરમાં વિતરણ:</b> ડાબા વૅન્ટ્રિકલમાંથી રુધિર <b>મહાધમની (Aorta)</b> દ્વારા સમગ્ર શરીરમાં પમ્પ થાય છે.</div>
+                </div>
+            </div>
+
+            <!-- Quiz Section -->
+            <h3 style="margin-top: 20px; color: var(--primary-dark); font-size: 1.2rem;">🧠 ત્વરિત ચકાસણી (Quiz):</h3>
+            <div class="quiz-container">
+                <p style="font-weight: 600; margin-bottom: 8px;" id="quizQuestion">પ્રશ્ન: શરીરમાંથી અશુદ્ધ (O₂ વગરનું) રુધિર સૌપ્રથમ હૃદયના કયા ખંડમાં આવે છે?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">ડાબું એટ્રિયમ</div>
+                <div class="quiz-option" onclick="checkAnswer(this, true)">જમણું એટ્રિયમ</div>
+                <div class="quiz-option" onclick="checkAnswer(this, false)">ડાબું વૅન્ટ્રિકલ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let bpm = 72;
+        let beatPhase = 0;
+        let showFlow = true;
+        let particles = [];
+        let selectedPartKey = 'default';
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Details database
+        const heartParts = {
+            default: {
+                title: "હૃદયની સામાન્ય રચના",
+                text: "મનુષ્યનું હૃદય 4 ખંડોનું બનેલું છે. ઉપરના બે ખંડોને એટ્રિયમ (કર્ણક) અને નીચેના બે ખંડોને વૅન્ટ્રિકલ (ક્ષેપક) કહે છે. જમણો ભાગ અશુદ્ધ રુધિર અને ડાબો ભાગ શુદ્ધ રુધિરનું વહન કરે છે."
+            },
+            ra: {
+                title: "જમણું એટ્રિયમ (Right Atrium)",
+                text: "જમણું એટ્રિયમ શરીરના તમામ ભાગોમાંથી ઓક્સિજન રહિત (અશુદ્ધ) રુધિર મેળવે છે. તે બાદ રુધિરને ત્રિદલ વાલ્વ દ્વારા જમણા વૅન્ટ્રિકલમાં મોકલે છે."
+            },
+            la: {
+                title: "ડાબું એટ્રિયમ (Left Atrium)",
+                text: "ડાબું એટ્રિયમ ફેફસાંમાંથી ઓક્સિજનયુક્ત (શુદ્ધ) રુધિર મેળવે છે અને તેને દ્વિદલ (મિત્રલ) વાલ્વ દ્વારા ડાબા વૅન્ટ્રિકલમાં મોકલે છે."
+            },
+            rv: {
+                title: "જમણું વૅન્ટ્રિકલ (Right Ventricle)",
+                text: "જમણું વૅન્ટ્રિકલ અશુદ્ધ રુધિરને ઓક્સિજન મેળવવા માટે ફુપ્ફુસ ધમની મારફતે ફેફસાં તરફ પમ્પ કરે છે."
+            },
+            lv: {
+                title: "ડાબું વૅન્ટ્રિકલ (Left Ventricle)",
+                text: "ડાબું વૅન્ટ્રિકલ હૃદયનો સૌથી મજબૂત અને જાડો સ્નાયુમય ખંડ છે. તે ઓક્સિજનયુક્ત રુધિરને ઊંચા દબાણે મહાધમની દ્વારા સમગ્ર શરીરમાં પહોંચાડે છે."
+            },
+            aorta: {
+                title: "મહાધમની (Aorta)",
+                text: "મહાધમની એ શરીરની સૌથી મોટી ધમની છે જે ડાબા વૅન્ટ્રિકલમાંથી નીકળે છે અને સમગ્ર શરીરના વિવિધ અંગો સુધી શુદ્ધ રુધિર પહોંચાડે છે."
+            },
+            valves: {
+                title: "હૃદયના વાલ્વ (Heart Valves)",
+                text: "હૃદયમાં આવેલા વાલ્વ રુધિરને માત્ર એક જ દિશામાં વહેવા દે છે અને તેને પાછું વળતું (Backflow) અટકાવે છે."
+            }
+        };
+
+        // Initialize Blood Particles
+        for(let i = 0; i < 40; i++) {
+            particles.push({
+                type: i < 20 ? 'deox' : 'ox',
+                x: Math.random(),
+                y: Math.random(),
+                speed: 0.005 + Math.random() * 0.005,
+                progress: Math.random()
+            });
+        }
+
+        function drawRealisticHeart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const scale = Math.min(canvas.width, canvas.height) / 450;
+
+            // Heart Beat Scaling effect
+            const scalePulse = 1 + Math.sin(beatPhase) * 0.03;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale * scalePulse, scale * scalePulse);
+
+            // --- 1. AORTA & SUPERIOR VENA CAVA (BACKGROUND TUBES) ---
+            // Aorta Arch (Red Top)
+            ctx.beginPath();
+            ctx.arc(0, -90, 50, Math.PI * 0.8, Math.PI * 2.1);
+            ctx.lineWidth = 34;
+            ctx.strokeStyle = '#d32f2f';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Aorta Branches
+            const branchX = [-25, 0, 25];
+            branchX.forEach(bx => {
+                ctx.beginPath();
+                ctx.moveTo(bx, -130);
+                ctx.lineTo(bx - 5, -165);
+                ctx.lineWidth = 12;
+                ctx.strokeStyle = '#d32f2f';
+                ctx.stroke();
+            });
+
+            // Vena Cava (Blue Top-Left)
+            ctx.beginPath();
+            ctx.moveTo(-75, -160);
+            ctx.lineTo(-75, -40);
+            ctx.lineWidth = 32;
+            ctx.strokeStyle = '#1976d2';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Pulmonary Artery (Blue Cross)
+            ctx.beginPath();
+            ctx.moveTo(30, -50);
+            ctx.bezierCurveTo(0, -80, -60, -70, -80, -50);
+            ctx.lineWidth = 26;
+            ctx.strokeStyle = '#1e88e5';
+            ctx.stroke();
+
+            // --- 2. MAIN HEART MUSCLE OUTLINE (Cross Section Outer Wall) ---
+            ctx.beginPath();
+            ctx.moveTo(0, 160); // Apex
+            ctx.bezierCurveTo(-150, 100, -160, -40, -70, -70);
+            ctx.bezierCurveTo(-30, -80, 0, -50, 0, -50);
+            ctx.bezierCurveTo(0, -50, 30, -80, 70, -70);
+            ctx.bezierCurveTo(160, -40, 150, 100, 0, 160);
+            ctx.fillStyle = '#b71c1c'; // Thick Muscle Wall Outer Color
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#5f0909';
+            ctx.stroke();
+
+            // --- 3. INNER CHAMBERS (HOLLOW CUTOUTS) ---
+            
+            // Right Atrium (Blue Top Left)
+            ctx.beginPath();
+            ctx.ellipse(-65, -35, 35, 30, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#0d47a1';
+            ctx.fill();
+
+            // Right Ventricle (Blue Bottom Left)
+            ctx.beginPath();
+            ctx.moveTo(-15, 0);
+            ctx.bezierCurveTo(-65, 10, -95, 40, -45, 105);
+            ctx.bezierCurveTo(-20, 115, -10, 80, -15, 0);
+            ctx.fillStyle = '#0d47a1';
+            ctx.fill();
+
+            // Left Atrium (Red Top Right)
+            ctx.beginPath();
+            ctx.ellipse(65, -30, 32, 28, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#b71c1c';
+            ctx.fill();
+
+            // Left Ventricle (Red Bottom Right - Thick Muscle Wall)
+            ctx.beginPath();
+            ctx.moveTo(15, 0);
+            ctx.bezierCurveTo(65, 10, 85, 50, 10, 125);
+            ctx.bezierCurveTo(5, 90, 5, 50, 15, 0);
+            ctx.fillStyle = '#b71c1c';
+            ctx.fill();
+
+            // --- 4. MUSCLE WALL TEXTURE & SEPTUM (Divider) ---
+            // Central Septum
+            ctx.beginPath();
+            ctx.moveTo(0, -50);
+            ctx.lineTo(-5, 140);
+            ctx.lineWidth = 22;
+            ctx.strokeStyle = '#d32f2f';
+            ctx.stroke();
+
+            // Muscle Interior Linings
+            ctx.beginPath();
+            ctx.moveTo(-5, 140);
+            ctx.lineTo(0, 155);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#8e0000';
+            ctx.stroke();
+
+            // --- 5. VALVES (White/Cream Strands) ---
+            // Tricuspid Valve
+            ctx.beginPath();
+            ctx.moveTo(-55, -10);
+            ctx.lineTo(-40, 15);
+            ctx.moveTo(-25, -10);
+            ctx.lineTo(-30, 15);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#fff8e1';
+            ctx.stroke();
+
+            // Bicuspid (Mitral) Valve
+            ctx.beginPath();
+            ctx.moveTo(55, -5);
+            ctx.lineTo(40, 20);
+            ctx.moveTo(25, -5);
+            ctx.lineTo(30, 20);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#fff8e1';
+            ctx.stroke();
+
+            // --- 6. LABELS & POINTER LINES (Matching User Image Style) ---
+            drawPointerLine(ctx, -65, -35, -140, -90, "જમણું એટ્રિયમ", selectedPartKey === 'ra');
+            drawPointerLine(ctx, 65, -30, 140, -90, "ડાબું એટ્રિયમ", selectedPartKey === 'la');
+            drawPointerLine(ctx, -55, 60, -140, 110, "જમણું વૅન્ટ્રિકલ", selectedPartKey === 'rv');
+            drawPointerLine(ctx, 45, 60, 140, 110, "ડાબું વૅન્ટ્રિકલ", selectedPartKey === 'lv');
+
+            // --- 7. ANIMATED BLOOD PARTICLES ---
+            if (showFlow) {
+                particles.forEach(p => {
+                    p.progress += p.speed * (bpm / 60);
+                    if (p.progress > 1) p.progress = 0;
+
+                    let px = 0, py = 0;
+                    if (p.type === 'deox') {
+                        // Deox Flow: Vena Cava -> RA -> RV -> Pulmonary Artery
+                        if (p.progress < 0.3) {
+                            px = -75;
+                            py = -140 + p.progress * 350;
+                        } else if (p.progress < 0.6) {
+                            px = -65 + (p.progress - 0.3) * 60;
+                            py = -35 + (p.progress - 0.3) * 200;
+                        } else {
+                            px = -45 + (p.progress - 0.6) * -80;
+                            py = 105 - (p.progress - 0.6) * 350;
+                        }
+                        ctx.fillStyle = '#90caf9';
+                    } else {
+                        // Ox Flow: LA -> LV -> Aorta
+                        if (p.progress < 0.4) {
+                            px = 65 - (p.progress) * 50;
+                            py = -30 + (p.progress) * 200;
+                        } else {
+                            px = 45 - (p.progress - 0.4) * 100;
+                            py = 60 - (p.progress - 0.4) * 300;
+                        }
+                        ctx.fillStyle = '#ff8a80';
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            ctx.restore();
+
+            // Update beat phase
+            beatPhase += (bpm / 60) * 0.1;
+            requestAnimationFrame(drawRealisticHeart);
+        }
+
+        function drawPointerLine(ctx, startX, startY, endX, endY, text, isSelected) {
+            ctx.save();
+            
+            // Pointer Line
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.lineWidth = isSelected ? 3 : 2;
+            ctx.strokeStyle = isSelected ? '#ff9800' : '#333333';
+            ctx.stroke();
+
+            // End dot
+            ctx.beginPath();
+            ctx.arc(startX, startY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = isSelected ? '#ff9800' : '#333333';
+            ctx.fill();
+
+            // Label Text Box
+            ctx.font = isSelected ? 'bold 16px "Hind Vadodara"' : '15px "Hind Vadodara"';
+            ctx.fillStyle = isSelected ? '#c62828' : '#2c3e50';
+            ctx.textAlign = endX < 0 ? 'right' : 'left';
+            ctx.fillText(text, endX + (endX < 0 ? -8 : 8), endY + 5);
+
+            ctx.restore();
+        }
+
+        function updateBPM(val) {
+            bpm = val;
+            document.getElementById('bpmVal').innerText = val;
+        }
+
+        function toggleFlow() {
+            showFlow = !showFlow;
+            document.getElementById('flowToggleBtn').innerText = showFlow ? "રુધિર પ્રવાહ છુપાવો" : "રુધિર પ્રવાહ દર્શાવો";
+        }
+
+        function selectPart(key) {
+            selectedPartKey = key;
+            const info = heartParts[key] || heartParts.default;
+            document.getElementById('partTitle').innerText = info.title;
+            document.getElementById('partDetails').innerText = info.text;
+
+            // Highlight button
+            document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            speakText(info.title + ". " + info.text);
+        }
+
+        function speakCurrentPart() {
+            const info = heartParts[selectedPartKey] || heartParts.default;
+            speakText(info.title + ". " + info.text);
+        }
+
+        // Voice Speech Functionality
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop active speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'gu-IN'; // Gujarati
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function checkAnswer(element, isCorrect) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('correct', 'wrong'));
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                speakText("સાચો જવાબ! જમણું એટ્રિયમ શરીરમાંથી અશુદ્ધ રુધિર મેળવે છે.");
+            } else {
+                element.classList.add('wrong');
+                speakText("ખોટો જવાબ, ફરી પ્રયત્ન કરો.");
+            }
+        }
+
+        // Start Animation Loop
+        drawRealisticHeart();
+    </script>
+</body>
+</html>

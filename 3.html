@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>અમીબા - ઇન્ટરેક્ટિવ સજીવ વિજ્ઞાન (Amoeba Explorer)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Anek Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Anek Gujarati', 'Inter', sans-serif;
+    }
+
+    /* Amoeba Organic Morphing Shape */
+    @keyframes amoebaMorph {
+      0%, 100% {
+        border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+        transform: rotate(0deg) scale(1);
+      }
+      25% {
+        border-radius: 40% 60% 70% 30% / 40% 40% 60% 60%;
+        transform: rotate(3deg) scale(1.02);
+      }
+      50% {
+        border-radius: 70% 30% 50% 50% / 30% 60% 40% 70%;
+        transform: rotate(-2deg) scale(0.98);
+      }
+      75% {
+        border-radius: 50% 50% 30% 70% / 60% 30% 70% 40%;
+        transform: rotate(2deg) scale(1.01);
+      }
+    }
+
+    @keyframes pseudopodPulse1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-12px, -8px) scale(1.12); }
+    }
+    @keyframes pseudopodPulse2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(14px, 6px) scale(1.15); }
+    }
+    @keyframes pseudopodPulse3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-8px, 12px) scale(1.1); }
+    }
+
+    .amoeba-organ {
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .amoeba-organ:hover {
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.9));
+      opacity: 0.95;
+    }
+    .amoeba-organ.active-part {
+      filter: drop-shadow(0 0 16px #facc15) brightness(1.3) !important;
+      stroke: #facc15 !important;
+      stroke-width: 3.5px !important;
+    }
+
+    .pseudopod-anim-1 { animation: pseudopodPulse1 5s ease-in-out infinite; transform-origin: 120px 180px; }
+    .pseudopod-anim-2 { animation: pseudopodPulse2 6s ease-in-out infinite 0.7s; transform-origin: 320px 220px; }
+    .pseudopod-anim-3 { animation: pseudopodPulse3 5.5s ease-in-out infinite 1.4s; transform-origin: 180px 380px; }
+
+    /* Contractile vacuole pump animation */
+    @keyframes vacuolePump {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      40% { transform: scale(1.22); opacity: 1; }
+      48% { transform: scale(0.65); opacity: 0.5; }
+    }
+    .vacuole-pulse {
+      transform-origin: 290px 170px;
+      animation: vacuolePump 4.5s ease-in-out infinite;
+    }
+
+    /* Streaming protoplasm dots */
+    @keyframes flowDots {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 80; }
+    }
+    .flow-line {
+      stroke-dasharray: 6, 8;
+      animation: flowDots 7s linear infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+  <header class="bg-gradient-to-r from-sky-900 via-teal-900 to-indigo-950 border-b border-cyan-500/30 sticky top-0 z-50 shadow-2xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 ring-2 ring-cyan-300/40">
+          <i class="fa-solid fa-viruses text-2xl text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-wide flex items-center gap-2">
+            અમીબા 
+            <span class="text-xs md:text-sm font-semibold text-cyan-300 bg-cyan-950/70 px-2.5 py-0.5 rounded-full border border-cyan-500/40">Amoeba proteus</span>
+          </h1>
+          <p class="text-xs text-cyan-200/90 font-medium">એકકોષી પ્રજીવ (Protozoa) - સચિત્ર ડિજિટલ માર્ગદર્શિકા</p>
+        </div>
+      </div>
+
+      <!-- Audio & Voice Control Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="toggleAudioBtn" onclick="toggleAudio()" class="px-3.5 py-2 bg-cyan-800/60 hover:bg-cyan-700 border border-cyan-400/40 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition duration-200">
+          <i id="audioIcon" class="fa-solid fa-volume-high text-yellow-300"></i>
+          <span id="audioText">અવાજ: ચાલુ</span>
+        </button>
+
+        <button onclick="speakIntroduction()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/30 transition duration-200">
+          <i class="fa-solid fa-play"></i>
+          <span>પરિચય સાંભળો</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clear Gujarati Voice Speed Control Bar -->
+  <section class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5 text-xs text-cyan-300">
+        <i class="fa-solid fa-waveform-lines text-cyan-400"></i>
+        <span>ગુજરાતી વાચન નિયંત્રણ:</span>
+        <span id="activeVoiceLabel" class="text-slate-300 font-semibold bg-slate-950 px-2.5 py-0.5 rounded border border-slate-700">વાણી તૈયાર છે</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400">અવાજની ઝડપ:</span>
+        <button onclick="setVoiceSpeed(0.78, this)" class="speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">ધીમું</button>
+        <button onclick="setVoiceSpeed(0.86, this)" class="speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow transition">સામાન્ય</button>
+        <button onclick="setVoiceSpeed(1.0, this)" class="speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">ઝડપી</button>
+        <button onclick="replayCurrentVoice()" class="ml-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-black flex items-center gap-1 transition">
+          <i class="fa-solid fa-arrow-rotate-left"></i> ફરી બોલો
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="max-w-7xl mx-auto px-4 pt-3 w-full">
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <button onclick="switchTab('anatomy')" id="tabBtn-anatomy" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30">
+        <i class="fa-solid fa-shapes"></i> અમીબાની અંતસ્થ રચના
+      </button>
+      <button onclick="switchTab('feeding')" id="tabBtn-feeding" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-utensils"></i> ખોરાક ગ્રહણ સિમ્યુલેશન
+      </button>
+      <button onclick="switchTab('fission')" id="tabBtn-fission" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-clone"></i> દ્વિભાજન (પ્રજનન)
+      </button>
+      <button onclick="switchTab('quiz')" id="tabBtn-quiz" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <i class="fa-solid fa-circle-question"></i> જ્ઞાન કસોટી (Quiz)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Body -->
+  <main class="max-w-7xl mx-auto px-4 py-4 flex-1 w-full space-y-6">
+
+    <div id="view-anatomy" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Interactive SVG Illustration Column -->
+      <div class="lg:col-span-7 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-4 md:p-6 shadow-2xl relative overflow-hidden flex flex-col items-center">
+        
+        <!-- Top Toolbar on Diagram -->
+        <div class="w-full flex items-center justify-between pb-3 border-b border-slate-800 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">સંપૂર્ણ ઇન્ટરેક્ટિવ રેખાચિત્ર</span>
+          </div>
+          <button onclick="resetAnatomySelection()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">
+            <i class="fa-solid fa-rotate-left mr-1"></i> રીસેટ કરો
+          </button>
+        </div>
+
+        <!-- Amoeba Interactive SVG -->
+        <div class="relative w-full max-w-[480px] aspect-[1/1] flex items-center justify-center">
+          
+          <svg viewBox="0 0 500 500" class="w-full h-full select-none" id="amoebaSvg">
+            <defs>
+              <!-- Outer Plasma Membrane Gradient -->
+              <linearGradient id="membraneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#06b6d4" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+
+              <!-- Ectoplasm (Clear outer zone) -->
+              <radialGradient id="ectoGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="65%" stop-color="#0284c7" stop-opacity="0.25" />
+                <stop offset="95%" stop-color="#38bdf8" stop-opacity="0.45" />
+              </radialGradient>
+
+              <!-- Endoplasm (Granular inner zone) -->
+              <radialGradient id="endoGrad" cx="48%" cy="48%" r="48%">
+                <stop offset="0%" stop-color="#0e7490" stop-opacity="0.7" />
+                <stop offset="60%" stop-color="#0f766e" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#155e75" stop-opacity="0.4" />
+              </radialGradient>
+
+              <!-- Nucleus Gradient -->
+              <radialGradient id="nucleusGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#c084fc" />
+                <stop offset="60%" stop-color="#7e22ce" />
+                <stop offset="100%" stop-color="#3b0764" />
+              </radialGradient>
+
+              <!-- Contractile Vacuole Gradient -->
+              <radialGradient id="vacuoleGrad" cx="40%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="50%" stop-color="#67e8f9" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </radialGradient>
+
+              <!-- Food Vacuole Gradient -->
+              <radialGradient id="foodGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="50%" stop-color="#eab308" />
+                <stop offset="100%" stop-color="#854d0e" />
+              </radialGradient>
+            </defs>
+
+            <!-- 1. ECTOPLASM / બાહ્યરસ (Zone right under plasma membrane) -->
+            <path id="part-ectoplasm" class="amoeba-organ" onclick="selectOrgan('ectoplasm')"
+                  d="M 120 180 C 80 140, 90 90, 150 90 C 210 90, 240 120, 290 110 C 350 100, 420 130, 430 190 C 440 260, 390 300, 410 370 C 420 420, 360 450, 310 440 C 260 430, 230 470, 170 460 C 110 450, 90 400, 100 340 C 110 290, 60 250, 80 200 Z"
+                  fill="url(#ectoGrad)" stroke="none"/>
+
+            <!-- 2. PLASMA MEMBRANE / રસસ્તર (Cell Boundary) -->
+            <path id="part-membrane" class="amoeba-organ" onclick="selectOrgan('membrane')"
+                  d="M 120 180 C 80 140, 90 90, 150 90 C 210 90, 240 120, 290 110 C 350 100, 420 130, 430 190 C 440 260, 390 300, 410 370 C 420 420, 360 450, 310 440 C 260 430, 230 470, 170 460 C 110 450, 90 400, 100 340 C 110 290, 60 250, 80 200 Z"
+                  fill="none" stroke="url(#membraneGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- 3. PSEUDOPODIA / ખોટા પગ (Waving Protrusions) -->
+            <g id="part-pseudopodia" class="amoeba-organ" onclick="selectOrgan('pseudopodia')">
+              <!-- Anterior blunt lobe -->
+              <path class="pseudopod-anim-1" d="M 80 200 C 50 170, 60 110, 120 130 C 140 140, 110 190, 80 200 Z" fill="#38bdf8" opacity="0.35"/>
+              <!-- Lateral feeding lobe -->
+              <path class="pseudopod-anim-2" d="M 410 200 C 470 230, 480 300, 420 330 C 390 330, 380 270, 410 200 Z" fill="#38bdf8" opacity="0.35"/>
+              <!-- Posterior crawling lobe -->
+              <path class="pseudopod-anim-3" d="M 170 460 C 140 500, 210 510, 240 465 C 220 440, 190 440, 170 460 Z" fill="#38bdf8" opacity="0.35"/>
+            </g>
+
+            <!-- 4. ENDOPLASM / અંતઃરસ (Central Granular Protoplasm) -->
+            <path id="part-endoplasm" class="amoeba-organ" onclick="selectOrgan('endoplasm')"
+                  d="M 150 200 C 130 160, 170 130, 240 140 C 300 150, 360 170, 370 220 C 380 270, 340 310, 350 370 C 330 400, 280 400, 240 390 C 190 380, 160 410, 130 370 C 120 320, 160 280, 140 240 Z"
+                  fill="url(#endoGrad)"/>
+
+            <!-- Granules / Protoplasmic Flow Stream -->
+            <g class="pointer-events-none opacity-60">
+              <path d="M 170 230 Q 250 210 330 260 Q 280 340 200 320 Z" fill="none" stroke="#67e8f9" stroke-width="2" class="flow-line"/>
+              <!-- Scatter Granules -->
+              <circle cx="180" cy="220" r="3" fill="#bae6fd"/>
+              <circle cx="210" cy="190" r="2.5" fill="#fde047"/>
+              <circle cx="320" cy="240" r="3.5" fill="#a7f3d0"/>
+              <circle cx="260" cy="320" r="2" fill="#bae6fd"/>
+              <circle cx="190" cy="350" r="3" fill="#fde047"/>
+              <circle cx="340" cy="310" r="2.5" fill="#bae6fd"/>
+              <circle cx="230" cy="270" r="2" fill="#c4b5fd"/>
+            </g>
+
+            <!-- 5. NUCLEUS / કોષકેન્દ્ર (Biconcave disc with Chromatin) -->
+            <g id="part-nucleus" class="amoeba-organ" onclick="selectOrgan('nucleus')">
+              <ellipse cx="230" cy="250" rx="34" ry="28" fill="url(#nucleusGrad)" stroke="#c084fc" stroke-width="2.5"/>
+              <!-- Chromatin Granules -->
+              <circle cx="225" cy="245" r="5" fill="#f3e8ff"/>
+              <circle cx="240" cy="255" r="4" fill="#e9d5ff"/>
+              <circle cx="218" cy="256" r="3.5" fill="#e9d5ff"/>
+              <circle cx="238" cy="240" r="3" fill="#e9d5ff"/>
+              <text x="230" y="288" text-anchor="middle" font-size="11" font-weight="bold" fill="#e9d5ff">કોષકેન્દ્ર</text>
+            </g>
+
+            <!-- 6. CONTRACTILE VACUOLE / સંકોચનશીલ રસધાની (Pumping Water) -->
+            <g id="part-vacuole" class="amoeba-organ vacuole-pulse" onclick="selectOrgan('vacuole')">
+              <!-- Radial accessory canals -->
+              <circle cx="290" cy="170" r="26" fill="url(#vacuoleGrad)" stroke="#38bdf8" stroke-width="3"/>
+              <circle cx="282" cy="162" r="7" fill="#ffffff" opacity="0.8"/>
+              <text x="290" y="174" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">CV</text>
+            </g>
+
+            <!-- 7. FOOD VACUOLE / અન્નધાની (Containing ingested food particles) -->
+            <g id="part-foodvacuole" class="amoeba-organ" onclick="selectOrgan('foodvacuole')">
+              <!-- Food Vacuole 1 (Active) -->
+              <circle cx="310" cy="330" r="20" fill="url(#foodGrad)" stroke="#ca8a04" stroke-width="2.5"/>
+              <!-- Ingested diatom / alga -->
+              <rect x="303" y="323" width="14" height="14" rx="3" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+              <circle cx="304" cy="324" r="2" fill="#fef08a"/>
+
+              <!-- Food Vacuole 2 (Smaller) -->
+              <circle cx="160" cy="300" r="14" fill="url(#foodGrad)" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="160" cy="300" r="5" fill="#b91c1c"/>
+            </g>
+
+            <!-- Anatomical Labels Pointers -->
+            <g class="pointer-events-none text-xs">
+              <!-- Pseudopodia tag -->
+              <line x1="75" y1="120" x2="30" y2="70" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="15" y="60" fill="#38bdf8" font-size="12" font-weight="700">ખોટા પગ (Pseudopodium)</text>
+
+              <!-- Contractile Vacuole tag -->
+              <line x1="312" y1="155" x2="370" y2="90" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="375" y="88" fill="#67e8f9" font-size="12" font-weight="700">સંકોચનશીલ રસધાની</text>
+
+              <!-- Food Vacuole tag -->
+              <line x1="328" y1="340" x2="390" y2="380" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="395" y="385" fill="#facc15" font-size="12" font-weight="700">અન્નધાની (Food Vacuole)</text>
+
+              <!-- Plasma membrane tag -->
+              <line x1="100" y1="410" x2="40" y2="440" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="15" y="455" fill="#7dd3fc" font-size="12" font-weight="700">રસસ્તર (Plasma Membrane)</text>
+            </g>
+          </svg>
+
+        </div>
+
+        <p class="text-xs text-slate-400 mt-2 text-center">
+          <i class="fa-solid fa-hand-pointer text-cyan-400 animate-bounce"></i> ચિત્રના કોઈપણ અંગ પર ક્લિક કરો અથવા નીચે આપેલા બટનો દબાવો
+        </p>
+
+        <!-- Quick selection pills -->
+        <div class="flex flex-wrap gap-2 justify-center mt-4 pt-3 border-t border-slate-800">
+          <button onclick="selectOrgan('pseudopodia')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-950 hover:bg-sky-900 border border-sky-600/40 text-sky-300">ખોટા પગ (Pseudopodia)</button>
+          <button onclick="selectOrgan('nucleus')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-950 hover:bg-purple-900 border border-purple-600/40 text-purple-300">કોષકેન્દ્ર (Nucleus)</button>
+          <button onclick="selectOrgan('foodvacuole')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-950 hover:bg-amber-900 border border-amber-600/40 text-amber-300">અન્નધાની (Food Vacuole)</button>
+          <button onclick="selectOrgan('vacuole')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-950 hover:bg-cyan-900 border border-cyan-600/40 text-cyan-300">સંકોચનશીલ રસધાની</button>
+          <button onclick="selectOrgan('membrane')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-950 hover:bg-blue-900 border border-blue-600/40 text-blue-300">રસસ્તર (Membrane)</button>
+          <button onclick="selectOrgan('ectoplasm')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-950 hover:bg-teal-900 border border-teal-600/40 text-teal-300">બાહ્યરસ (Ectoplasm)</button>
+          <button onclick="selectOrgan('endoplasm')" class="btn-part px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-300">અંતઃરસ (Endoplasm)</button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        
+        <!-- Active Part Info Card -->
+        <div id="detailCard" class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-cyan-500/50 rounded-3xl p-6 shadow-2xl transition-all duration-300">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span id="organCategory" class="text-xs uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-500/40">ચલન અને ખોરાક અંગ</span>
+              <h2 id="organTitleGu" class="text-2xl md:text-3xl font-black text-white mt-2">ખોટા પગ (Pseudopodia)</h2>
+              <h3 id="organTitleEn" class="text-sm font-semibold text-slate-400">Blunt Lobopodia</h3>
+            </div>
+            <button id="speakDetailBtn" onclick="speakCurrentPart()" class="w-12 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-cyan-500/40 transition hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+
+          <div class="mt-5 space-y-4 text-slate-200">
+            <div>
+              <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wide">મુખ્ય કાર્ય અને રચના (Function):</h4>
+              <p id="organDescGu" class="mt-1 text-base leading-relaxed text-slate-100 font-medium">
+                અમીબા પોતાના કોષરસના પ્રવાહને આગળ ધકેલીને કામચલાઉ આંગળી જેવા પ્રવર્ધો બનાવે છે, જેને ખોટા પગ કહે છે. તે આગળ ખસવામાં અને શિકારને ઘેરીને પકડવામાં મદદ કરે છે.
+              </p>
+            </div>
+
+            <div class="p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800">
+              <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-regular fa-lightbulb"></i> મહત્વની વૈજ્ઞાનિક નોંધ:
+              </h4>
+              <p id="organKeyFact" class="mt-1 text-xs md:text-sm text-slate-300">
+                અમીબાનો કોઈ ચોક્કસ નિશ્ચિત આકાર હોતો નથી. તે સતત નવા ખોટા પગ બનાવીને દિશા બદલતું રહે છે (અમીબાગતિ - Amoeboid Movement).
+              </p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800">
+              <span>પ્રકાર: <strong id="organType" class="text-slate-200">લોબોપોડિયા (Lobopodia)</strong></span>
+              <span>સ્થિતિ: <strong id="organState" class="text-slate-200">કામચલાઉ (અસ્થાયી)</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra Fact Box -->
+        <div class="bg-gradient-to-r from-teal-950/60 to-slate-900 border border-teal-700/40 rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-droplet text-xl"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-teal-200">સોલ-જેલ સિદ્ધાંત (Sol-Gel Theory)</h4>
+            <p class="text-xs text-teal-300/80">હાયમન દ્વારા અપાયેલ સોલ-જેલ વાદ મુજબ, પ્લાઝ્માસોલનું પ્લાઝ્માજેલમાં રૂપાંતર થવાથી અમીબામાં ખોટા પગ બને છે.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="view-feeding" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-cookie-bite text-amber-400"></i> અમીબામાં પોષણ અને ખોરાક ગ્રહણ (Phagocytosis Simulation)
+            </h2>
+            <p class="text-xs text-slate-300">
+              તળાવમાં ખોરાક (બેક્ટેરિયા / ડાયટોમ) મૂકો અથવા 'ખોરાક આપો' બટન દબાવો. અમીબા ખોટા પગ વડે ફૂડ-કપ બનાવીને ખોરાકને અન્નધાનીમાં પકડી લેશે!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="feedAmoeba()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 text-xs font-black rounded-xl shadow-lg flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-plus"></i> ખોરાક આપો
+            </button>
+            <button onclick="speakFeedingExplanation()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high text-yellow-300"></i> સમજૂતી સાંભળો
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Arena -->
+        <div id="feedingArena" class="relative w-full h-[440px] bg-gradient-to-b from-sky-950 via-slate-950 to-teal-950 rounded-2xl border-2 border-cyan-500/40 overflow-hidden cursor-pointer select-none">
+          
+          <!-- Microbial pond texture -->
+          <div class="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px]"></div>
+
+          <!-- Hungry Amoeba Cell in Arena -->
+          <div id="simAmoeba" class="absolute w-44 h-44 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ease-out z-10" style="left: 45%; top: 50%;">
+            
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_0_18px_rgba(6,182,212,0.6)]">
+              <!-- Outer membrane -->
+              <path id="simAmoebaBody" d="M 50 80 C 30 50, 70 30, 110 40 C 150 45, 175 70, 170 110 C 165 150, 130 175, 90 170 C 50 165, 30 130, 45 100 Z"
+                    fill="#0e7490" stroke="#38bdf8" stroke-width="4"/>
+              
+              <!-- Nucleus -->
+              <circle cx="105" cy="105" r="16" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
+              <!-- Contractile vacuole -->
+              <circle cx="75" cy="75" r="10" fill="#67e8f9" opacity="0.9"/>
+              <!-- Dynamic Food Cup (Pseudopod extensions) -->
+              <path id="simFoodCup" d="M 160 80 Q 185 70 190 90 Q 175 110 160 110 Z" fill="#0284c7" opacity="0"/>
+            </svg>
+
+            <div id="amoebaStatusBadge" class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-slate-900/90 border border-cyan-500/50 px-2 py-0.5 rounded-full text-cyan-300 whitespace-nowrap shadow">
+              ખોરાકની શોધમાં...
+            </div>
+          </div>
+
+          <!-- Dynamic Food Particle -->
+          <div id="foodParticle" class="absolute w-7 h-7 -translate-x-1/2 -translate-y-1/2 hidden z-20" style="left: 75%; top: 40%;">
+            <div class="relative w-full h-full bg-emerald-400 rounded-full border-2 border-emerald-100 shadow-[0_0_12px_#34d399] flex items-center justify-center animate-spin">
+              <i class="fa-solid fa-asterisk text-xs text-slate-950"></i>
+            </div>
+            <span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-emerald-300 bg-slate-900/80 px-1.5 rounded whitespace-nowrap">ખોરાક કણ</span>
+          </div>
+
+          <!-- Steps overlay indicator -->
+          <div class="absolute top-3 left-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-xs max-w-xs space-y-1.5 pointer-events-none">
+            <div class="font-bold text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check"></i> ખોરાક ગ્રહણના તબક્કા:
+            </div>
+            <p id="feedingStepText" class="text-slate-200">૧. તળાવમાં ક્યાંય પણ ક્લિક કરી ખોરાક મૂકો.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div id="view-fission" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-arrows-split-up-and-left text-cyan-400"></i> અમીબામાં દ્વિભાજન (Binary Fission)
+            </h2>
+            <p class="text-xs text-slate-300">અનુકૂળ પરિસ્થિતિમાં અમીબા અલિંગી રીતે એકમાંથી બે બાળ-અમીબામાં વિભાજિત થાય છે.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="playFissionStep()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl text-xs md:text-sm flex items-center gap-1.5 shadow-lg">
+              <i id="fissionPlayIcon" class="fa-solid fa-forward-step"></i> <span id="fissionBtnText">આગળનો તબક્કો</span>
+            </button>
+            <button onclick="resetFission()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-xl">
+              <i class="fa-solid fa-rotate-left mr-1"></i> ફરીથી જુઓ
+            </button>
+          </div>
+        </div>
+
+        <!-- Fission Visual Stages Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 py-2">
+          
+          <!-- Step 1 -->
+          <div id="fissStep-1" class="fiss-card p-4 rounded-2xl bg-cyan-950/50 border-2 border-cyan-400 text-center transition-all">
+            <div class="h-32 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-24 h-24">
+                <path d="M 25 35 C 10 20, 40 10, 70 20 C 90 30, 95 65, 80 85 C 60 95, 30 85, 20 70 Z" fill="#0e7490" stroke="#38bdf8" stroke-width="2.5"/>
+                <circle cx="50" cy="50" r="12" fill="#c084fc"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-cyan-300 uppercase">તબક્કો ૧</span>
+            <h4 class="font-bold text-sm text-white mt-1">પુખ્ત અમીબા</h4>
+            <p class="text-[11px] text-slate-300 mt-1">ખોટા પગ સંકોચીને ગોળ બને છે.</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="fissStep-2" class="fiss-card p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center opacity-50 transition-all">
+            <div class="h-32 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-24 h-24">
+                <ellipse cx="50" cy="50" rx="38" ry="28" fill="#0e7490" stroke="#38bdf8" stroke-width="2.5"/>
+                <!-- Elongated Nucleus (Karyokinesis) -->
+                <ellipse cx="50" cy="50" rx="22" ry="9" fill="#c084fc"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-slate-400 uppercase">તબક્કો ૨</span>
+            <h4 class="font-bold text-sm text-white mt-1">કોષકેન્દ્ર વિભાજન</h4>
+            <p class="text-[11px] text-slate-300 mt-1">કોષકેન્દ્ર લંબાય છે અને ડમ્બેલ જેવું બને છે.</p>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="fissStep-3" class="fiss-card p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center opacity-50 transition-all">
+            <div class="h-32 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-28 h-24">
+                <!-- Constricting Cytoplasm -->
+                <path d="M 20 30 C 35 45, 45 48, 50 48 C 55 48, 65 45, 80 30 C 95 50, 95 70, 80 80 C 65 70, 55 60, 50 60 C 45 60, 35 70, 20 80 C 5 65, 5 45, 20 30 Z" fill="#0e7490" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="30" cy="55" r="8" fill="#c084fc"/>
+                <circle cx="70" cy="55" r="8" fill="#c084fc"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-slate-400 uppercase">તબક્કો ૩</span>
+            <h4 class="font-bold text-sm text-white mt-1">કોષરસ વિભાજન</h4>
+            <p class="text-[11px] text-slate-300 mt-1">કોષની વચ્ચે ખાંચ (Constriction) પડે છે.</p>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="fissStep-4" class="fiss-card p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center opacity-50 transition-all">
+            <div class="h-32 flex items-center justify-center gap-2">
+              <svg viewBox="0 0 60 60" class="w-14 h-14">
+                <circle cx="30" cy="30" r="22" fill="#0e7490" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="30" cy="30" r="7" fill="#c084fc"/>
+              </svg>
+              <svg viewBox="0 0 60 60" class="w-14 h-14">
+                <circle cx="30" cy="30" r="22" fill="#0e7490" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="30" cy="30" r="7" fill="#c084fc"/>
+              </svg>
+            </div>
+            <span class="text-xs font-black text-slate-400 uppercase">તબક્કો ૪</span>
+            <h4 class="font-bold text-sm text-white mt-1">બે બાળ અમીબા</h4>
+            <p class="text-[11px] text-slate-300 mt-1">બે સ્વતંત્ર પુત્રી કોષો અસ્તિત્વમાં આવે છે.</p>
+          </div>
+
+        </div>
+
+        <!-- Descriptive banner -->
+        <div id="fissionDescBox" class="mt-4 p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 text-sm text-slate-200">
+          <strong class="text-cyan-300">તબક્કો ૧:</strong> પુખ્ત અમીબા વિભાજન માટે તૈયાર થાય છે, ખોટા પગ સંકોચીને ગોળાકાર બને છે અને ખોરાક લેવાનું બંધ કરે છે.
+        </div>
+      </div>
+    </div>
+
+    <div id="view-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl">
+        
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-cyan-400"></i> અમીબા જ્ઞાન કસોટી
+            </h2>
+            <p class="text-xs text-slate-300">તમારા જ્ઞાનની ચકાસણી કરો અને સાચા જવાબો આપો!</p>
+          </div>
+          <div class="px-4 py-2 bg-cyan-950/80 border border-cyan-500/40 rounded-2xl text-center">
+            <span class="text-xs text-slate-400">સ્કોર</span>
+            <div id="quizScoreText" class="text-xl font-black text-cyan-300">0 / 4</div>
+          </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="space-y-5">
+          <!-- Question 1 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૧</span>
+              અમીબામાં પ્રચલન અને ખોરાક પકડવા માટે કઈ રચના હોય છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. કશા (Flagella)</button>
+              <button onclick="checkAnswer(this, true, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. ખોટા પગ (Pseudopodia)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. પક્ષ્મો (Cilia)</button>
+              <button onclick="checkAnswer(this, false, 'q1')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. ચૂષક (Suckers)</button>
+            </div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૨</span>
+              અમીબામાં વધારાના પાણીનો નિકાલ અને આસૃતિ નિયમન કોણ કરે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. અન્નધાની (Food Vacuole)</button>
+              <button onclick="checkAnswer(this, true, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. સંકોચનશીલ રસધાની (Contractile Vacuole)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. કોષકેન્દ્ર (Nucleus)</button>
+              <button onclick="checkAnswer(this, false, 'q2')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. રસસ્તર (Cell Membrane)</button>
+            </div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૩</span>
+              અમીબામાં સામાન્ય રીતે કઈ અલિંગી પ્રજનન પદ્ધતિ જોવા મળે છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, true, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. દ્વિભાજન (Binary Fission)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. કલિકાસર્જન (Budding)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. અવખંડન (Fragmentation)</button>
+              <button onclick="checkAnswer(this, false, 'q3')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. પુનર્જનન</button>
+            </div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <h4 class="font-bold text-sm md:text-base text-slate-100 flex items-start gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-700 text-xs flex items-center justify-center shrink-0 mt-0.5">૪</span>
+              અમીબા કયા પ્રકારનો સજીવ છે?
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">A. બહુકોષી પ્રાણી</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">B. એકકોષી વનસ્પતિ</button>
+              <button onclick="checkAnswer(this, true, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">C. એકકોષી પ્રજીવ (Protozoan)</button>
+              <button onclick="checkAnswer(this, false, 'q4')" class="quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">D. વાયરસ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="resetQuiz()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i> ફરીથી ક્વિઝ આપો
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-950 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p>🔬 અમીબા (Amoeba proteus) - ઇન્ટરેક્ટિવ બાયોલોજી લર્નિંગ</p>
+      <p class="text-cyan-400">વિજ્ઞાન અને શિક્ષણ માટે ઉપયોગી ડિજિટલ સાધન</p>
+    </div>
+  </footer>
+
+  <script>
+    // State variables
+    let audioEnabled = true;
+    let currentPartKey = 'pseudopodia';
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    let audioContext = null;
+    let speechRate = 0.86; // Relaxed natural speaking speed
+    let availableVoices = [];
+    let lastSpokenText = "";
+
+    // Amoeba Organelle Data with natural speech strings
+    const amoebaData = {
+      pseudopodia: {
+        category: "ચલન અને ખોરાક અંગ (Locomotion)",
+        titleGu: "ખોટા પગ (Pseudopodia)",
+        titleEn: "Blunt finger-like Lobopodia",
+        descGu: "અમીબા પોતાના કોષરસના પ્રવાહને આગળ ધકેલીને કામચલાઉ આંગળી જેવા પ્રવર્ધો બનાવે છે, જેને ખોટા પગ કહે છે. તે આગળ ખસવામાં અને ખોરાકને પકડવામાં મુખ્ય ભાગ ભજવે છે.",
+        fact: "અમીબાનો કોઈ ચોક્કસ નિશ્ચિત આકાર હોતો નથી. તે સતત નવા ખોટા પગ બનાવીને પોતાનો આકાર બદલતું રહે છે.",
+        type: "લોબોપોડિયા (Lobopodia)",
+        state: "અસ્થાયી / કામચલાઉ",
+        speechText: "ખોટા પગ. અમીબા પોતાના કોષરસના પ્રવાહને આગળ ધકેલીને, કામચલાઉ ખોટા પગ બનાવે છે. તે આગળ ખસવામાં, અને ખોરાક પકડવામાં મદદ કરે છે."
+      },
+      nucleus: {
+        category: "નિયમન અંગ (Genetic Center)",
+        titleGu: "કોષકેન્દ્ર (Nucleus)",
+        titleEn: "Single granular biconcave disc",
+        descGu: "અમીબામાં એક મોટું, ગોળાકાર અથવા બહિર્ગોળ તકતી જેવું કોષકેન્દ્ર હોય છે. તે કોષની તમામ જૈવિક ક્રિયાઓ, વૃદ્ધિ અને પ્રજનનનું નિયંત્રણ કરે છે.",
+        fact: "તે સુકોષકેન્દ્રી છે. કોષકેન્દ્રની અંદર ક્રોમેટિન કણો અને પ્રોટીન આવેલા હોય છે.",
+        type: "સુકોષકેન્દ્રીય પટલયુક્ત",
+        state: "મધ્યવર્તી",
+        speechText: "કોષકેન્દ્ર. અમીબામાં એક મોટું કોષકેન્દ્ર હોય છે. તે અમીબાની તમામ શારીરિક ક્રિયાઓ, વૃદ્ધિ, અને પ્રજનનનું સંચાલન કરે છે."
+      },
+      vacuole: {
+        category: "આસૃતિ નિયમન (Osmoregulation)",
+        titleGu: "સંકોચનશીલ રસધાની (Contractile Vacuole)",
+        titleEn: "Pulsating Water Vacuole",
+        descGu: "તે એક પારદર્શક ગોળાકાર રસધાની છે. અમીબા મીઠા પાણીમાં રહે છે, જેથી શરીરમાં પ્રવેશતા વધારાના પાણીને તે એકઠું કરીને સમયાંતરે બહાર ફેંકી દે છે.",
+        fact: "આ રસધાની ફૂલાય ત્યારે તેને ડાયાસ્ટોલ અને સંકોચાઈને પાણી ફેંકે તેને સિસ્ટોલ કહે છે. તે કોષને ફાટવાથી બચાવે છે.",
+        type: "જળ નિયમન અંગીકા",
+        state: "ધબકતી (સ્પંદનશીલ)",
+        speechText: "સંકોચનશીલ રસધાની. આ રસધાની શરીરમાં ભરાતા વધારાના પાણીને બહાર ફેંકી દે છે, જેથી અમીબા આસૃતિ સંતુલન જાળવી રાખે છે."
+      },
+      foodvacuole: {
+        category: "પાચન અંગ (Digestion)",
+        titleGu: "અન્નધાની (Food Vacuole)",
+        titleEn: "Gastric Cavity with Enzymes",
+        descGu: "જ્યારે અમીબા ખોરાકના કણને ગળી જાય છે, ત્યારે તેની આસપાસ પાણી સાથેની અન્નધાની બને છે. તેમાં પાચક ઉત્સેચકો ખોરાકનું પાચન કરે છે.",
+        fact: "પાચન શરૂઆતમાં એસિડિક અને ત્યારબાદ આલ્કલાઇન માધ્યમમાં થાય છે. પાચિત પોષક તત્વો કોષરસમાં શોષાય છે.",
+        type: "પાચન રસધાની",
+        state: "અસ્થાયી",
+        speechText: "અન્નધાની. જ્યારે અમીબા ખોરાક ગળે છે, ત્યારે અન્નધાની બને છે. તેમાં પાચક ઉત્સેચકો ભળીને ખોરાકનું સંપૂર્ણ પાચન કરે છે."
+      },
+      membrane: {
+        category: "રક્ષણાત્મક પડ (Boundary)",
+        titleGu: "રસસ્તર / પ્લાઝ્માલેમા (Plasma Membrane)",
+        titleEn: "Selectively Permeable Plasmalemma",
+        descGu: "અમીબાની સૌથી બહારનું પાતળું, સ્થિતિસ્થાપક અને પસંદગીમાન પ્રવેશશીલ આવરણ છે. તે કોષરસને ઘેરી રાખે છે.",
+        fact: "તે લિપિડ અને પ્રોટીનનું બનેલું છે. ઓક્સિજન અને કાર્બન ડાયોક્સાઇડનું પ્રસરણ આ પટલ દ્વારા સીધું થાય છે.",
+        type: "જીવંત પટલ",
+        state: "અત્યંત લચીલું",
+        speechText: "રસસ્તર. તે અમીબાનું સૌથી બહારનું પાતળું અને સ્થિતિસ્થાપક આવરણ છે, જે શરીરને બાહ્ય રક્ષણ આપે છે અને શ્વસનમાં મદદ કરે છે."
+      },
+      ectoplasm: {
+        category: "બાહ્ય કોષરસ (Outer Cytoplasm)",
+        titleGu: "બાહ્યરસ (Ectoplasm / Plasmagel)",
+        titleEn: "Non-granular Clear Layer",
+        descGu: "રસસ્તરની બરાબર નીચે આવેલું સાંકડું, ઘટ્ટ, પારદર્શક અને કણિકાવિહીન કોષરસનું પડ છે, જેને પ્લાઝ્માજેલ પણ કહેવાય છે.",
+        fact: "તે શરીરને આધાર આપે છે અને ખોટા પગના નિર્માણમાં મહત્વનો ભાગ ભજવે છે.",
+        type: "જેલ અવસ્થા",
+        state: "પારદર્શક",
+        speechText: "બાહ્યરસ. તે રસસ્તરની નીચે આવેલું પારદર્શક અને કણો વગરનું ઘટ્ટ પ્રવાહી છે, જે શરીરને સ્થિતિસ્થાપકતા આપે છે."
+      },
+      endoplasm: {
+        category: "આંતરિક કોષરસ (Inner Cytoplasm)",
+        titleGu: "અંતઃરસ (Endoplasm / Plasmasol)",
+        titleEn: "Granular Fluid Matrix",
+        descGu: "બાહ્યરસની અંદર આવેલો મુખ્ય કણિકામય અને પ્રવાહી વિસ્તાર છે. તેમાં કોષકેન્દ્ર, રસધાનીઓ અને અન્ય કણો સતત વહેતા રહે છે.",
+        fact: "તે પ્રવાહી પ્લાઝ્માસોલ છે, જે ખોટા પગ તરફ આગળ વહી શકે છે.",
+        type: "સોલ અવસ્થા",
+        state: "પ્રવાહી વહનશીલ",
+        speechText: "અંતઃરસ. આ અમીબાનો અંદરનો કણિકામય કોષરસ છે, જેમાં કોષકેન્દ્ર અને રસધાનીઓ સુરક્ષિત રીતે વહેતી રહે છે."
+      }
+    };
+
+    // Synthesizer Web Audio Feedback
+    function playBeep(freq = 440, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {
+        console.log("Audio API issue");
+      }
+    }
+
+    // Natural Paced Gujarati Speech Synthesis
+    function initVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceLabel();
+        window.speechSynthesis.onvoiceschanged = () => {
+          availableVoices = window.speechSynthesis.getVoices();
+          updateVoiceLabel();
+        };
+      }
+    }
+
+    function updateVoiceLabel() {
+      const label = document.getElementById('activeVoiceLabel');
+      if (!label) return;
+      const guVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      if (guVoice) {
+        label.innerText = `ગુજરાતી અવાજ તૈયાર (${guVoice.name.split(' ')[0]})`;
+        label.className = "text-cyan-300 font-semibold bg-cyan-950 px-2.5 py-0.5 rounded border border-cyan-600/50";
+      } else if (hiVoice) {
+        label.innerText = `ભારતીય વાણી (${hiVoice.name.split(' ')[0]})`;
+        label.className = "text-sky-300 font-semibold bg-sky-950 px-2.5 py-0.5 rounded border border-sky-600/50";
+      } else {
+        label.innerText = "પ્રમાણિત વાણી તૈયાર";
+      }
+    }
+
+    function speakText(text) {
+      if (!audioEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+
+      lastSpokenText = text;
+      window.speechSynthesis.cancel();
+
+      let cleanText = text.replace(/[\(\)\[\]\/\\_]/g, ' ').replace(/\s+/g, ' ').trim();
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      const gujVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('gu') || v.lang.toLowerCase().includes('guj')));
+      const hiVoice = availableVoices.find(v => v.lang && (v.lang.toLowerCase().includes('hi') || v.lang.toLowerCase().includes('hin')));
+      const inVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().includes('en-in'));
+
+      if (gujVoice) {
+        utterance.voice = gujVoice;
+        utterance.lang = gujVoice.lang;
+      } else if (hiVoice) {
+        utterance.voice = hiVoice;
+        utterance.lang = hiVoice.lang;
+      } else if (inVoice) {
+        utterance.voice = inVoice;
+        utterance.lang = inVoice.lang;
+      } else {
+        utterance.lang = 'gu-IN';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setVoiceSpeed(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = "speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition";
+      });
+      btn.className = "speed-btn px-3 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow transition";
+      playBeep(520, 'sine', 0.08);
+      if (lastSpokenText) {
+        speakText(lastSpokenText);
+      }
+    }
+
+    function replayCurrentVoice() {
+      if (lastSpokenText) {
+        speakText(lastSpokenText);
+      } else {
+        speakCurrentPart();
+      }
+    }
+
+    // Organelle Selection Logic
+    function selectOrgan(key) {
+      const data = amoebaData[key];
+      if (!data) return;
+      currentPartKey = key;
+
+      playBeep(500, 'triangle', 0.1);
+
+      document.querySelectorAll('.amoeba-organ').forEach(el => el.classList.remove('active-part'));
+      const activeEl = document.getElementById('part-' + key);
+      if (activeEl) activeEl.classList.add('active-part');
+
+      document.getElementById('organCategory').innerText = data.category;
+      document.getElementById('organTitleGu').innerText = data.titleGu;
+      document.getElementById('organTitleEn').innerText = data.titleEn;
+      document.getElementById('organDescGu').innerText = data.descGu;
+      document.getElementById('organKeyFact').innerText = data.fact;
+      document.getElementById('organType').innerText = data.type;
+      document.getElementById('organState').innerText = data.state;
+
+      speakText(data.speechText);
+    }
+
+    function resetAnatomySelection() {
+      document.querySelectorAll('.amoeba-organ').forEach(el => el.classList.remove('active-part'));
+      selectOrgan('pseudopodia');
+    }
+
+    function speakCurrentPart() {
+      const data = amoebaData[currentPartKey];
+      if (data) {
+        speakText(data.speechText);
+      }
+    }
+
+    function speakIntroduction() {
+      speakText("નમસ્તે! અમીબા એક અત્યંત સૂક્ષ્મ અને એકકોષી પ્રજીવ છે. તેનો કોઈ નિશ્ચિત આકાર હોતો નથી. તે પોતાના ખોટા પગ ફેલાવીને પાણીમાં આગળ વધે છે અને શિકાર પકડે છે.");
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high text-yellow-300";
+        text.innerText = "અવાજ: ચાલુ";
+        playBeep(600, 'sine', 0.15);
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.innerText = "અવાજ: બંધ";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchTab(tabId) {
+      playBeep(480, 'sine', 0.08);
+      const views = ['anatomy', 'feeding', 'fission', 'quiz'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        const btn = document.getElementById('tabBtn-' + v);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2 rounded-xl font-bold text-xs md:text-sm flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300";
+        }
+      });
+    }
+
+    let isFeedingActive = false;
+
+    function initFeedingArena() {
+      const arena = document.getElementById('feedingArena');
+      if (!arena) return;
+
+      arena.addEventListener('click', (e) => {
+        if (isFeedingActive) return;
+        const rect = arena.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        placeFoodAt(x, y);
+      });
+    }
+
+    function feedAmoeba() {
+      if (isFeedingActive) return;
+      const arena = document.getElementById('feedingArena');
+      if (!arena) return;
+      const rect = arena.getBoundingClientRect();
+      const x = rect.width * 0.72;
+      const y = rect.height * 0.45;
+      placeFoodAt(x, y);
+    }
+
+    function placeFoodAt(x, y) {
+      isFeedingActive = true;
+      const food = document.getElementById('foodParticle');
+      const amoeba = document.getElementById('simAmoeba');
+      const statusBadge = document.getElementById('amoebaStatusBadge');
+      const stepText = document.getElementById('feedingStepText');
+
+      food.style.left = x + 'px';
+      food.style.top = y + 'px';
+      food.classList.remove('hidden');
+
+      playBeep(580, 'sine', 0.15);
+      statusBadge.innerText = "ખોરાકની સુગંધ પારખી! 🎯";
+      statusBadge.className = "absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-amber-950 border border-amber-500 px-2 py-0.5 rounded-full text-amber-300 whitespace-nowrap shadow";
+      stepText.innerText = "૧. અમીબાએ ખોરાક કણને ઓળખી લીધો છે.";
+      speakText("અમીબાએ ખોરાકની હાજરી પારખી લીધી છે.");
+
+      // Step 2: Amoeba moves towards food and extends pseudopodia
+      setTimeout(() => {
+        amoeba.style.left = (x - 45) + 'px';
+        amoeba.style.top = (y) + 'px';
+        statusBadge.innerText = "ખોટા પગ ફેલાવી ફૂડ-કપ બનાવે છે 👐";
+        stepText.innerText = "૨. ખોટા પગ ફેલાવી ખોરાક કપ બનાવ્યો.";
+        playBeep(440, 'triangle', 0.2);
+        speakText("ખોટા પગ વડે ખોરાકને ઘેરીને, ખોરાક કપ બનાવે છે.");
+      }, 1200);
+
+      // Step 3: Engulfing into Food Vacuole
+      setTimeout(() => {
+        food.style.transition = "all 0.5s ease-in";
+        food.style.transform = "translate(-50%, -50%) scale(0.3)";
+        food.style.opacity = "0";
+        statusBadge.innerText = "ખોરાકનું અન્નધાનીમાં ગ્રહણ! ✨";
+        statusBadge.className = "absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-emerald-950 border border-emerald-500 px-2 py-0.5 rounded-full text-emerald-300 whitespace-nowrap shadow";
+        stepText.innerText = "૩. ખોરાક અન્નધાનીમાં બંધાઈ ગયો. પાચન શરૂ થયું.";
+        playBeep(680, 'sine', 0.25);
+        speakText("ખોરાક અન્નધાનીમાં પ્રવેશી ગયો છે, અને હવે ઉત્સેચકો તેનું પાચન કરશે.");
+      }, 2800);
+
+      // Reset for next feed
+      setTimeout(() => {
+        food.classList.add('hidden');
+        food.style.transform = "translate(-50%, -50%) scale(1)";
+        food.style.opacity = "1";
+        food.style.transition = "";
+        statusBadge.innerText = "ખોરાકની શોધમાં...";
+        statusBadge.className = "absolute -bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-bold bg-slate-900/90 border border-cyan-500/50 px-2 py-0.5 rounded-full text-cyan-300 whitespace-nowrap shadow";
+        stepText.innerText = "૧. તળાવમાં ક્યાંય પણ ક્લિક કરી ખોરાક મૂકો.";
+        isFeedingActive = false;
+      }, 5000);
+    }
+
+    function speakFeedingExplanation() {
+      speakText("અમીબામાં ખોરાક ગ્રહણની પ્રક્રિયાને ફેગોસાઇટોસિસ કહે છે. તે પોતાના ખોટા પગ લંબાવીને ખોરાકને ઘેરી લે છે, અને અન્નધાની બનાવીને પચાવી નાખે છે.");
+    }
+
+    // Binary Fission Step-by-Step Logic
+    let currentFissionStep = 1;
+    const fissionTexts = [
+      "તબક્કો ૧: પુખ્ત અમીબા વિભાજન માટે તૈયાર થાય છે, ખોટા પગ સંકોચીને ગોળાકાર બને છે.",
+      "તબક્કો ૨: કોષકેન્દ્ર લંબાય છે અને વચ્ચેથી સાંકડું થઈ બે ભાગમાં વહેંચાય છે.",
+      "તબક્કો ૩: કોષરસની મધ્યમાં ઊંડી ખાંચ પડે છે અને કોષ વિભાજન શરૂ થાય છે.",
+      "તબક્કો ૪: છેવટે બે સંપૂર્ણ બાળ અમીબા છૂટા પડે છે અને નવું જીવન શરૂ કરે છે."
+    ];
+
+    function playFissionStep() {
+      currentFissionStep++;
+      if (currentFissionStep > 4) currentFissionStep = 1;
+
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById('fissStep-' + i);
+        if (i === currentFissionStep) {
+          card.className = "fiss-card p-4 rounded-2xl bg-cyan-950/60 border-2 border-cyan-400 text-center transition-all scale-105 shadow-xl";
+          card.classList.remove('opacity-50');
+        } else {
+          card.className = "fiss-card p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center opacity-50 transition-all";
+        }
+      }
+
+      document.getElementById('fissionDescBox').innerHTML = `<strong class="text-cyan-300">તબક્કો ${currentFissionStep}:</strong> ${fissionTexts[currentFissionStep - 1]}`;
+      playBeep(460 + currentFissionStep * 50, 'sine', 0.12);
+      speakText(fissionTexts[currentFissionStep - 1]);
+    }
+
+    function resetFission() {
+      currentFissionStep = 0;
+      playFissionStep();
+    }
+
+    // Quiz Logic
+    function checkAnswer(btn, isCorrect, qId) {
+      if (answeredQuestions.has(qId)) return;
+      answeredQuestions.add(qId);
+
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll('.quiz-opt');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-700');
+      });
+
+      if (isCorrect) {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-cyan-600', 'text-white', 'font-bold', 'ring-2', 'ring-cyan-300');
+        quizScore++;
+        playBeep(700, 'sine', 0.2);
+        speakText("સાચો જવાબ! ખૂબ સરસ.");
+      } else {
+        btn.classList.remove('bg-slate-800');
+        btn.classList.add('bg-rose-700', 'text-white', 'font-bold');
+        playBeep(220, 'sawtooth', 0.3);
+        speakText("ખોટો જવાબ. સાચો વિકલ્પ તપાસો.");
+
+        buttons.forEach(b => {
+          if (b.getAttribute('onclick').includes('true')) {
+            b.classList.add('bg-cyan-950', 'text-cyan-300', 'border-cyan-400');
+          }
+        });
+      }
+
+      document.getElementById('quizScoreText').innerText = `${quizScore} / 4`;
+
+      if (answeredQuestions.size === 4) {
+        setTimeout(() => {
+          if (quizScore >= 3) {
+            triggerConfetti();
+            speakText(`અભિનંદન! તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે!`);
+          } else {
+            speakText(`તમે ચારમાંથી ${quizScore} ગુણ મેળવ્યા છે. ફરી પ્રયાસ કરો.`);
+          }
+        }, 500);
+      }
+    }
+
+    function triggerConfetti() {
+      try {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      } catch (e) {}
+    }
+
+    function resetQuiz() {
+      answeredQuestions.clear();
+      quizScore = 0;
+      document.getElementById('quizScoreText').innerText = "0 / 4";
+      const buttons = document.querySelectorAll('.quiz-opt');
+      buttons.forEach(b => {
+        b.disabled = false;
+        b.className = "quiz-opt p-3 text-left text-xs md:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
+      });
+      playBeep(400, 'sine', 0.1);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      selectOrgan('pseudopodia');
+      initFeedingArena();
+    });
+  </script>
+</body>
+</html>

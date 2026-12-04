@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>માછલીમાં શ્વસન અને શ્વસન અંગો - સંવાદાત્મક શિક્ષણ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Gujarati -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            background-color: #f0f9ff;
+        }
+        .active-tab {
+            background-color: #0284c7;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .pulse-audio {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); }
+            100% { transform: scale(0.95); shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+        }
+        .water-gradient {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-sky-900 via-teal-700 to-cyan-700 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <span class="text-3xl">🐟</span>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-wide">માછલીમાં શ્વસન અને શ્વસન અંગો</h1>
+                    <p class="text-xs text-sky-200">જીવવિજ્ઞાન - જળચર સજીવોમાં વાયુ વિનિમય (Respiration in Fish)</p>
+                </div>
+            </div>
+            
+            <!-- Global Audio Controls -->
+            <div class="flex items-center gap-2 bg-sky-950/60 p-2 rounded-xl backdrop-blur-sm border border-sky-400/30">
+                <button id="btn-speak-global" onclick="speakCurrentTab()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded-lg flex items-center gap-2 transition text-sm shadow">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>અવાજ સાંભળો</span>
+                </button>
+                <button onclick="pauseSpeech()" class="bg-sky-800 hover:bg-sky-700 text-white p-2 rounded-lg text-sm" title="અટકાવો/ચાલુ કરો">
+                    <i class="fa-solid fa-pause"></i>
+                </button>
+                <button onclick="stopSpeech()" class="bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-lg text-sm" title="બંધ કરો">
+                    <i class="fa-solid fa-square"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[72px] z-40">
+        <div class="max-w-6xl mx-auto flex overflow-x-auto p-2 gap-2 text-sm font-semibold">
+            <button onclick="switchTab('simulation')" id="tab-simulation" class="tab-btn active-tab flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition">
+                <span>🌊</span> શ્વસન એનિમેશન
+            </button>
+            <button onclick="switchTab('organs')" id="tab-organs" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                <span>🔍</span> શ્વસન અંગો
+            </button>
+            <button onclick="switchTab('comparison')" id="tab-comparison" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                <span>⚖️</span> મનુષ્ય vs માછલી
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                <span>❓</span> પ્રશ્નોત્તરી
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto p-4 md:p-6 flex-grow w-full">
+
+        <!-- TAB 1: RESPIRATION ANIMATION & SIMULATION -->
+        <section id="sec-simulation" class="tab-content block space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Visual Canvas Card -->
+                <div class="lg:col-span-8 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                            <h2 class="text-xl font-bold text-sky-900 flex items-center gap-2">
+                                <span>🐠</span> માછલીમાં પાણી અને વાયુનો પ્રવાહ
+                            </h2>
+                            <div class="flex gap-2">
+                                <button onclick="setSimMode('whole')" id="btn-mode-whole" class="text-xs px-3 py-1 rounded-full bg-sky-600 text-white font-semibold">સમગ્ર માછલી</button>
+                                <button onclick="setSimMode('gill')" id="btn-mode-gill" class="text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold hover:bg-sky-100">ઝાલરનું સૂક્ષ્મ દ્રશ્ય (Zoom)</button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3" id="sim-desc-header">મોં દ્વારા ઓક્સિજનયુક્ત પાણી અંદર આવે છે અને ઝાલરોમાંથી પસાર થઈને ઝાલર ઢાંકણ દ્વારા બહાર નીકળે છે.</p>
+                        
+                        <!-- Interactive Canvas Container -->
+                        <div class="relative w-full water-gradient rounded-xl overflow-hidden shadow-inner h-80 flex items-center justify-center">
+                            <canvas id="canvas-fish" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Animation Controls -->
+                    <div class="mt-4 flex flex-wrap gap-3 items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <button id="btn-toggle-sim" onclick="toggleSimAnimation()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-4 py-2 rounded-lg flex items-center gap-2 text-sm shadow">
+                                <i class="fa-solid fa-pause"></i> અટકાવો
+                            </button>
+                            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border text-xs">
+                                <span class="font-bold text-slate-600">પાણીની ઝડપ:</span>
+                                <input type="range" id="speed-slider" min="1" max="5" value="2" onchange="updateSimSpeed(this.value)" class="w-20 cursor-pointer">
+                            </div>
+                        </div>
+                        <button onclick="speakText(getSimSpeechText())" class="text-sky-700 hover:text-sky-900 font-semibold text-sm flex items-center gap-1.5 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200">
+                            <i class="fa-solid fa-volume-high"></i> પ્રક્રિયા સાંભળો
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explanation Cards -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-sky-50 border-l-4 border-sky-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-sky-900 text-lg mb-1">શ્વસન પ્રક્રિયાના મુખ્ય તબક્કા:</h3>
+                        <p class="text-slate-700 text-xs leading-relaxed" id="text-fish-process-def">
+                            માછલી પાણીમાં ઓગળેલો ઓક્સિજન (Dissolved Oxygen) વાપરે છે. તે પોતાના મોં દ્વારા સતત પાણી અંદર લે છે અને ઝાલરો પરથી પસાર કરે છે.
+                        </p>
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div class="bg-white p-3.5 rounded-xl border border-cyan-200 shadow-sm space-y-1">
+                        <h4 class="font-semibold text-cyan-800 text-sm flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-cyan-100 text-cyan-800 text-xs flex items-center justify-center font-bold">૧</span> પાણીનો પ્રવેશ (Inflow):
+                        </h4>
+                        <p class="text-xs text-slate-600">માછલી મોં ખોલે છે અને ઝાલર ઢાંકણ બંધ કરે છે, જેથી પાણી મુખગુહામાં દાખલ થાય છે.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white p-3.5 rounded-xl border border-blue-200 shadow-sm space-y-1">
+                        <h4 class="font-semibold text-blue-800 text-sm flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 text-xs flex items-center justify-center font-bold">૨</span> વાયુ વિનિમય (Gas Exchange):
+                        </h4>
+                        <p class="text-xs text-slate-600">પાણી ઝાલર તંતુઓ પરથી પસાર થાય છે. ત્યાંની રક્તકેશિકાઓ પાણીમાંનો O₂ શોષી લે છે અને CO₂ પાણીમાં મુક્ત કરે છે.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white p-3.5 rounded-xl border border-teal-200 shadow-sm space-y-1">
+                        <h4 class="font-semibold text-teal-800 text-sm flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-800 text-xs flex items-center justify-center font-bold">૩</span> પાણીનો નિકાલ (Outflow):
+                        </h4>
+                        <p class="text-xs text-slate-600">માછલી મોં બંધ કરે છે અને ઝાલર ઢાંકણ (Operculum) ખોલીને CO₂ યુક્ત પાણી બહાર ધકેલે છે.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: RESPIRATORY ORGANS EXPLORER -->
+        <section id="sec-organs" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Organs Visual Display -->
+                <div class="lg:col-span-6 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">માછલીના મુખ્ય શ્વસન અંગો</h3>
+                    <p class="text-xs text-slate-500 mb-4">નીચેના કોઈપણ અંગ પર ક્લિક કરો અને તેની વિગતવાર રચના અને અવાજ સાંભળો</p>
+                    
+                    <div class="relative w-full bg-slate-900 rounded-xl p-4 shadow-inner h-80 flex items-center justify-center">
+                        <canvas id="canvas-organs-static" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Selected Organ Details -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b pb-3 mb-4">
+                            <h3 id="organ-title" class="text-2xl font-bold text-sky-800">ઝાલરો (Gills / Branchiae)</h3>
+                            <button onclick="speakText(document.getElementById('organ-desc').innerText)" class="bg-sky-50 hover:bg-sky-100 text-sky-700 p-2 rounded-lg text-sm border border-sky-200 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-volume-high"></i> સાંભળો
+                            </button>
+                        </div>
+                        <p id="organ-desc" class="text-slate-700 text-sm leading-relaxed mb-4">
+                            ઝાલર એ માછલીનું મુખ્ય શ્વસન અંગ છે. માછલીના માથાની બંને બાજુએ લાલ રંગની ઝાલરો આવેલી હોય છે. તેમાં વિપુલ પ્રમાણમાં લોહીની રક્તકેશિકાઓ (Capillaries) હોય છે જે પાણીમાંથી ઓક્સિજન શોષવાનું કાર્ય કરે છે.
+                        </p>
+                        <div id="organ-fun-fact" class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-xs text-amber-900 font-medium leading-relaxed">
+                            💡 **રસપ્રદ તથ્ય:** ઝાલરોનો લાલ રંગ તેમાં રહેલા પુષ્કળ લોહી અને હિમોગ્લોબિનને લીધે હોય છે!
+                        </div>
+                    </div>
+
+                    <!-- Quick Organ Selectors -->
+                    <div class="mt-6">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">અંગ પસંદ કરો:</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="selectFishOrgan('mouth')" class="px-3 py-2 bg-slate-100 hover:bg-sky-100 text-slate-800 text-xs font-semibold rounded-lg border">૧. મોં (Mouth)</button>
+                            <button onclick="selectFishOrgan('gills')" class="px-3 py-2 bg-slate-100 hover:bg-sky-100 text-slate-800 text-xs font-semibold rounded-lg border">૨. ઝાલરો (Gills)</button>
+                            <button onclick="selectFishOrgan('filaments')" class="px-3 py-2 bg-slate-100 hover:bg-sky-100 text-slate-800 text-xs font-semibold rounded-lg border">૩. ઝાલર તંતુઓ (Filaments)</button>
+                            <button onclick="selectFishOrgan('operculum')" class="px-3 py-2 bg-slate-100 hover:bg-sky-100 text-slate-800 text-xs font-semibold rounded-lg border">૪. ઝાલર ઢાંકણ (Operculum)</button>
+                            <button onclick="selectFishOrgan('rakers')" class="px-3 py-2 bg-slate-100 hover:bg-sky-100 text-slate-800 text-xs font-semibold rounded-lg border">૫. ઝાલર કંટકો (Gill Rakers)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: HUMAN VS FISH COMPARISON -->
+        <section id="sec-comparison" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        ⚖️ મનુષ્યનું શ્વસનતંત્ર vs માછલીનું શ્વસનતંત્ર
+                    </h2>
+                    <button onclick="speakText('મનુષ્ય અને માછલીના શ્વસન વચ્ચેની તુલના. મનુષ્ય ફેફસાં દ્વારા હવામાનો ઓક્સિજન લે છે જ્યારે માછલી ઝાલરો દ્વારા પાણીમાનો ઓગળેલો ઓક્સિજન લે છે.')" class="bg-sky-50 text-sky-700 text-xs px-3 py-1.5 rounded-lg border border-sky-200 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-volume-high"></i> તુલના સાંભળો
+                    </button>
+                </div>
+
+                <!-- Comparison Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-sky-900 text-white">
+                                <th class="p-3 rounded-tl-lg">લક્ષણ / ગુણધર્મ</th>
+                                <th class="p-3">મનુષ્ય (માનવ શ્વસનતંત્ર)</th>
+                                <th class="p-3 rounded-tr-lg">માછલી (માછલીનું શ્વસનતંત્ર)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-700 text-xs sm:text-sm">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">મુખ્ય શ્વસન અંગ</td>
+                                <td class="p-3">ફેફસાં (Lungs)</td>
+                                <td class="p-3">ઝાલરો (Gills)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">ઓક્સિજનનો સ્રોત</td>
+                                <td class="p-3">હવામાં રહેલો ઓક્સિજન (Air)</td>
+                                <td class="p-3">પાણીમાં ઓગળેલો ઓક્સિજન (Dissolved Oxygen)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">શ્વસન દર (Breathing Rate)</td>
+                                <td class="p-3">ધીમો (મિનિટમાં ૧૨-૨૦ વખત)</td>
+                                <td class="p-3">ઝડપી (કારણ કે પાણીમાં O₂ નું પ્રમાણ ઓછું હોય છે)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">વાયુ વિનિમયની જગ્યા</td>
+                                <td class="p-3">વાયુકોષ્ઠો (Alveoli)</td>
+                                <td class="p-3">ઝાલર તંતુઓ (Gill Filaments)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">રક્ષણાત્મક આવરણ</td>
+                                <td class="p-3">પાંસળીઓ અને છાતીનું પોલાણ</td>
+                                <td class="p-3">ઝાલર ઢાંકણ (Operculum)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Interesting Scientific Facts -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-200">
+                        <h4 class="font-bold text-cyan-900 text-sm mb-1 flex items-center gap-2">
+                            <span>💡</span> શા માટે માછલી જમીન પર જીવી શકતી નથી?
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            માછલીને પાણી બહાર લાવતા તેની ઝાલરના બારીક તંતુઓ એકબીજા સાથે ચોંટી જાય છે, જેથી વાયુ વિનિમય માટેની સપાટી ઘટી જાય છે અને માછલી ગૂંગળાઈને મરી જાય છે.
+                        </p>
+                    </div>
+                    <div class="bg-teal-50 p-4 rounded-xl border border-teal-200">
+                        <h4 class="font-bold text-teal-900 text-sm mb-1 flex items-center gap-2">
+                            <span>🔄</span> પ્રતિ-પ્રવાહ સિદ્ધાંત (Counter-Current Exchange):
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            માછલીની ઝાલરોમાં લોહી અને પાણી સામસામે વિરુદ્ધ દિશામાં વહે છે. આનાથી ૮૦% કરતાં પણ વધુ ઓક્સિજન પાણીમાંથી લોહીમાં શોષાઈ જાય છે!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: QUIZ SECTION -->
+        <section id="sec-quiz" class="tab-content hidden max-w-2xl mx-auto bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            <div class="flex justify-between items-center border-b pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">માછલીમાં શ્વસન - જ્ઞાન ચકાસણી 🧠</h2>
+                    <p class="text-xs text-slate-500">સાચો જવાબ પસંદ કરો અને અવાજ સાથે પ્રતિભાવ મેળવો</p>
+                </div>
+                <div class="text-right">
+                    <span id="quiz-score" class="text-lg font-bold text-sky-600">સ્કોર: 0/4</span>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Container -->
+            <div id="quiz-container" class="space-y-6">
+                <!-- Q1 -->
+                <div class="quiz-q space-y-3" data-q="1">
+                    <p class="font-semibold text-slate-800 text-sm flex items-center justify-between">
+                        <span>૧. માછલી શ્વસન માટે ઓક્સિજન ક્યાંથી મેળવે છે?</span>
+                        <button onclick="speakText('પ્રશ્ન ૧: માછલી શ્વસન માટે ઓક્સિજન ક્યાંથી મેળવે છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 1, 'a', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">હવામાંથી સીધો</button>
+                        <button onclick="checkAnswer(this, 1, 'b', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">પાણીમાં ઓગળેલા O₂ માંથી</button>
+                        <button onclick="checkAnswer(this, 1, 'c', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">ખોરાકમાંથી</button>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="quiz-q space-y-3" data-q="2">
+                    <p class="font-semibold text-slate-800 text-sm flex items-center justify-between">
+                        <span>૨. માછલીનું મુખ્ય શ્વસન અંગ કયું છે?</span>
+                        <button onclick="speakText('પ્રશ્ન ૨: માછલીનું મુખ્ય શ્વસન અંગ કયું છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 2, 'a', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">ફેફસાં</button>
+                        <button onclick="checkAnswer(this, 2, 'b', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">ઝાલરો (Gills)</button>
+                        <button onclick="checkAnswer(this, 2, 'c', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">ચામડી</button>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="quiz-q space-y-3" data-q="3">
+                    <p class="font-semibold text-slate-800 text-sm flex items-center justify-between">
+                        <span>૩. ઝાલરોનું રક્ષણ કરવાનું કાર્ય કોણ કરે છે?</span>
+                        <button onclick="speakText('પ્રશ્ન ૩: ઝાલરોનું રક્ષણ કરવાનું કાર્ય કોણ કરે છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 3, 'a', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">ઝાલર ઢાંકણ (Operculum)</button>
+                        <button onclick="checkAnswer(this, 3, 'b', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">મીનપક્ષ</button>
+                        <button onclick="checkAnswer(this, 3, 'c', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">મુખગુહા</button>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="quiz-q space-y-3" data-q="4">
+                    <p class="font-semibold text-slate-800 text-sm flex items-center justify-between">
+                        <span>૪. માછલીમાં શ્વસન દર મનુષ્ય કરતાં કેવો હોય છે?</span>
+                        <button onclick="speakText('પ્રશ્ન ૪: માછલીમાં શ્વસન દર મનુષ્ય કરતાં કેવો હોય છે?')" class="text-xs text-sky-600 hover:text-sky-800"><i class="fa-solid fa-volume-high"></i></button>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="checkAnswer(this, 4, 'a', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">ધીમો</button>
+                        <button onclick="checkAnswer(this, 4, 'b', 'correct')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">વધુ ઝડપી</button>
+                        <button onclick="checkAnswer(this, 4, 'c', 'wrong')" class="p-3 border rounded-xl hover:bg-slate-50 text-left text-xs sm:text-sm transition">એકસરખો</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Gujarati Speech Synthesis Setup ---
+        const synth = window.speechSynthesis;
+        let currentTab = 'simulation';
+        let guVoice = null;
+
+        function loadVoices() {
+            const voices = synth.getVoices();
+            guVoice = voices.find(v => v.lang.includes('gu')) || null;
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+
+        function speakText(text) {
+            if (!synth) {
+                alert("તમારા બ્રાઉઝરમાં અવાજ સુવિધા પ્રાપ્ય નથી.");
+                return;
+            }
+
+            synth.cancel(); // Clear any ongoing speech
+
+            const cleanText = text.replace(/\*\*/g, '').replace(/👉/g, '').replace(/💡/g, '').replace(/•/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'gu-IN';
+            utterance.rate = 0.88;
+            utterance.pitch = 1.0;
+
+            if (guVoice) {
+                utterance.voice = guVoice;
+            }
+
+            const btnGlobal = document.getElementById('btn-speak-global');
+            utterance.onstart = () => {
+                if (btnGlobal) btnGlobal.classList.add('pulse-audio', 'bg-amber-400');
+            };
+            utterance.onend = () => {
+                if (btnGlobal) btnGlobal.classList.remove('pulse-audio', 'bg-amber-400');
+            };
+            utterance.onerror = () => {
+                if (btnGlobal) btnGlobal.classList.remove('pulse-audio', 'bg-amber-400');
+            };
+
+            synth.speak(utterance);
+        }
+
+        function pauseSpeech() {
+            if (synth.speaking && !synth.paused) {
+                synth.pause();
+            } else if (synth.paused) {
+                synth.resume();
+            }
+        }
+
+        function stopSpeech() {
+            synth.cancel();
+            const btnGlobal = document.getElementById('btn-speak-global');
+            if (btnGlobal) btnGlobal.classList.remove('pulse-audio');
+        }
+
+        function speakCurrentTab() {
+            if (currentTab === 'simulation') speakText(getSimSpeechText());
+            else if (currentTab === 'organs') speakText(document.getElementById('organ-desc').innerText);
+            else if (currentTab === 'comparison') speakText("મનુષ્ય અને માછલીના શ્વસન વચ્ચેની સરખામણી. માછલી પાણીમાં ઓગળેલો ઓક્સિજન ઝાલરો દ્વારા લે છે.");
+            else if (currentTab === 'quiz') speakText("માછલીમાં શ્વસન જ્ઞાન ચકાસણી. પ્રશ્નોના ઉત્તર આપીને સ્વ-મૂલ્યાંકન કરો.");
+        }
+
+        function getSimSpeechText() {
+            if (simMode === 'whole') {
+                return "માછલી શ્વસન માટે પોતાનું મોં ખોલે છે અને ઓક્સિજનયુક્ત પાણી અંદર લે છે. ત્યારબાદ આ પાણી ઝાલરો પરથી પસાર થઈને ઝાલર ઢાંકણ દ્વારા બહાર નીકળે છે.";
+            } else {
+                return "ઝાલરનું સૂક્ષ્મ દ્રશ્ય. પાણીમાં રહેલો ઓક્સિજન ઝાલર તંતુઓની રક્તકેશિકાઓમાં ભળે છે અને કાર્બન ડાયોક્સાઇડ પાણીમાં મુક્ત થાય છે.";
+            }
+        }
+
+        // Tab Navigation Switcher
+        function switchTab(tab) {
+            currentTab = tab;
+            stopSpeech();
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('text-slate-600');
+            });
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+
+            document.getElementById(`tab-${tab}`).classList.add('active-tab');
+            document.getElementById(`sec-${tab}`).classList.remove('hidden');
+
+            setTimeout(() => {
+                resizeCanvases();
+            }, 50);
+        }
+
+        // --- ANIMATION CANVAS LOGIC ---
+        const canvasFish = document.getElementById('canvas-fish');
+        const ctxFish = canvasFish.getContext('2d');
+
+        let isSimRunning = true;
+        let simMode = 'whole'; // 'whole' or 'gill'
+        let simSpeed = 2;
+        let animFrameId;
+        let waterParticles = [];
+        let mouthCycle = 0; // 0 to Math.PI * 2
+
+        function initParticles() {
+            waterParticles = [];
+            const count = simMode === 'whole' ? 35 : 50;
+            for (let i = 0; i < count; i++) {
+                waterParticles.push({
+                    x: Math.random() * canvasFish.width,
+                    y: Math.random() * canvasFish.height,
+                    size: Math.random() * 4 + 3,
+                    speed: (Math.random() * 1.5 + 1) * simSpeed,
+                    type: 'O2' // O2 (cyan) or CO2 (yellow)
+                });
+            }
+        }
+
+        function setSimMode(mode) {
+            simMode = mode;
+            document.getElementById('btn-mode-whole').className = mode === 'whole' 
+                ? 'text-xs px-3 py-1 rounded-full bg-sky-600 text-white font-semibold' 
+                : 'text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold hover:bg-sky-100';
+            document.getElementById('btn-mode-gill').className = mode === 'gill' 
+                ? 'text-xs px-3 py-1 rounded-full bg-sky-600 text-white font-semibold' 
+                : 'text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold hover:bg-sky-100';
+            
+            document.getElementById('sim-desc-header').innerText = mode === 'whole'
+                ? "મોં દ્વારા ઓક્સિજનયુક્ત પાણી અંદર આવે છે અને ઝાલરોમાંથી પસાર થઈને ઝાલર ઢાંકણ દ્વારા બહાર નીકળે છે."
+                : "ઝાલર તંતુઓ (Gill Filaments) માંથી પસાર થતું પાણી: ઓક્સિજન (વાદળી) લોહીમાં ભળે છે અને CO₂ (પીળો) બહાર નીકળે છે.";
+
+            initParticles();
+            speakText(getSimSpeechText());
+        }
+
+        function updateSimSpeed(val) {
+            simSpeed = parseFloat(val);
+            waterParticles.forEach(p => p.speed = (Math.random() * 1.5 + 1) * simSpeed);
+        }
+
+        function toggleSimAnimation() {
+            isSimRunning = !isSimRunning;
+            const btn = document.getElementById('btn-toggle-sim');
+            if (isSimRunning) {
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> અટકાવો`;
+                renderSim();
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> શરૂ કરો`;
+                cancelAnimationFrame(animFrameId);
+            }
+        }
+
+        function renderSim() {
+            const w = canvasFish.width;
+            const h = canvasFish.height;
+            ctxFish.clearRect(0, 0, w, h);
+
+            mouthCycle += 0.05 * simSpeed;
+            const mouthOpen = Math.sin(mouthCycle) > 0;
+
+            if (simMode === 'whole') {
+                drawWholeFishMode(w, h, mouthOpen);
+            } else {
+                drawGillZoomMode(w, h);
+            }
+
+            if (isSimRunning) {
+                animFrameId = requestAnimationFrame(renderSim);
+            }
+        }
+
+        function drawWholeFishMode(w, h, mouthOpen) {
+            const cx = w * 0.55;
+            const cy = h * 0.5;
+
+            // Fish Body Outline
+            ctxFish.fillStyle = '#38bdf8';
+            ctxFish.beginPath();
+            ctxFish.ellipse(cx, cy, 110, 60, 0, 0, Math.PI * 2);
+            ctxFish.fill();
+
+            // Tail Fin
+            ctxFish.fillStyle = '#0284c7';
+            ctxFish.beginPath();
+            ctxFish.moveTo(cx + 100, cy);
+            ctxFish.lineTo(cx + 160, cy - 45);
+            ctxFish.lineTo(cx + 160, cy + 45);
+            ctxFish.closePath();
+            ctxFish.fill();
+
+            // Eye
+            ctxFish.fillStyle = '#ffffff';
+            ctxFish.beginPath();
+            ctxFish.arc(cx - 70, cy - 15, 12, 0, Math.PI * 2);
+            ctxFish.fill();
+            ctxFish.fillStyle = '#0f172a';
+            ctxFish.beginPath();
+            ctxFish.arc(cx - 72, cy - 15, 6, 0, Math.PI * 2);
+            ctxFish.fill();
+
+            // Fish Mouth (Animated opening/closing)
+            ctxFish.fillStyle = '#0c4a6e';
+            ctxFish.beginPath();
+            const mouthGap = mouthOpen ? 18 : 4;
+            ctxFish.moveTo(cx - 105, cy - mouthGap);
+            ctxFish.lineTo(cx - 85, cy);
+            ctxFish.lineTo(cx - 105, cy + mouthGap);
+            ctxFish.closePath();
+            ctxFish.fill();
+
+            // Gills Area (Red arches under operculum)
+            ctxFish.fillStyle = '#ef4444';
+            for (let i = 0; i < 3; i++) {
+                ctxFish.beginPath();
+                ctxFish.arc(cx - 30 + (i * 8), cy, 25, Math.PI * 0.6, Math.PI * 1.4);
+                ctxFish.lineWidth = 5;
+                ctxFish.strokeStyle = '#dc2626';
+                ctxFish.stroke();
+            }
+
+            // Operculum (Gill Cover - Animated Flap)
+            const flapAngle = mouthOpen ? 0.05 : 0.25;
+            ctxFish.fillStyle = '#0284c7';
+            ctxFish.beginPath();
+            ctxFish.arc(cx - 10, cy, 32, Math.PI * 0.65, Math.PI * 1.35);
+            ctxFish.lineTo(cx - 10 + Math.cos(flapAngle) * 20, cy);
+            ctxFish.closePath();
+            ctxFish.fill();
+
+            // Labels on Canvas
+            ctxFish.fillStyle = '#ffffff';
+            ctxFish.font = 'bold 12px "Noto Sans Gujarati"';
+            ctxFish.fillText("મોં (Mouth)", cx - 110, cy - 30);
+            ctxFish.fillText("ઝાલરો (Gills)", cx - 45, cy - 40);
+            ctxFish.fillText("ઝાલર ઢાંકણ (Operculum)", cx - 20, cy + 50);
+
+            // Water Flow Particles (Blue into mouth, Amber out from operculum)
+            waterParticles.forEach(p => {
+                p.x += p.speed;
+
+                // Reset position
+                if (p.x > w) {
+                    p.x = 10;
+                    p.y = cy + (Math.random() * 40 - 20);
+                    p.type = 'O2';
+                }
+
+                // If particle reaches gill area, change to CO2
+                if (p.x > cx - 30 && p.x < cx + 20 && Math.abs(p.y - cy) < 40) {
+                    p.type = 'CO2';
+                }
+
+                ctxFish.fillStyle = p.type === 'O2' ? '#38bdf8' : '#f59e0b';
+                ctxFish.beginPath();
+                ctxFish.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctxFish.fill();
+            });
+        }
+
+        function drawGillZoomMode(w, h) {
+            // Detailed Gill Arch and Filament View
+            const cx = w / 2;
+
+            // Gill Arch (Bone)
+            ctxFish.fillStyle = '#cbd5e1';
+            ctxFish.beginPath();
+            ctxFish.roundRect(cx - 120, 40, 30, h - 80, 10);
+            ctxFish.fill();
+
+            // Gill Filaments (Feathery red structures)
+            for (let y = 60; y < h - 80; y += 18) {
+                ctxFish.fillStyle = '#ef4444'; // Red filament
+                ctxFish.fillRect(cx - 90, y, 140, 10);
+
+                // Capillary details inside
+                ctxFish.fillStyle = '#38bdf8'; // O2 Absorption
+                ctxFish.fillRect(cx - 90, y + 2, 60, 3);
+                ctxFish.fillStyle = '#f59e0b'; // CO2 Release
+                ctxFish.fillRect(cx - 30, y + 5, 80, 3);
+            }
+
+            // Text overlay
+            ctxFish.fillStyle = '#ffffff';
+            ctxFish.font = 'bold 13px "Noto Sans Gujarati"';
+            ctxFish.fillText("ઝાલર ચાપ (Gill Arch)", cx - 115, 30);
+            ctxFish.fillText("ઝાલર તંતુઓ (Gill Filaments)", cx + 60, 30);
+
+            // Gas Flow Particles crossing filaments
+            waterParticles.forEach(p => {
+                p.x += p.speed * 1.2;
+                if (p.x > w) {
+                    p.x = 20;
+                    p.y = Math.random() * (h - 100) + 50;
+                    p.type = 'O2';
+                }
+
+                if (p.x > cx - 90) {
+                    p.type = 'CO2';
+                }
+
+                ctxFish.fillStyle = p.type === 'O2' ? '#00f0ff' : '#fbbf24';
+                ctxFish.beginPath();
+                ctxFish.arc(p.x, p.y, p.size + 1, 0, Math.PI * 2);
+                ctxFish.fill();
+            });
+        }
+
+        // --- ORGAN EXPLORER STATIC CANVAS ---
+        const canvasOrgansStatic = document.getElementById('canvas-organs-static');
+        const ctxOrgansStatic = canvasOrgansStatic.getContext('2d');
+
+        const fishOrganData = {
+            mouth: {
+                title: '૧. મોં (Mouth / Oral Cavity)',
+                desc: 'માછલીનું મોં સતત પાણી અંદર લેવાનું કાર્ય કરે છે. મોં ખુલવાથી મુખગુહામાં ઓક્સિજનયુક્ત પાણી ભરાય છે. તે સમયે પાણી બહાર ન નીકળે તે માટે ઝાલર ઢાંકણ બંધ રહે છે.',
+                fact: '💡 માછલી પાણી પીવા માટે નહીં પણ શ્વાસ લેવા માટે મોં વારંવાર ખોલ-બંધ કરે છે!'
+            },
+            gills: {
+                title: '૨. ઝાલરો (Gills / Branchiae)',
+                desc: 'ઝાલર એ મુખ્ય શ્વસન અંગ છે. દરેક ઝાલરમાં હજારો નાની-નાની રક્તકેશિકાઓ હોય છે. આ ઝાલરો પાણી સાથે સંપર્કમાં આવીને પાણીનો O₂ લોહીમાં ભેળવે છે.',
+                fact: '💡 ઝાલરોનો લાલ રંગ તેમાં વહેતા લોહીના વિપુલ પ્રમાણને આભારી છે.'
+            },
+            filaments: {
+                title: '૩. ઝાલર તંતુઓ (Gill Filaments)',
+                desc: 'ઝાલર ચાપ પર આવેલા પતંગિયા જેવા અથવા પીંછા જેવા લાલ તંતુઓને ઝાલર તંતુઓ કહે છે. તેમાં વાયુ વિનિમય માટે ખૂબ મોટી સપાટી મળે છે.',
+                fact: '💡 આ તંતુઓ પાતળા હોવાથી ઓક્સિજન સરળતાથી સીધો લોહીમાં ભળી શકે છે.'
+            },
+            operculum: {
+                title: '૪. ઝાલર ઢાંકણ (Operculum)',
+                desc: 'ઝાલરોની ઉપર આવેલું મજબૂત રક્ષણાત્મક હાડકાનું આવરણ છે. તે ઝાલરોનું રક્ષણ કરે છે અને ઉચ્છ્વાસ સમયે CO₂ યુક્ત પાણીને બહાર કાઢવામાં મદદ કરે છે.',
+                fact: '💡 ઝાલર ઢાંકણ એક દિશામાં ખુલતી વાલ્વ જેવી રચના તરીકે કામ કરે છે.'
+            },
+            rakers: {
+                title: '૫. ઝાલર કંટકો (Gill Rakers)',
+                desc: 'ઝાલર ચાપની અંદરની બાજુએ આવેલા કાંટા જેવા બારીક ભાગો છે. તે ખોરાકના કણો કે કચરાને ઝાલરોમાં જતા અટકાવે છે જેથી ઝાલરો નુકસાનથી બચે.',
+                fact: '💡 ઝાલર કંટકો કચરાને ગાળીને શુદ્ધ પાણી જ ઝાલરો તરફ જવા દે છે.'
+            }
+        };
+
+        function drawOrganStaticCanvas() {
+            const w = canvasOrgansStatic.width;
+            const h = canvasOrgansStatic.height;
+            ctxOrgansStatic.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+
+            // Draw Gill Diagram Overview
+            ctxOrgansStatic.fillStyle = '#0284c7';
+            ctxOrgansStatic.beginPath();
+            ctxOrgansStatic.arc(cx - 30, cy, 70, Math.PI * 0.5, Math.PI * 1.5);
+            ctxOrgansStatic.lineWidth = 8;
+            ctxOrgansStatic.strokeStyle = '#cbd5e1';
+            ctxOrgansStatic.stroke();
+
+            // Filaments
+            for (let i = -50; i <= 50; i += 12) {
+                ctxOrgansStatic.fillStyle = '#ef4444';
+                ctxOrgansStatic.fillRect(cx - 25, cy + i, 80, 6);
+            }
+
+            ctxOrgansStatic.fillStyle = '#ffffff';
+            ctxOrgansStatic.font = 'bold 12px "Noto Sans Gujarati"';
+            ctxOrgansStatic.fillText("ઝાલર રચના (Gill Anatomy)", cx - 60, cy - 80);
+        }
+
+        function selectFishOrgan(key) {
+            const data = fishOrganData[key];
+            if (data) {
+                document.getElementById('organ-title').innerText = data.title;
+                document.getElementById('organ-desc').innerText = data.desc;
+                document.getElementById('organ-fun-fact').innerText = data.fact;
+                speakText(data.title + ". " + data.desc);
+            }
+        }
+
+        // Responsive Resize All Canvases
+        function resizeCanvases() {
+            [canvasFish, canvasOrgansStatic].forEach(canvas => {
+                if (canvas && canvas.parentElement) {
+                    canvas.width = canvas.parentElement.clientWidth;
+                    canvas.height = canvas.parentElement.clientHeight;
+                }
+            });
+            initParticles();
+            renderSim();
+            drawOrganStaticCanvas();
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // --- QUIZ ENGINE ---
+        let quizScore = 0;
+        const answeredQ = {};
+
+        function checkAnswer(btn, qNum, option, result) {
+            if (answeredQ[qNum]) return;
+            answeredQ[qNum] = true;
+
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('button');
+            buttons.forEach(b => b.classList.add('opacity-60', 'cursor-not-allowed'));
+
+            if (result === 'correct') {
+                btn.classList.remove('opacity-60');
+                btn.classList.add('bg-emerald-500', 'text-white', 'font-bold');
+                quizScore++;
+                document.getElementById('quiz-score').innerText = `સ્કોર: ${quizScore}/4`;
+                speakText("સાચો જવાબ! ખૂબ સરસ.");
+            } else {
+                btn.classList.remove('opacity-60');
+                btn.classList.add('bg-rose-500', 'text-white', 'font-bold');
+                speakText("અરેરે, ખોટો જવાબ.");
+            }
+        }
+
+        // Init on Window Load
+        window.onload = function() {
+            resizeCanvases();
+        };
+    </script>
+</body>
+</html>
